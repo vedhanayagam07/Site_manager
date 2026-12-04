@@ -5,6 +5,8 @@ import {
   ShieldCheck,
   Users,
   Activity,
+  Building2,
+  MapPin,
   UserPlus,
   Pencil,
   Power,
@@ -24,6 +26,7 @@ import {
   checkAdminFunctionHealth,
   fetchAllUserProfiles,
 } from "@/lib/data/admin";
+import { deleteSite, fetchSites } from "@/lib/data/sites";
 import { fetchActivityLogs } from "@/lib/data/activity-logs";
 import { exportActivityLogPdf } from "@/lib/pdf/generators";
 import { createClient } from "@/lib/supabase/client";
@@ -31,6 +34,7 @@ import type {
   AccountStatus,
   ActivityLogRecord,
   AppRole,
+  SiteRecord,
   UserProfile,
 } from "@/types/database";
 import {
@@ -65,7 +69,7 @@ import {
 } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
 
-type AdminTab = "users" | "logs";
+type AdminTab = "users" | "sites" | "logs";
 
 const LOG_MODULES = [
   "All",
@@ -80,7 +84,7 @@ const LOG_MODULES = [
 ];
 
 export default function AdminPage() {
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, selectedSiteId, setSelectedSiteId, refreshSites } = useAuth();
   const toast = useToast();
 
   const [tab, setTab] = useState<AdminTab>("users");
@@ -96,6 +100,10 @@ export default function AdminPage() {
   });
 
   const [profiles, setProfiles] = useState<UserProfile[]>([]);
+  const [adminSites, setAdminSites] = useState<SiteRecord[]>([]);
+  const [siteSearch, setSiteSearch] = useState("");
+  const [siteToDelete, setSiteToDelete] = useState<SiteRecord | null>(null);
+  const [deletingSite, setDeletingSite] = useState(false);
   const [logs, setLogs] = useState<ActivityLogRecord[]>([]);
 
   // Log filters
@@ -128,17 +136,14 @@ export default function AdminPage() {
 
       const [
         usersList,
-        activeSitesRes,
+        sitesList,
         materialsRes,
         todayAttRes,
         logsList,
         healthRes,
       ] = await Promise.all([
         fetchAllUserProfiles(),
-        supabase
-          .from("sites")
-          .select("id", { count: "exact", head: true })
-          .in("status", ["Active", "ACTIVE", "active"]),
+        fetchSites(),
         supabase.from("materials").select("id", { count: "exact", head: true }),
         supabase
           .from("site_attendance")
@@ -155,12 +160,15 @@ export default function AdminPage() {
       ]);
 
       setProfiles(usersList);
+      setAdminSites(sitesList);
       setLogs(logsList);
       setFunctionReady(healthRes.ready);
       setStats({
         totalUsers: usersList.length,
         activeUsers: usersList.filter((u) => u.status === "active").length,
-        activeSites: activeSitesRes.count ?? 0,
+        activeSites: sitesList.filter(
+          (s) => (s.status ?? "").toLowerCase() === "active"
+        ).length,
         materials: materialsRes.count ?? 0,
         todayAttendance: todayAttRes.count ?? 0,
       });
@@ -176,6 +184,16 @@ export default function AdminPage() {
   }, [isAdmin, loadDashboard]);
 
   const filteredLogs = useMemo(() => logs, [logs]);
+  const filteredSites = useMemo(() => {
+    const q = siteSearch.trim().toLowerCase();
+    if (!q) return adminSites;
+    return adminSites.filter(
+      (s) =>
+        s.name.toLowerCase().includes(q) ||
+        (s.location ?? "").toLowerCase().includes(q) ||
+        (s.project_manager ?? "").toLowerCase().includes(q)
+    );
+  }, [adminSites, siteSearch]);
 
   if (!isAdmin) {
     return (
@@ -306,6 +324,24 @@ export default function AdminPage() {
     }
   }
 
+  async function confirmDeleteSite() {
+    if (!siteToDelete) return;
+    setDeletingSite(true);
+    try {
+      await deleteSite(siteToDelete.id, siteToDelete.name);
+      if (selectedSiteId === siteToDelete.id) {
+        setSelectedSiteId("");
+      }
+      toast.success(`Site "${siteToDelete.name}" removed.`);
+      setSiteToDelete(null);
+      await Promise.all([loadDashboard(), refreshSites()]);
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to remove site."));
+    } finally {
+      setDeletingSite(false);
+    }
+  }
+
   return (
     <div>
       <PageHeader
@@ -360,7 +396,7 @@ export default function AdminPage() {
       </div>
 
       {/* Tabs */}
-      <div className="mb-5 flex gap-2 border-b border-slate-200 pb-3">
+      <div className="mb-5 flex flex-wrap gap-2 border-b border-slate-200 pb-3">
         <button
           type="button"
           onClick={() => setTab("users")}
@@ -372,6 +408,18 @@ export default function AdminPage() {
         >
           <Users className="h-3.5 w-3.5" />
           User Management ({profiles.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("sites")}
+          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+            tab === "sites"
+              ? "bg-[#0B1628] text-white"
+              : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+          }`}
+        >
+          <Building2 className="h-3.5 w-3.5" />
+          Sites ({adminSites.length})
         </button>
         <button
           type="button"
@@ -576,7 +624,68 @@ export default function AdminPage() {
         </Card>
       )}
 
-      {/* TAB 2: Activity Audit Log */}
+      {/* TAB 2: Sites Management */}
+      {tab === "sites" && (
+        <Card>
+          <CardHeader>
+            <div>
+              <CardTitle>Construction Sites Control</CardTitle>
+              <CardDescription>
+                Inspect active and completed project sites and remove obsolete sites safely.
+              </CardDescription>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="mb-4 relative max-w-md">
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={siteSearch}
+                onChange={(e) => setSiteSearch(e.target.value)}
+                placeholder="Search site name, location, or manager…"
+                className="h-10 w-full rounded-lg border border-slate-300 bg-white pr-3 pl-9 text-sm text-slate-900 focus:border-[#2563EB] focus:outline-none"
+              />
+            </div>
+            {filteredSites.length === 0 ? (
+              <p className="py-8 text-center text-xs text-slate-500">
+                No construction sites found.
+              </p>
+            ) : (
+              <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+                {filteredSites.map((s) => (
+                  <div
+                    key={s.id}
+                    className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-semibold text-slate-900">{s.name}</p>
+                        <StatusBadge status={s.status} />
+                      </div>
+                      <p className="flex items-center gap-1.5 text-xs text-slate-500">
+                        <MapPin className="h-3.5 w-3.5 shrink-0" />
+                        <span>{s.location || "No location"}</span>
+                        <span>·</span>
+                        <span>Manager: {s.project_manager || "Unassigned"}</span>
+                      </p>
+                    </div>
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      onClick={() => setSiteToDelete(s)}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Remove Site
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* TAB 3: Activity Audit Log */}
       {tab === "logs" && (
         <Card>
           <CardHeader>
@@ -754,6 +863,16 @@ export default function AdminPage() {
         title="Permanently Delete User"
         description={`Delete ${userToDelete?.name || userToDelete?.email || "this user"}? This permanently removes both their Supabase Auth login account and user_profiles record via the admin-manage-user Edge Function.`}
         confirmLabel="Delete User"
+      />
+
+      <ConfirmDialog
+        open={Boolean(siteToDelete)}
+        onClose={() => setSiteToDelete(null)}
+        onConfirm={confirmDeleteSite}
+        loading={deletingSite}
+        title="Remove Construction Site"
+        description={`Remove "${siteToDelete?.name ?? "this site"}"? Associated site attendance, progress history, and memberships for this site will be removed cleanly.`}
+        confirmLabel="Remove Site"
       />
     </div>
   );

@@ -149,17 +149,49 @@ export async function toggleSiteCompletion(site: SiteRecord): Promise<SiteRecord
 
 export async function deleteSite(id: string, siteName: string): Promise<void> {
   const supabase = createClient();
-  const { data, error } = await supabase
+
+  let { data, error } = await supabase
     .from("sites")
     .delete()
     .eq("id", id)
     .select("id");
 
-  if (error) throw error;
+  // If nullable workers or materials still reference this site (23503 FK), detach them first and retry.
+  if (error && (error as { code?: string }).code === "23503") {
+    await Promise.all([
+      supabase
+        .from("workers")
+        .update({ site_id: null, assigned_site: null })
+        .eq("site_id", id),
+      supabase.from("materials").update({ site_id: null }).eq("site_id", id),
+    ]);
+
+    const retry = await supabase
+      .from("sites")
+      .delete()
+      .eq("id", id)
+      .select("id");
+    data = retry.data;
+    error = retry.error;
+  }
+
+  if (error) {
+    if ((error as { code?: string }).code === "23503") {
+      throw new Error(
+        `Cannot remove '${siteName}' because related attendance or project records still reference this site.`
+      );
+    }
+    throw error;
+  }
+
   if (!data || data.length === 0) {
     throw new Error(
-      "Permission denied or site not found. Only authorized Administrators can delete sites."
+      "Permission denied or site not found. Your role cannot remove this site."
     );
+  }
+
+  if (typeof window !== "undefined") {
+    window.localStorage.removeItem(`${PROGRESS_STORAGE_PREFIX}${id}`);
   }
 
   await logActivity({

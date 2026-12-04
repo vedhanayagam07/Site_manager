@@ -239,11 +239,26 @@ export function diagnoseError(error: unknown, operation?: string): DiagnosticErr
   }
   // 23514: check_violation
   if (sqlstate === "23514" || lower.includes("violates check constraint")) {
+    const constraintMatch = message.match(/violates check constraint\s+"([^"]+)"/i);
+    const constraintName = constraintMatch?.[1];
+    const isCountConstraint =
+      lower.includes("count") ||
+      lower.includes("workforce") ||
+      lower.includes("man_days") ||
+      lower.includes("quantity");
+    let safeMessage = constraintName
+      ? `Validation check failed (${constraintName}). Please verify the submitted values.`
+      : "One or more values did not meet database validation rules.";
+    if (lower.includes("status")) {
+      safeMessage = `Status value rejected by database check${constraintName ? ` (${constraintName})` : ""}. Please apply the latest supervisor attendance SQL migration if needed.`;
+    } else if (isCountConstraint) {
+      safeMessage = "One or more values did not meet validation rules (e.g. counts must be non-negative).";
+    }
     return {
       category: "CONSTRAINT_VIOLATION",
       sqlstate: "23514",
       code: "23514",
-      safeMessage: "One or more values did not meet validation rules (e.g. counts must be non-negative).",
+      safeMessage,
       operation,
     };
   }

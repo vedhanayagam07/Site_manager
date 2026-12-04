@@ -8,6 +8,7 @@ import {
   MapPin,
   Plus,
   Search,
+  Trash2,
   UserCog,
   Pencil,
   ArrowRight,
@@ -18,6 +19,7 @@ import { siteFormSchema, extractFieldErrors } from "@/lib/validation/schemas";
 import { useAuth } from "@/context/auth-context";
 import {
   createSite,
+  deleteSite,
   fetchSites,
   updateSite,
   type SiteFormPayload,
@@ -26,6 +28,7 @@ import { SITE_STATUSES, type SiteRecord } from "@/types/database";
 import { getErrorMessage } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input, Select } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { StatusBadge } from "@/components/ui/badge";
@@ -67,6 +70,8 @@ export default function SitesPage() {
   });
   const [saving, setSaving] = useState(false);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [siteToDelete, setSiteToDelete] = useState<SiteRecord | null>(null);
+  const [deletingSite, setDeletingSite] = useState(false);
 
   const load = useCallback(async () => {
     if (!user || !profile || profile.status !== "active") {
@@ -176,6 +181,24 @@ export default function SitesPage() {
     }
   }
 
+  async function handleConfirmDeleteSite() {
+    if (!siteToDelete) return;
+    setDeletingSite(true);
+    try {
+      await deleteSite(siteToDelete.id, siteToDelete.name);
+      if (selectedSiteId === siteToDelete.id) {
+        setSelectedSiteId("");
+      }
+      toast.success(`Site "${siteToDelete.name}" removed.`);
+      setSiteToDelete(null);
+      await Promise.all([load(), refreshSites()]);
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to remove site."));
+    } finally {
+      setDeletingSite(false);
+    }
+  }
+
   return (
     <div>
       <PageHeader
@@ -260,7 +283,25 @@ export default function SitesPage() {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filteredSites.map((site) => {
             const progress = Number(site.progress ?? 0);
-            return (
+            async function handleConfirmDeleteSite() {
+    if (!siteToDelete) return;
+    setDeletingSite(true);
+    try {
+      await deleteSite(siteToDelete.id, siteToDelete.name);
+      if (selectedSiteId === siteToDelete.id) {
+        setSelectedSiteId("");
+      }
+      toast.success(`Site "${siteToDelete.name}" removed.`);
+      setSiteToDelete(null);
+      await Promise.all([load(), refreshSites()]);
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to remove site."));
+    } finally {
+      setDeletingSite(false);
+    }
+  }
+
+  return (
               <Link key={site.id} href={`/sites/${site.id}`} className="group block">
                 <Card className="h-full transition-all group-hover:border-slate-300 group-hover:shadow-sm">
                   <CardContent className="flex h-full flex-col justify-between p-5">
@@ -339,14 +380,28 @@ export default function SitesPage() {
                             {selectedSiteId === site.id ? "Selected" : "Select"}
                           </button>
                           {canManageSites && (
-                            <button
-                              type="button"
-                              onClick={(e) => openEditModal(site, e)}
-                              className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-900 cursor-pointer"
-                            >
-                              <Pencil className="h-3 w-3" />
-                              Edit
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                onClick={(e) => openEditModal(site, e)}
+                                className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-900 cursor-pointer"
+                              >
+                                <Pencil className="h-3 w-3" />
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  setSiteToDelete(site);
+                                }}
+                                className="inline-flex items-center gap-1 text-xs font-medium text-red-600 hover:text-red-700 cursor-pointer"
+                              >
+                                <Trash2 className="h-3 w-3" />
+                                Remove
+                              </button>
+                            </>
                           )}
                         </div>
                         <span className="inline-flex items-center gap-1 text-xs font-medium text-[#2563EB]">
@@ -432,6 +487,16 @@ export default function SitesPage() {
           </div>
         </form>
       </Modal>
+
+      <ConfirmDialog
+        open={Boolean(siteToDelete)}
+        onClose={() => setSiteToDelete(null)}
+        onConfirm={handleConfirmDeleteSite}
+        loading={deletingSite}
+        title="Remove Construction Site"
+        description={`Remove "${siteToDelete?.name ?? "this site"}"? Associated site attendance, progress history, and memberships for this site will be removed cleanly.`}
+        confirmLabel="Remove Site"
+      />
     </div>
   );
 }

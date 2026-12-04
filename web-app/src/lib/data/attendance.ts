@@ -524,6 +524,47 @@ export interface SupervisorAttendanceResult {
   records: SupervisorAttendanceRecord[];
 }
 
+function normalizeSupervisorStatus(raw: unknown): SupervisorAttendanceStatus {
+  const s = String(raw ?? "").trim().toLowerCase();
+  if (s === "absent") return "Absent";
+  if (s === "half_day" || s === "half-day" || s === "half day") return "Half Day";
+  if (s === "leave" || s === "on_leave" || s === "on-leave" || s === "on leave") {
+    return "Leave";
+  }
+  return "Present";
+}
+
+const LEGACY_STATUS_FALLBACKS: Record<SupervisorAttendanceStatus, string[]> = {
+  Present: ["present"],
+  Absent: ["absent"],
+  "Half Day": ["half_day", "Half-Day", "half-day"],
+  Leave: ["leave", "On Leave", "on_leave"],
+};
+
+function isStatusCheckViolation(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const code = String((err as { code?: unknown }).code ?? "");
+  const msg = String((err as { message?: unknown }).message ?? "").toLowerCase();
+  return code === "23514" && msg.includes("status");
+}
+
+async function writeSupervisorAttendanceWithFallback(
+  status: SupervisorAttendanceStatus,
+  writer: (candidateStatus: string) => PromiseLike<{ error: unknown }>
+): Promise<void> {
+  const { error: primaryErr } = await writer(status);
+  if (!primaryErr) return;
+  if (!isStatusCheckViolation(primaryErr)) throw primaryErr;
+
+  let lastErr: unknown = primaryErr;
+  for (const candidateStatus of LEGACY_STATUS_FALLBACKS[status] ?? []) {
+    const { error: retryErr } = await writer(candidateStatus);
+    if (!retryErr) return;
+    lastErr = retryErr;
+  }
+  throw lastErr;
+}
+
 export async function fetchSupervisorAttendance(
   dateStr: string,
   siteId?: string
@@ -555,7 +596,10 @@ export async function fetchSupervisorAttendance(
   }
 
   // Also attach supervisor user profile information if available
-  const records = (data ?? []) as SupervisorAttendanceRecord[];
+  const records = ((data ?? []) as SupervisorAttendanceRecord[]).map((r) => ({
+    ...r,
+    status: normalizeSupervisorStatus(r.status),
+  }));
   if (records.length > 0) {
     const supervisorIds = Array.from(new Set(records.map((r) => r.supervisor_id)));
     const { data: profiles } = await supabase
@@ -721,26 +765,26 @@ export async function saveSupervisorAttendance(
 
     if (existing?.id) {
       // UPDATE ONLY granted columns: status, remarks
-      const { error: updErr } = await supabase
-        .from("supervisor_attendance")
-        .update({
-          status: r.status,
-          remarks: r.remarks?.trim() || null,
-        })
-        .eq("id", existing.id);
-      if (updErr) throw updErr;
+      await writeSupervisorAttendanceWithFallback(r.status, (candidateStatus) =>
+        supabase
+          .from("supervisor_attendance")
+          .update({
+            status: candidateStatus,
+            remarks: r.remarks?.trim() || null,
+          })
+          .eq("id", existing.id)
+      );
     } else {
       // INSERT granted columns: site_id, supervisor_id, attendance_date, status, remarks
-      const { error: insErr } = await supabase
-        .from("supervisor_attendance")
-        .insert({
+      await writeSupervisorAttendanceWithFallback(r.status, (candidateStatus) =>
+        supabase.from("supervisor_attendance").insert({
           supervisor_id: r.supervisorId,
           site_id: r.siteId,
           attendance_date: r.dateStr,
-          status: r.status,
+          status: candidateStatus,
           remarks: r.remarks?.trim() || null,
-        });
-      if (insErr) throw insErr;
+        })
+      );
     }
   }
 
@@ -781,6 +825,9 @@ export async function fetchSupervisorAttendanceHistory(
     throw error;
   }
 
-  return (data ?? []) as SupervisorAttendanceRecord[];
+  return ((data ?? []) as SupervisorAttendanceRecord[]).map((r) => ({
+    ...r,
+    status: normalizeSupervisorStatus(r.status),
+  }));
 }
 

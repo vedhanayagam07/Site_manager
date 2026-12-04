@@ -542,10 +542,17 @@ export default function AttendancePage() {
       return;
     }
 
-    // Exclude self-marking if PM/Admin is listed as supervisor
-    const validCandidates = siteSupervisors.filter((s) => s.id !== user?.id);
+    // Exclude self-marking and un-assigned supervisors if site assignments exist
+    const hasAssigned = siteSupervisors.some((s) => s.isAssignedToSite);
+    const validCandidates = siteSupervisors.filter(
+      (s) => s.id !== user?.id && (!hasAssigned || s.isAssignedToSite)
+    );
     if (validCandidates.length === 0) {
-      toast.error("Supervisors cannot mark their own attendance.");
+      toast.error(
+        hasAssigned
+          ? "No eligible assigned supervisors found for this site."
+          : "Supervisors cannot mark their own attendance."
+      );
       return;
     }
 
