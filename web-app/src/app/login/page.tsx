@@ -80,20 +80,20 @@ function LoginForm() {
         <div className="my-10 lg:my-0">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#6D28D9]/25 bg-[#6D28D9]/12 px-3 py-1 text-xs font-medium text-[#5B21B6]">
             <ShieldCheck className="h-3.5 w-3.5" />
-            Role-Secured Enterprise Workspace
+            TSR Builders · Field & Office Hub
           </div>
           <h1 className="mt-5 text-2xl font-bold leading-tight tracking-tight text-[#2D1B14] sm:text-3xl">
-            Manage sites, workforce attendance, and materials in real time.
+            Building with clarity across every TSR Builders site.
           </h1>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-[#5D4037]">
-            Unified operational control for Administrators, Project Managers, and
-            Site Supervisors — powered by your existing Supabase backend and
-            row-level security policies.
+            Dedicated operations portal for TSR Builders administrators, project
+            managers, and site supervisors to coordinate daily workforce
+            attendance, site progress, material stock, and dispatches.
           </p>
         </div>
 
         <div className="hidden border-t border-[rgba(111,78,55,0.15)] pt-6 text-xs text-[#7A5C4B] lg:block">
-          TSR Builders Pvt Ltd · Authenticated Access Only
+          TSR Builders · Internal Engineering & Operations Portal
         </div>
       </div>
 
