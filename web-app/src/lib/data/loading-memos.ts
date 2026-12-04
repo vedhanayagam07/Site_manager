@@ -19,6 +19,11 @@ export async function fetchLoadingMemos(siteId?: string): Promise<LoadingMemoRec
   return (data ?? []) as LoadingMemoRecord[];
 }
 
+import {
+  serializeLoadingMemoItems,
+  type LoadingMemoItem,
+} from "@/lib/loading-memo-items";
+
 export interface CreateLoadingMemoPayload {
   site_id: string;
   date: string; // YYYY-MM-DD
@@ -27,6 +32,7 @@ export interface CreateLoadingMemoPayload {
   material_name: string;
   quantity: number;
   unit: string;
+  items?: LoadingMemoItem[];
   remarks?: string;
 }
 
@@ -40,6 +46,18 @@ export async function createLoadingMemo(
 
   const vehicle = payload.vehicle_number.trim().toUpperCase();
   const generatedBy = user?.email ?? "unknown";
+  const itemsList: LoadingMemoItem[] =
+    payload.items && payload.items.length > 0
+      ? payload.items
+      : [
+          {
+            material_id: payload.material_id,
+            material_name: payload.material_name,
+            quantity: payload.quantity,
+            unit: payload.unit,
+          },
+        ];
+  const serialized = serializeLoadingMemoItems(itemsList);
 
   const { data, error } = await supabase
     .from("loading_memos")
@@ -47,10 +65,10 @@ export async function createLoadingMemo(
       site_id: payload.site_id,
       date: payload.date,
       vehicle_number: vehicle,
-      material_id: payload.material_id,
-      material_name: payload.material_name.trim(),
-      quantity: payload.quantity,
-      unit: payload.unit,
+      material_id: serialized.material_id,
+      material_name: serialized.material_name,
+      quantity: serialized.quantity,
+      unit: serialized.unit,
       remarks: payload.remarks?.trim() ? payload.remarks.trim() : null,
       generated_by: generatedBy,
     })
@@ -62,7 +80,7 @@ export async function createLoadingMemo(
   await logActivity({
     action: "Loading Memo Generated",
     module: "Loading Memo",
-    description: `Memo for ${vehicle} — ${payload.material_name} × ${payload.quantity} ${payload.unit}`,
+    description: `Memo for ${vehicle} — ${serialized.descriptionSummary}`,
   });
 
   return data as LoadingMemoRecord;

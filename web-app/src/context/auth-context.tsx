@@ -16,6 +16,9 @@ interface AuthContextValue {
   isProjectManager: boolean;
   isSupervisor: boolean;
   isPmOrAdmin: boolean;
+  canManageSites: boolean;
+  canAddUsers: boolean;
+  hasSupervisorManagementPermission: boolean;
   sites: SiteRecord[];
   selectedSiteId: string; // "" means All Sites
   setSelectedSiteId: (siteId: string) => void;
@@ -32,6 +35,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [sites, setSites] = useState<SiteRecord[]>([]);
   const [selectedSiteId, setSelectedSiteIdState] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
+  const [hasSupervisorManagementPermission, setHasSupervisorManagementPermission] = useState(false);
 
   const loadUserAndProfile = useCallback(async () => {
     const supabase = createClient();
@@ -45,6 +49,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!authUser) {
         setProfile(null);
         setSites([]);
+        setHasSupervisorManagementPermission(false);
         setIsLoading(false);
         return;
       }
@@ -57,7 +62,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (profileData) {
         const parsed = profileData as UserProfile;
+
+        // All active Admins and Project Managers can manage supervisor site deployments
+        // (Admin-only actions such as creating/adding users remain gated by isAdmin/canAddUsers).
+        const hasSupervisorPerm =
+          parsed.status === "active" &&
+          (parsed.role === "admin" || parsed.role === "projectManager");
         setProfile(parsed);
+        setHasSupervisorManagementPermission(hasSupervisorPerm);
 
         if (parsed.status === "active") {
           try {
@@ -81,11 +93,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       } else {
         setProfile(null);
+        setHasSupervisorManagementPermission(false);
         setSites([]);
       }
     } catch (err) {
       console.error("[AuthProvider] Error loading auth context:", err);
       setProfile(null);
+      setHasSupervisorManagementPermission(false);
     } finally {
       setIsLoading(false);
     }
@@ -159,6 +173,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       isProjectManager: activeRole === "projectManager",
       isSupervisor: activeRole === "supervisor",
       isPmOrAdmin: activeRole === "admin" || activeRole === "projectManager",
+      canManageSites: activeRole === "admin" || activeRole === "projectManager",
+      canAddUsers: activeRole === "admin",
+      hasSupervisorManagementPermission,
       sites,
       selectedSiteId,
       setSelectedSiteId,
@@ -172,6 +189,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       activeRole,
       isLoading,
       isDisabled,
+      hasSupervisorManagementPermission,
       sites,
       selectedSiteId,
       setSelectedSiteId,

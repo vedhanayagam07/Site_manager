@@ -115,9 +115,13 @@ export function WorkforceReports({
 
   // Load authorized sites list
   useEffect(() => {
+    if (userAccessibleSites.length > 0) {
+      setAllSites(userAccessibleSites);
+    }
     fetchSites()
       .then((data) => {
-        setAllSites(data);
+        const effectiveSites = data.length > 0 ? data : userAccessibleSites;
+        setAllSites(effectiveSites);
         const preferred =
           selectedSiteId ||
           (isSupervisor && userAccessibleSites.length > 0
@@ -125,16 +129,17 @@ export function WorkforceReports({
             : "");
         setSiteFilter(preferred);
       })
-      .catch((err) =>
-        setError(getErrorMessage(err, "Failed to load sites directory."))
-      );
+      .catch((err) => {
+        setError(getErrorMessage(err, "Failed to load sites directory."));
+        if (userAccessibleSites.length > 0) {
+          setAllSites(userAccessibleSites);
+        }
+      });
   }, [isSupervisor, selectedSiteId, userAccessibleSites]);
 
   // Sync with global header site switcher
   useEffect(() => {
-    if (selectedSiteId) {
-      setSiteFilter(selectedSiteId);
-    }
+    setSiteFilter(selectedSiteId || "");
   }, [selectedSiteId]);
 
   // Sites selectable based on user role (Supervisors restricted to assigned sites)
@@ -142,7 +147,7 @@ export function WorkforceReports({
     if (isSupervisor && userAccessibleSites.length > 0) {
       return userAccessibleSites;
     }
-    return allSites;
+    return allSites.length > 0 ? allSites : userAccessibleSites;
   }, [isSupervisor, userAccessibleSites, allSites]);
 
   // Computed Week Range (Monday through Sunday)

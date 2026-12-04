@@ -12,7 +12,12 @@ import {
 } from "lucide-react";
 import { downloadCsv } from "@/lib/csv";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { loadingMemoSchema, extractFieldErrors } from "@/lib/validation/schemas";
+import { loadingMemoMultiSchema } from "@/lib/validation/schemas";
+import {
+  buildLoadingMemoSentence,
+  formatLoadingMemoSummary,
+  type LoadingMemoItem,
+} from "@/lib/loading-memo-items";
 import { useAuth } from "@/context/auth-context";
 import {
   createLoadingMemo,
@@ -55,8 +60,26 @@ function formatDdMmYyyy(isoDate: string): string {
   return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
 }
 
+interface MaterialLineDraft {
+  key: string;
+  materialId: string;
+  customMaterialName: string;
+  quantity: string;
+  unit: string;
+}
+
+function createEmptyMaterialDraft(idx: number): MaterialLineDraft {
+  return {
+    key: `mat-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+    materialId: "",
+    customMaterialName: "",
+    quantity: "",
+    unit: "Bags",
+  };
+}
+
 export default function LoadingMemosPage() {
-  const { isAdmin, sites, selectedSiteId } = useAuth();
+  const { isPmOrAdmin, sites, selectedSiteId } = useAuth();
   const toast = useToast();
 
   const [memos, setMemos] = useState<LoadingMemoRecord[]>([]);
@@ -68,10 +91,9 @@ export default function LoadingMemosPage() {
   const [siteId, setSiteId] = useState<string>(selectedSiteId || sites[0]?.id || "");
   const [date, setDate] = useState(todayIsoDate());
   const [vehicleNumber, setVehicleNumber] = useState("");
-  const [materialId, setMaterialId] = useState("");
-  const [customMaterialName, setCustomMaterialName] = useState("");
-  const [quantity, setQuantity] = useState("");
-  const [unit, setUnit] = useState<string>("Bags");
+  const [itemDrafts, setItemDrafts] = useState<MaterialLineDraft[]>([
+    createEmptyMaterialDraft(1),
+  ]);
   const [remarks, setRemarks] = useState("");
   const [memoPhoto, setMemoPhoto] = useState<CapturedPhoto | null>(null);
   const [generating, setGenerating] = useState(false);
@@ -112,12 +134,45 @@ export default function LoadingMemosPage() {
     load();
   }, [load]);
 
-  const selectedMaterial = useMemo(
-    () => materials.find((m) => m.id === materialId) ?? null,
-    [materials, materialId]
+  const resolvedDraftItems = useMemo<LoadingMemoItem[]>(() => {
+    return itemDrafts.map((d) => {
+      const cat = materials.find((m) => m.id === d.materialId) ?? null;
+      return {
+        material_id: cat?.id ?? null,
+        material_name: (cat?.name ?? d.customMaterialName).trim(),
+        quantity: Number(d.quantity || 0),
+        unit: d.unit,
+      };
+    });
+  }, [itemDrafts, materials]);
+
+  const hasAnyPreviewContent = useMemo(
+    () =>
+      Boolean(vehicleNumber.trim()) ||
+      itemDrafts.some(
+        (d) =>
+          Boolean(d.materialId) ||
+          Boolean(d.customMaterialName.trim()) ||
+          Boolean(d.quantity)
+      ),
+    [vehicleNumber, itemDrafts]
   );
 
-  const effectiveMaterialName = selectedMaterial?.name ?? customMaterialName.trim();
+  function updateItemDraft(index: number, patch: Partial<MaterialLineDraft>) {
+    setItemDrafts((prev) =>
+      prev.map((row, idx) => (idx === index ? { ...row, ...patch } : row))
+    );
+  }
+
+  function addMaterialDraft() {
+    setItemDrafts((prev) => [...prev, createEmptyMaterialDraft(prev.length + 1)]);
+  }
+
+  function removeMaterialDraft(index: number) {
+    setItemDrafts((prev) =>
+      prev.length <= 1 ? prev : prev.filter((_, idx) => idx !== index)
+    );
+  }
 
   const filteredMemos = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -135,16 +190,24 @@ export default function LoadingMemosPage() {
 
   async function handleGenerate(e: React.FormEvent) {
     e.preventDefault();
-    const parsed = loadingMemoSchema.safeParse({
+    const parsed = loadingMemoMultiSchema.safeParse({
       date,
       vehicle_number: vehicleNumber,
-      material_name: effectiveMaterialName,
-      quantity,
-      unit,
+      items: resolvedDraftItems,
       remarks,
     });
     if (!parsed.success) {
-      setFormErrors(extractFieldErrors(parsed.error));
+      const nextErrs: Record<string, string> = {};
+      for (const issue of parsed.error.issues) {
+        if (issue.path[0] === "items" && typeof issue.path[1] === "number") {
+          const itemKey = `item_${issue.path[1]}_${String(issue.path[2] ?? "material_name")}`;
+          if (!nextErrs[itemKey]) nextErrs[itemKey] = issue.message;
+        } else {
+          const key = String(issue.path[0] ?? "_form");
+          if (!nextErrs[key]) nextErrs[key] = issue.message;
+        }
+      }
+      setFormErrors(nextErrs);
       return;
     }
     const effectiveSiteId = siteId || selectedSiteId || sites[0]?.id;
@@ -156,25 +219,28 @@ export default function LoadingMemosPage() {
     setFormErrors({});
     setGenerating(true);
     try {
+      const firstItem = parsed.data.items[0];
       const saved = await createLoadingMemo({
         site_id: effectiveSiteId,
         date: parsed.data.date,
         vehicle_number: parsed.data.vehicle_number,
-        material_id: selectedMaterial?.id ?? null,
-        material_name: parsed.data.material_name,
-        quantity: parsed.data.quantity,
-        unit: parsed.data.unit,
+        material_id: firstItem.material_id ?? null,
+        material_name: firstItem.material_name,
+        quantity: firstItem.quantity,
+        unit: firstItem.unit,
+        items: parsed.data.items,
         remarks: parsed.data.remarks,
       });
 
       await downloadLoadingMemoPdf({
         ...saved,
+        items: parsed.data.items,
         photoDataUrl: memoPhoto?.dataUrl ?? null,
       });
       toast.success(`Loading memo generated & downloaded for ${saved.vehicle_number}.`);
 
       setVehicleNumber("");
-      setQuantity("");
+      setItemDrafts([createEmptyMaterialDraft(1)]);
       setRemarks("");
       setMemoPhoto(null);
       await load();
@@ -274,60 +340,103 @@ export default function LoadingMemosPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Select
-                  label="Select Material"
-                  value={materialId}
-                  onChange={(e) => {
-                    const id = e.target.value;
-                    setMaterialId(id);
-                    const found = materials.find((m) => m.id === id);
-                    if (found?.unit) setUnit(found.unit);
-                  }}
-                >
-                  <option value="">— Custom / Manual Material —</option>
-                  {materials.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name} ({m.unit})
-                    </option>
-                  ))}
-                </Select>
+              <div className="space-y-3">
+                {itemDrafts.map((draft, idx) => (
+                  <div
+                    key={draft.key}
+                    className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 space-y-3"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                        {itemDrafts.length > 1 ? `Material #${idx + 1}` : "Material Details"}
+                      </span>
+                      {itemDrafts.length > 1 && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => removeMaterialDraft(idx)}
+                          className="h-7 px-2 text-xs text-red-600 hover:bg-red-50 hover:text-red-700"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Remove
+                        </Button>
+                      )}
+                    </div>
 
-                {!materialId && (
-                  <Input
-                    label="Material Name *"
-                    required
-                    error={formErrors.material_name}
-                    value={customMaterialName}
-                    onChange={(e) => setCustomMaterialName(e.target.value)}
-                    placeholder="e.g., Ramco Supergrade Cement"
-                  />
-                )}
-              </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <Select
+                        label="Select Material"
+                        value={draft.materialId}
+                        onChange={(e) => {
+                          const id = e.target.value;
+                          const found = materials.find((m) => m.id === id);
+                          updateItemDraft(idx, {
+                            materialId: id,
+                            unit: found?.unit || draft.unit,
+                          });
+                        }}
+                      >
+                        <option value="">— Custom / Manual Material —</option>
+                        {materials.map((m) => (
+                          <option key={m.id} value={m.id}>
+                            {m.name} ({m.unit})
+                          </option>
+                        ))}
+                      </Select>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Input
-                  label="Quantity *"
-                  type="number"
-                  step="any"
-                  min="0.01"
-                  required
-                  error={formErrors.quantity}
-                  value={quantity}
-                  onChange={(e) => setQuantity(e.target.value)}
-                  placeholder="e.g., 150"
-                />
-                <Select
-                  label="Unit *"
-                  value={unit}
-                  onChange={(e) => setUnit(e.target.value)}
+                      {!draft.materialId && (
+                        <Input
+                          label="Material Name *"
+                          required
+                          error={formErrors[`item_${idx}_material_name`]}
+                          value={draft.customMaterialName}
+                          onChange={(e) =>
+                            updateItemDraft(idx, { customMaterialName: e.target.value })
+                          }
+                          placeholder="e.g., Ramco Supergrade Cement"
+                        />
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <Input
+                        label="Quantity *"
+                        type="number"
+                        step="any"
+                        min="0.01"
+                        required
+                        error={formErrors[`item_${idx}_quantity`]}
+                        value={draft.quantity}
+                        onChange={(e) =>
+                          updateItemDraft(idx, { quantity: e.target.value })
+                        }
+                        placeholder="e.g., 150"
+                      />
+                      <Select
+                        label="Unit *"
+                        value={draft.unit}
+                        onChange={(e) => updateItemDraft(idx, { unit: e.target.value })}
+                      >
+                        {MATERIAL_UNITS.map((u) => (
+                          <option key={u} value={u}>
+                            {u}
+                          </option>
+                        ))}
+                      </Select>
+                    </div>
+                  </div>
+                ))}
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={addMaterialDraft}
                 >
-                  {MATERIAL_UNITS.map((u) => (
-                    <option key={u} value={u}>
-                      {u}
-                    </option>
-                  ))}
-                </Select>
+                  <Plus className="h-3.5 w-3.5" />
+                  Add Another Material
+                </Button>
               </div>
 
               <Input
@@ -369,15 +478,15 @@ export default function LoadingMemosPage() {
               <div>
                 {/* 1. Header: Left JFS Logo | Right JFS Typography (Vertically Centered) */}
                 <div className="flex items-center justify-between gap-4">
-                  <div className="flex h-16 w-28 shrink-0 items-center overflow-hidden">
+                  <div className="flex h-24 w-36 shrink-0 items-center overflow-hidden rounded-lg">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src="/jfstraders.png"
                       alt="JFS Traders"
-                      className="max-h-full w-auto object-contain object-left"
+                      className="h-full w-full rounded-lg object-contain object-left"
                     />
                   </div>
-                  <div className="w-56 text-left">
+                  <div className="flex flex-col items-end text-right">
                     <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
                       FELSHIA TRADERS
                     </h2>
@@ -404,22 +513,14 @@ export default function LoadingMemosPage() {
                 {/* 4. Main Centered Dispatch Instruction Sentence */}
                 <div className="my-16 sm:my-24 px-4 text-center">
                   <p className="text-sm sm:text-base leading-relaxed text-slate-900 font-normal">
-                    {vehicleNumber.trim() || effectiveMaterialName || quantity ? (
-                      <>
-                        In the vehicle number,{" "}
-                        <span className="font-semibold text-slate-900">
-                          {vehicleNumber.toUpperCase().trim() || "TN— — — —"}
-                        </span>
-                        ,{" "}
-                        <span className="font-semibold text-slate-900">
-                          {quantity || "0"} {unit}
-                        </span>{" "}
-                        of{" "}
-                        <span className="font-semibold text-slate-900">
-                          {effectiveMaterialName || "Selected Material"}
-                        </span>{" "}
-                        to be loaded.
-                      </>
+                    {hasAnyPreviewContent ? (
+                      buildLoadingMemoSentence(
+                        vehicleNumber,
+                        resolvedDraftItems.map((it) => ({
+                          ...it,
+                          material_name: it.material_name || "Selected Material",
+                        }))
+                      )
                     ) : (
                       <span className="text-slate-400">
                         Enter dispatch details on the left to generate the loading memo instruction.
@@ -460,7 +561,7 @@ export default function LoadingMemosPage() {
           <div>
             <CardTitle>Dispatch History ({filteredMemos.length})</CardTitle>
             <CardDescription>
-              Re-download any past loading memo PDF. Deletion is restricted to Administrators.
+              Re-download any past loading memo PDF. Deletion is permitted for Project Managers and Administrators.
             </CardDescription>
           </div>
           <Button
@@ -535,8 +636,7 @@ export default function LoadingMemosPage() {
                         </td>
                         <td className="px-4 py-3">
                           <div className="font-semibold text-slate-900">
-                            {memo.material_name} — {formatNumber(memo.quantity)}{" "}
-                            {memo.unit}
+                            {formatLoadingMemoSummary(memo)}
                           </div>
                           {memo.remarks && (
                             <p className="text-xs text-slate-500">{memo.remarks}</p>
@@ -555,7 +655,7 @@ export default function LoadingMemosPage() {
                               <Download className="h-3.5 w-3.5" />
                               PDF
                             </Button>
-                            {isAdmin && (
+                            {isPmOrAdmin && (
                               <Button
                                 variant="ghost"
                                 size="icon"
@@ -590,7 +690,7 @@ export default function LoadingMemosPage() {
                       </span>
                     </div>
                     <p className="mt-2.5 text-sm font-semibold text-slate-900">
-                      {memo.material_name} — {formatNumber(memo.quantity)} {memo.unit}
+                      {formatLoadingMemoSummary(memo)}
                     </p>
                     {memo.remarks && (
                       <p className="mt-1 text-xs text-slate-500">{memo.remarks}</p>
@@ -608,7 +708,7 @@ export default function LoadingMemosPage() {
                           <Download className="h-3.5 w-3.5" />
                           PDF
                         </Button>
-                        {isAdmin && (
+                        {isPmOrAdmin && (
                           <Button
                             variant="ghost"
                             size="icon"
@@ -634,7 +734,7 @@ export default function LoadingMemosPage() {
         onConfirm={confirmDeleteMemo}
         loading={deletingMemo}
         title="Delete Loading Memo"
-        description={`Permanently delete dispatch memo for vehicle "${memoToDelete?.vehicle_number ?? ""}" (${memoToDelete?.material_name ?? ""})? Only Administrators can delete loading memos.`}
+        description={`Permanently delete dispatch memo for vehicle "${memoToDelete?.vehicle_number ?? ""}" (${memoToDelete?.material_name ?? ""})?`}
         confirmLabel="Delete Memo"
       />
     </div>

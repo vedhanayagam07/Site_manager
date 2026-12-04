@@ -62,7 +62,7 @@ export default function SiteDetailPage() {
   const params = useParams();
   const router = useRouter();
   const siteId = String(params.id ?? "");
-  const { isAdmin, isPmOrAdmin, refreshSites } = useAuth();
+  const { isAdmin, isPmOrAdmin, canManageSites, refreshSites } = useAuth();
   const toast = useToast();
 
   const [site, setSite] = useState<SiteRecord | null>(null);
@@ -365,7 +365,7 @@ export default function SiteDetailPage() {
                   Assign Worker
                 </Button>
               )}
-              {isPmOrAdmin && (
+              {canManageSites && (
                 <>
                   <Button variant="outline" size="sm" onClick={openEdit}>
                     <Pencil className="h-3.5 w-3.5" />
@@ -390,7 +390,7 @@ export default function SiteDetailPage() {
                   </Button>
                 </>
               )}
-              {isAdmin && (
+              {isPmOrAdmin && (
                 <Button
                   variant="danger"
                   size="sm"

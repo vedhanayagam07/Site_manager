@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Building2,
+  CheckCircle2,
   MapPin,
   Plus,
   Search,
@@ -37,10 +38,18 @@ import {
 import { useToast } from "@/components/ui/toast";
 
 export default function SitesPage() {
-  const { isPmOrAdmin, refreshSites } = useAuth();
+  const {
+    user,
+    profile,
+    canManageSites,
+    sites: authSites,
+    selectedSiteId,
+    setSelectedSiteId,
+    refreshSites,
+  } = useAuth();
   const toast = useToast();
 
-  const [sites, setSites] = useState<SiteRecord[]>([]);
+  const [sites, setSites] = useState<SiteRecord[]>(authSites);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -60,17 +69,25 @@ export default function SitesPage() {
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
+    if (!user || !profile || profile.status !== "active") {
+      setSites([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
       const data = await fetchSites();
-      setSites(data);
+      setSites(data.length > 0 ? data : authSites);
     } catch (err) {
       setError(getErrorMessage(err, "Failed to load construction sites."));
+      if (authSites.length > 0) {
+        setSites(authSites);
+      }
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user, profile, authSites]);
 
   useEffect(() => {
     load();
@@ -175,7 +192,7 @@ export default function SitesPage() {
               <FileSpreadsheet className="h-4 w-4" />
               CSV
             </Button>
-            {isPmOrAdmin && (
+            {canManageSites && (
               <Button onClick={openAddModal}>
                 <Plus className="h-4 w-4" />
                 Add Site
@@ -231,7 +248,7 @@ export default function SitesPage() {
               : "Try adjusting your search query or status filter."
           }
           action={
-            isPmOrAdmin && sites.length === 0 ? (
+            canManageSites && sites.length === 0 ? (
               <Button onClick={openAddModal}>
                 <Plus className="h-4 w-4" />
                 Add Site
@@ -297,19 +314,41 @@ export default function SitesPage() {
                         />
                       </div>
 
-                      <div className="mt-3.5 flex items-center justify-between">
-                        {isPmOrAdmin ? (
+                      <div className="mt-3.5 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-3">
                           <button
                             type="button"
-                            onClick={(e) => openEditModal(site, e)}
-                            className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-900 cursor-pointer"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              const next = selectedSiteId === site.id ? "" : site.id;
+                              setSelectedSiteId(next);
+                              toast.info(
+                                next
+                                  ? `Selected "${site.name}" as active site.`
+                                  : "Site filter reset to All Sites."
+                              );
+                            }}
+                            className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium transition-colors cursor-pointer ${
+                              selectedSiteId === site.id
+                                ? "bg-blue-50 text-[#2563EB]"
+                                : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                            }`}
                           >
-                            <Pencil className="h-3 w-3" />
-                            Edit
+                            <CheckCircle2 className="h-3 w-3" />
+                            {selectedSiteId === site.id ? "Selected" : "Select"}
                           </button>
-                        ) : (
-                          <span />
-                        )}
+                          {canManageSites && (
+                            <button
+                              type="button"
+                              onClick={(e) => openEditModal(site, e)}
+                              className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-900 cursor-pointer"
+                            >
+                              <Pencil className="h-3 w-3" />
+                              Edit
+                            </button>
+                          )}
+                        </div>
                         <span className="inline-flex items-center gap-1 text-xs font-medium text-[#2563EB]">
                           Open Site
                           <ArrowRight className="h-3.5 w-3.5" />

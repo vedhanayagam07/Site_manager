@@ -1,0 +1,764 @@
+"use client";
+
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Building2,
+  Users,
+  UserPlus,
+  ShieldCheck,
+  AlertCircle,
+  RefreshCw,
+  Plus,
+  CheckCircle2,
+  X,
+  ExternalLink,
+  Lock,
+} from "lucide-react";
+import Link from "next/link";
+import { useAuth } from "@/context/auth-context";
+import { useToast } from "@/components/ui/toast";
+import {
+  fetchSupervisorManagementData,
+  createSupervisorAccount,
+  assignSupervisorToSite,
+  deactivateSupervisorAssignment,
+} from "@/lib/data/supervisor-management";
+import type { SiteRecord, UserProfile, SiteMembershipRecord } from "@/types/database";
+import { getErrorMessage } from "@/lib/utils";
+
+export default function SupervisorManagementPage() {
+  const { user, isAdmin, canAddUsers, hasSupervisorManagementPermission } = useAuth();
+  const toast = useToast();
+
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const [sites, setSites] = useState<SiteRecord[]>([]);
+  const [supervisors, setSupervisors] = useState<UserProfile[]>([]);
+  const [memberships, setMemberships] = useState<SiteMembershipRecord[]>([]);
+
+  // Modals
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showAssignModal, setShowAssignModal] = useState(false);
+
+  // Create form state
+  const [createName, setCreateName] = useState("");
+  const [createEmail, setCreateEmail] = useState("");
+  const [createPassword, setCreatePassword] = useState("");
+  const [createInitialSiteId, setCreateInitialSiteId] = useState("");
+  const [creating, setCreating] = useState(false);
+
+  // Assign form state
+  const [assignSupervisorId, setAssignSupervisorId] = useState("");
+  const [assignSiteId, setAssignSiteId] = useState("");
+  const [assigning, setAssigning] = useState(false);
+
+  // Deactivate action state
+  const [deactivatingId, setDeactivatingId] = useState<string | null>(null);
+
+  const loadData = useCallback(async () => {
+    setError(null);
+    try {
+      const data = await fetchSupervisorManagementData();
+      setSites(data.sites || []);
+      setSupervisors(data.supervisors || []);
+      setMemberships(data.memberships || []);
+    } catch (err) {
+      console.error("[SupervisorManagement] Error loading data:", err);
+      setError(getErrorMessage(err, "Failed to load supervisor management directory."));
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (hasSupervisorManagementPermission) {
+      loadData();
+    } else {
+      setLoading(false);
+    }
+  }, [hasSupervisorManagementPermission, loadData]);
+
+  // Derived: map siteId -> active supervisors
+  const siteSupervisorsMap = useMemo(() => {
+    const map = new Map<string, UserProfile[]>();
+    const supervisorMap = new Map<string, UserProfile>(supervisors.map((s) => [s.id, s]));
+
+    for (const site of sites) {
+      map.set(site.id, []);
+    }
+
+    for (const m of memberships) {
+      if (m.is_active && map.has(m.site_id)) {
+        const sup = supervisorMap.get(m.user_id);
+        if (sup) {
+          map.get(m.site_id)!.push(sup);
+        }
+      }
+    }
+    return map;
+  }, [sites, supervisors, memberships]);
+
+  // Derived: map supervisorId -> assigned site names
+  const supervisorSitesMap = useMemo(() => {
+    const map = new Map<string, string[]>();
+    const siteNameMap = new Map<string, string>(sites.map((s) => [s.id, s.name]));
+
+    for (const s of supervisors) {
+      map.set(s.id, []);
+    }
+
+    for (const m of memberships) {
+      if (m.is_active && map.has(m.user_id)) {
+        const sName = siteNameMap.get(m.site_id);
+        if (sName) {
+          map.get(m.user_id)!.push(sName);
+        }
+      }
+    }
+    return map;
+  }, [supervisors, memberships, sites]);
+
+  async function handleCreateSupervisor(e: React.FormEvent) {
+    e.preventDefault();
+    if (!createName.trim() || !createEmail.trim() || !createPassword) {
+      toast.error("Please fill in all required fields.");
+      return;
+    }
+    if (createPassword.length < 8) {
+      toast.error("Password must be at least 8 characters long.");
+      return;
+    }
+
+    setCreating(true);
+    try {
+      await createSupervisorAccount({
+        name: createName,
+        email: createEmail,
+        password: createPassword,
+        initialSiteId: createInitialSiteId || undefined,
+      });
+
+      toast.success(`Supervisor ${createName.trim()} created successfully!`);
+      setShowCreateModal(false);
+      setCreateName("");
+      setCreateEmail("");
+      setCreatePassword("");
+      setCreateInitialSiteId("");
+      await loadData();
+    } catch (err) {
+      const isPartialFailure = Boolean(
+        err &&
+          typeof err === "object" &&
+          "partialFailure" in err &&
+          (err as { partialFailure?: unknown }).partialFailure === true
+      );
+      const partialUserId =
+        err &&
+        typeof err === "object" &&
+        "userId" in err &&
+        typeof (err as { userId?: unknown }).userId === "string"
+          ? (err as { userId: string }).userId
+          : undefined;
+
+      if (isPartialFailure) {
+        const baseMessage =
+          err instanceof Error && err.message
+            ? err.message
+            : "Supervisor account was partially created.";
+        const detailedMessage =
+          partialUserId && !baseMessage.includes(partialUserId)
+            ? `${baseMessage} (User ID: ${partialUserId})`
+            : baseMessage;
+        toast.error(detailedMessage);
+        setShowCreateModal(false);
+        setCreateName("");
+        setCreateEmail("");
+        setCreatePassword("");
+        setCreateInitialSiteId("");
+        await loadData();
+      } else {
+        toast.error(getErrorMessage(err, "Failed to create supervisor account."));
+      }
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  async function handleAssignSupervisor(e: React.FormEvent) {
+    e.preventDefault();
+    if (!assignSupervisorId || !assignSiteId) {
+      toast.error("Please select both a supervisor and a construction site.");
+      return;
+    }
+
+    setAssigning(true);
+    try {
+      const targetSite = sites.find((s) => s.id === assignSiteId);
+      const targetSup = supervisors.find((s) => s.id === assignSupervisorId);
+      await assignSupervisorToSite(
+        assignSupervisorId,
+        assignSiteId,
+        targetSite?.name,
+        targetSup?.name
+      );
+
+      toast.success(
+        `Assigned ${targetSup?.name || "Supervisor"} to ${targetSite?.name || "Site"} successfully!`
+      );
+      setShowAssignModal(false);
+      setAssignSupervisorId("");
+      setAssignSiteId("");
+      await loadData();
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to assign supervisor to site."));
+    } finally {
+      setAssigning(false);
+    }
+  }
+
+  async function handleDeactivate(supervisorId: string, siteId: string) {
+    const targetSite = sites.find((s) => s.id === siteId);
+    const targetSup = supervisors.find((s) => s.id === supervisorId);
+    const confirmMsg = `Are you sure you want to remove ${targetSup?.name || "this supervisor"} from ${targetSite?.name || "this site"}?`;
+    if (!window.confirm(confirmMsg)) return;
+
+    setDeactivatingId(`${supervisorId}_${siteId}`);
+    try {
+      await deactivateSupervisorAssignment(
+        supervisorId,
+        siteId,
+        targetSite?.name,
+        targetSup?.name
+      );
+      toast.success("Assignment deactivated successfully.");
+      await loadData();
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to deactivate assignment."));
+    } finally {
+      setDeactivatingId(null);
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/10 border-t-[#4B83F5]" />
+          <p className="text-xs text-[#A7B0BE]">Loading Global Supervisor Hub…</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Permission Access Denied Gate
+  if (!hasSupervisorManagementPermission) {
+    return (
+      <div className="mx-auto max-w-2xl py-16 px-4 text-center">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[rgba(229,107,114,0.12)] border border-[rgba(229,107,114,0.25)] text-[#E56B72]">
+          <Lock className="h-7 w-7" />
+        </div>
+        <h1 className="text-xl font-bold text-[#F2F4F8]">Access Restricted</h1>
+        <p className="mt-2 text-sm text-[#A7B0BE]">
+          Global Supervisor Management requires active Enterprise Administrator or Project Manager credentials.
+        </p>
+        <p className="mt-1 text-xs text-[#778292]">
+          Your account ({user?.email || "Current User"}) is not authorized for global supervisor administration.
+        </p>
+        <div className="mt-6">
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#4B83F5] px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-blue-500/20 hover:bg-[#3b73e5] transition-colors"
+          >
+            Return to Dashboard
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-8 pb-12">
+      {/* 1. Header & Identity */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-2xl font-bold tracking-tight text-[#F2F4F8]">
+              Global Supervisor Hub
+            </h1>
+            <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(57,185,128,0.28)] bg-[rgba(57,185,128,0.12)] px-2.5 py-0.5 text-xs font-semibold text-[#39B980]">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              {isAdmin ? "Enterprise Admin" : "Project Manager"}
+            </span>
+          </div>
+          <p className="mt-1 text-xs text-[#A7B0BE]">
+            {canAddUsers
+              ? "Centrally provision supervisor accounts and deploy supervisors across all active construction sites."
+              : "Deploy and manage active field supervisors across all active construction sites."}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              setRefreshing(true);
+              loadData();
+            }}
+            disabled={refreshing}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.60)] px-3 py-2 text-xs font-medium text-[#F2F4F8] hover:bg-[rgba(45,53,65,0.68)] transition-all disabled:opacity-50"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 text-[#A7B0BE] ${refreshing ? "animate-spin" : ""}`} />
+            Sync
+          </button>
+
+          {canAddUsers && (
+            <button
+              type="button"
+              onClick={() => setShowCreateModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#4B83F5] px-3.5 py-2 text-xs font-semibold text-white shadow-lg shadow-blue-500/20 hover:bg-[#3b73e5] transition-all"
+            >
+              <UserPlus className="h-4 w-4" />
+              Register Supervisor
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Error alert if load failed */}
+      {error && (
+        <div className="flex items-start gap-3 rounded-xl border border-[rgba(229,107,114,0.30)] bg-[rgba(229,107,114,0.10)] p-4 text-xs text-[#F2F4F8]">
+          <AlertCircle className="h-5 w-5 shrink-0 text-[#E56B72]" />
+          <div className="flex-1">
+            <p className="font-semibold text-[#E56B72]">Failed to synchronize supervisor directory</p>
+            <p className="mt-0.5 text-[#A7B0BE]">{error}</p>
+          </div>
+          <button
+            type="button"
+            onClick={loadData}
+            className="rounded-lg bg-[rgba(229,107,114,0.2)] px-2.5 py-1 text-xs font-medium text-[#E56B72] hover:bg-[rgba(229,107,114,0.3)]"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* 2. Metrics Bar */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="rounded-2xl border border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.60)] backdrop-blur-xl p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-[#A7B0BE]">Active Sites</span>
+            <Building2 className="h-4 w-4 text-[#4B83F5]" />
+          </div>
+          <p className="mt-2 text-2xl font-bold text-[#F2F4F8]">{sites.length}</p>
+          <p className="mt-1 text-[11px] text-[#778292]">Automatically dynamically tracked</p>
+        </div>
+
+        <div className="rounded-2xl border border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.60)] backdrop-blur-xl p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-[#A7B0BE]">Active Supervisors</span>
+            <Users className="h-4 w-4 text-[#39B980]" />
+          </div>
+          <p className="mt-2 text-2xl font-bold text-[#F2F4F8]">{supervisors.length}</p>
+          <p className="mt-1 text-[11px] text-[#778292]">Registered supervisor accounts</p>
+        </div>
+
+        <div className="rounded-2xl border border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.60)] backdrop-blur-xl p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-[#A7B0BE]">Active Site Deployments</span>
+            <CheckCircle2 className="h-4 w-4 text-[#E5AD55]" />
+          </div>
+          <p className="mt-2 text-2xl font-bold text-[#F2F4F8]">{memberships.length}</p>
+          <p className="mt-1 text-[11px] text-[#778292]">Active site_memberships links</p>
+        </div>
+      </div>
+
+      {/* 3. Section: Active Construction Sites & Their Supervisors */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-base font-semibold text-[#F2F4F8]">
+              Active Sites &amp; Assigned Supervisors
+            </h2>
+            <p className="text-xs text-[#A7B0BE]">
+              Every active site is displayed automatically. Assign supervisors or remove site assignments as needed.
+            </p>
+          </div>
+        </div>
+
+        {sites.length === 0 ? (
+          <div className="rounded-2xl border border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.40)] p-8 text-center text-xs text-[#A7B0BE]">
+            No active construction sites found.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            {sites.map((site) => {
+              const assignedSups = siteSupervisorsMap.get(site.id) || [];
+              return (
+                <div
+                  key={site.id}
+                  className="flex flex-col justify-between rounded-2xl border border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.60)] backdrop-blur-xl p-5 transition-all hover:border-[rgba(220,230,245,0.22)]"
+                >
+                  <div>
+                    {/* Site Header */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-sm font-semibold text-[#F2F4F8]">{site.name}</h3>
+                          <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400">
+                            Active
+                          </span>
+                        </div>
+                        <p className="text-xs text-[#A7B0BE]">
+                          Location: {site.location || "Not specified"} &bull; PM: {site.project_manager || "Unassigned"}
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAssignSiteId(site.id);
+                          setAssignSupervisorId("");
+                          setShowAssignModal(true);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[rgba(190,205,225,0.2)] bg-[rgba(45,53,65,0.68)] px-2.5 py-1 text-xs font-medium text-[#F2F4F8] hover:bg-[#4B83F5] hover:border-transparent transition-all"
+                      >
+                        <Plus className="h-3 w-3" />
+                        Assign
+                      </button>
+                    </div>
+
+                    {/* Assigned Supervisors List */}
+                    <div className="mt-4 border-t border-[rgba(190,205,225,0.12)] pt-3.5">
+                      <p className="text-[11px] font-medium text-[#778292] uppercase tracking-wider">
+                        Deployed Supervisors ({assignedSups.length})
+                      </p>
+
+                      {assignedSups.length === 0 ? (
+                        <p className="mt-2 text-xs italic text-[#778292]">
+                          No supervisors currently assigned to this site.
+                        </p>
+                      ) : (
+                        <div className="mt-2.5 space-y-2">
+                          {assignedSups.map((sup) => {
+                            const isDeactThis = deactivatingId === `${sup.id}_${site.id}`;
+                            return (
+                              <div
+                                key={sup.id}
+                                className="flex items-center justify-between rounded-xl border border-[rgba(190,205,225,0.10)] bg-[rgba(23,28,36,0.60)] px-3 py-2 text-xs"
+                              >
+                                <div>
+                                  <p className="font-medium text-[#F2F4F8]">{sup.name}</p>
+                                  <p className="text-[11px] text-[#A7B0BE]">{sup.email}</p>
+                                </div>
+
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeactivate(sup.id, site.id)}
+                                  disabled={isDeactThis}
+                                  className="rounded-lg border border-[rgba(229,107,114,0.30)] bg-[rgba(229,107,114,0.12)] px-2 py-1 text-[11px] font-medium text-[#E56B72] hover:bg-[rgba(229,107,114,0.22)] transition-colors disabled:opacity-50"
+                                >
+                                  {isDeactThis ? "Removing…" : "Remove"}
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mt-4 pt-3 border-t border-[rgba(190,205,225,0.08)] flex items-center justify-between text-[11px] text-[#778292]">
+                    <span>Site ID: {site.id.slice(0, 8)}…</span>
+                    <Link
+                      href={`/sites/${site.id}`}
+                      className="inline-flex items-center gap-1 text-[#4B83F5] hover:underline"
+                    >
+                      View Site Details <ExternalLink className="h-3 w-3" />
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* 4. Section: All Active Supervisors Directory */}
+      <div className="space-y-4">
+        <div>
+          <h2 className="text-base font-semibold text-[#F2F4F8]">
+            Supervisors Directory &amp; Assignments
+          </h2>
+          <p className="text-xs text-[#A7B0BE]">
+            All registered supervisors and their current active site deployments across the company.
+          </p>
+        </div>
+
+        <div className="overflow-hidden rounded-2xl border border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.60)] backdrop-blur-xl">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-[rgba(190,205,225,0.12)] bg-[rgba(23,28,36,0.60)] text-[#778292]">
+                  <th className="py-3 px-4 font-semibold uppercase tracking-wider">Supervisor Name</th>
+                  <th className="py-3 px-4 font-semibold uppercase tracking-wider">Email Address</th>
+                  <th className="py-3 px-4 font-semibold uppercase tracking-wider">Status</th>
+                  <th className="py-3 px-4 font-semibold uppercase tracking-wider">Current Site Deployments</th>
+                  <th className="py-3 px-4 text-right font-semibold uppercase tracking-wider">Quick Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[rgba(190,205,225,0.08)] text-[#F2F4F8]">
+                {supervisors.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-8 text-center text-[#778292]">
+                      No active supervisors registered.
+                    </td>
+                  </tr>
+                ) : (
+                  supervisors.map((sup) => {
+                    const assignedSiteNames = supervisorSitesMap.get(sup.id) || [];
+                    return (
+                      <tr key={sup.id} className="hover:bg-[rgba(45,53,65,0.30)] transition-colors">
+                        <td className="py-3.5 px-4 font-medium">{sup.name}</td>
+                        <td className="py-3.5 px-4 text-[#A7B0BE]">{sup.email}</td>
+                        <td className="py-3.5 px-4">
+                          <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400">
+                            Active
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4">
+                          {assignedSiteNames.length === 0 ? (
+                            <span className="rounded bg-slate-800/60 px-2 py-0.5 text-[11px] text-[#778292]">
+                              Unassigned
+                            </span>
+                          ) : (
+                            <div className="flex flex-wrap gap-1">
+                              {assignedSiteNames.map((name, idx) => (
+                                <span
+                                  key={idx}
+                                  className="inline-flex items-center gap-1 rounded bg-[rgba(75,131,245,0.15)] border border-[rgba(75,131,245,0.3)] px-2 py-0.5 text-[11px] text-[#4B83F5]"
+                                >
+                                  {name}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-4 text-right">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAssignSupervisorId(sup.id);
+                              setAssignSiteId("");
+                              setShowAssignModal(true);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.60)] px-2.5 py-1 text-xs font-medium text-[#F2F4F8] hover:bg-[#4B83F5] hover:border-transparent transition-all"
+                          >
+                            <Plus className="h-3 w-3" />
+                            Deploy to Site
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {/* 5. Modal: Register New Supervisor (Admin Only) */}
+      {canAddUsers && showCreateModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md rounded-2xl border border-[rgba(220,230,245,0.22)] bg-[#171C24] p-6 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-[rgba(190,205,225,0.12)]">
+              <div className="flex items-center gap-2">
+                <UserPlus className="h-5 w-5 text-[#4B83F5]" />
+                <h3 className="text-base font-semibold text-[#F2F4F8]">Register New Supervisor</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCreateModal(false)}
+                className="rounded-lg p-1 text-[#A7B0BE] hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateSupervisor} className="mt-4 space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-[#A7B0BE]">Full Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={createName}
+                  onChange={(e) => setCreateName(e.target.value)}
+                  placeholder="e.g. Ramesh Kumar"
+                  className="mt-1 w-full rounded-xl border border-[rgba(190,205,225,0.15)] bg-[#101318] px-3.5 py-2 text-xs text-[#F2F4F8] placeholder-[#778292] focus:border-[#4B83F5] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#A7B0BE]">Email Address *</label>
+                <input
+                  type="email"
+                  required
+                  value={createEmail}
+                  onChange={(e) => setCreateEmail(e.target.value)}
+                  placeholder="supervisor@tsrbuilders.com"
+                  className="mt-1 w-full rounded-xl border border-[rgba(190,205,225,0.15)] bg-[#101318] px-3.5 py-2 text-xs text-[#F2F4F8] placeholder-[#778292] focus:border-[#4B83F5] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#A7B0BE]">Temporary Password (min 8 chars) *</label>
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={createPassword}
+                  onChange={(e) => setCreatePassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="mt-1 w-full rounded-xl border border-[rgba(190,205,225,0.15)] bg-[#101318] px-3.5 py-2 text-xs text-[#F2F4F8] placeholder-[#778292] focus:border-[#4B83F5] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#A7B0BE]">Role</label>
+                <input
+                  type="text"
+                  disabled
+                  value="Supervisor (Fixed)"
+                  className="mt-1 w-full rounded-xl border border-[rgba(190,205,225,0.10)] bg-black/40 px-3.5 py-2 text-xs text-[#778292] cursor-not-allowed"
+                />
+                <p className="mt-1 text-[11px] text-[#778292]">
+                  Your global permission strictly authorizes supervisor account provisioning.
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#A7B0BE]">
+                  Initial Active Site Assignment (Optional)
+                </label>
+                <select
+                  value={createInitialSiteId}
+                  onChange={(e) => setCreateInitialSiteId(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[rgba(190,205,225,0.15)] bg-[#101318] px-3.5 py-2 text-xs text-[#F2F4F8] focus:border-[#4B83F5] focus:outline-none"
+                >
+                  <option value="">— None (Assign Later) —</option>
+                  {sites.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} ({s.location || "Active"})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="mt-6 flex items-center justify-end gap-2.5 pt-3 border-t border-[rgba(190,205,225,0.12)]">
+                <button
+                  type="button"
+                  onClick={() => setShowCreateModal(false)}
+                  disabled={creating}
+                  className="rounded-xl border border-[rgba(190,205,225,0.15)] bg-transparent px-4 py-2 text-xs font-medium text-[#A7B0BE] hover:bg-white/5 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={creating}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#4B83F5] px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-blue-500/20 hover:bg-[#3b73e5] transition-all disabled:opacity-50"
+                >
+                  {creating ? "Provisioning…" : "Create Supervisor"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* 6. Modal: Assign Supervisor to Site */}
+      {showAssignModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md rounded-2xl border border-[rgba(220,230,245,0.22)] bg-[#171C24] p-6 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-[rgba(190,205,225,0.12)]">
+              <div className="flex items-center gap-2">
+                <Building2 className="h-5 w-5 text-[#39B980]" />
+                <h3 className="text-base font-semibold text-[#F2F4F8]">Assign Supervisor to Site</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAssignModal(false)}
+                className="rounded-lg p-1 text-[#A7B0BE] hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleAssignSupervisor} className="mt-4 space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-[#A7B0BE]">Select Active Site *</label>
+                <select
+                  required
+                  value={assignSiteId}
+                  onChange={(e) => setAssignSiteId(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[rgba(190,205,225,0.15)] bg-[#101318] px-3.5 py-2 text-xs text-[#F2F4F8] focus:border-[#4B83F5] focus:outline-none"
+                >
+                  <option value="">— Select Active Site —</option>
+                  {sites.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} ({s.location || "Active"})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#A7B0BE]">Select Active Supervisor *</label>
+                <select
+                  required
+                  value={assignSupervisorId}
+                  onChange={(e) => setAssignSupervisorId(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[rgba(190,205,225,0.15)] bg-[#101318] px-3.5 py-2 text-xs text-[#F2F4F8] focus:border-[#4B83F5] focus:outline-none"
+                >
+                  <option value="">— Select Supervisor —</option>
+                  {supervisors.map((sup) => (
+                    <option key={sup.id} value={sup.id}>
+                      {sup.name} ({sup.email})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="rounded-xl border border-[rgba(190,205,225,0.10)] bg-black/30 p-3 text-[11px] text-[#A7B0BE]">
+                <p>
+                  Assigning a supervisor establishes an active link in <code className="text-amber-400">site_memberships</code> with <code className="text-emerald-400">is_active = true</code>.
+                </p>
+              </div>
+
+              <div className="mt-6 flex items-center justify-end gap-2.5 pt-3 border-t border-[rgba(190,205,225,0.12)]">
+                <button
+                  type="button"
+                  onClick={() => setShowAssignModal(false)}
+                  disabled={assigning}
+                  className="rounded-xl border border-[rgba(190,205,225,0.15)] bg-transparent px-4 py-2 text-xs font-medium text-[#A7B0BE] hover:bg-white/5 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={assigning}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#39B980] px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-emerald-500/20 hover:bg-[#2fa370] transition-all disabled:opacity-50"
+                >
+                  {assigning ? "Assigning…" : "Confirm Assignment"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

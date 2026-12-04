@@ -48,7 +48,7 @@ import { useToast } from "@/components/ui/toast";
 import { CameraCapture, type CapturedPhoto } from "@/components/camera-capture";
 
 export default function MaterialsPage() {
-  const { isPmOrAdmin, selectedSiteId } = useAuth();
+  const { user, profile, isPmOrAdmin, selectedSiteId } = useAuth();
   const toast = useToast();
 
   const [materials, setMaterials] = useState<MaterialRecord[]>([]);
@@ -79,6 +79,10 @@ export default function MaterialsPage() {
   const [txnErrors, setTxnErrors] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
+    if (!user || !profile || profile.status !== "active") {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -93,7 +97,7 @@ export default function MaterialsPage() {
     } finally {
       setLoading(false);
     }
-  }, [selectedSiteId]);
+  }, [user, profile, selectedSiteId]);
 
   useEffect(() => {
     load();

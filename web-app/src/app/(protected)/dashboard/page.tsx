@@ -76,7 +76,7 @@ import {
 
 export default function DashboardPage() {
   const router = useRouter();
-  const { profile, isAdmin, isPmOrAdmin, isSupervisor, selectedSiteId } = useAuth();
+  const { user, profile, isAdmin, isPmOrAdmin, isSupervisor, selectedSiteId } = useAuth();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -104,6 +104,10 @@ export default function DashboardPage() {
   };
 
   const loadData = useCallback(async () => {
+    if (!user || !profile || profile.status !== "active") {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -133,7 +137,7 @@ export default function DashboardPage() {
       setAttendance(attData);
       setRecentProgress(progressRes.tableReady ? progressRes.records.slice(0, 4) : []);
 
-      if (isAdmin) {
+      if (isPmOrAdmin) {
         try {
           const logs = await fetchActivityLogs({ limit: 8 });
           setAdminLogs(logs);
@@ -148,7 +152,7 @@ export default function DashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [isAdmin, selectedSiteId]);
+  }, [user, profile, isPmOrAdmin, selectedSiteId]);
 
   useEffect(() => {
     loadData();
@@ -720,15 +724,15 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        {/* Admin Audit Feed OR Low Stock Watchlist */}
-        {isAdmin ? (
+        {/* Audit Feed (PM & Admin) OR Low Stock Watchlist */}
+        {isPmOrAdmin ? (
           <Card>
             <CardHeader>
               <div>
                 <CardTitle>Recent Audit Activity</CardTitle>
-                <CardDescription>Administrator-only tamper-evident log</CardDescription>
+                <CardDescription>Tamper-evident operational audit trail</CardDescription>
               </div>
-              <Link href="/admin">
+              <Link href={isAdmin ? "/admin" : "/activity"}>
                 <Button variant="ghost" size="sm">
                   Full Log
                 </Button>

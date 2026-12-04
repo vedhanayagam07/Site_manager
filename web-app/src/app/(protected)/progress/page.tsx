@@ -169,6 +169,10 @@ export default function SiteProgressPage() {
   }, [selectedSiteId, uploadSiteId]);
 
   const loadData = useCallback(async () => {
+    if (!user || !profile || profile.status !== "active") {
+      setLoading(false);
+      return;
+    }
     setError(null);
     try {
       const [sitesData, progressResult] = await Promise.all([
@@ -200,7 +204,7 @@ export default function SiteProgressPage() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [filterSiteId, filterCategory, startDate, endDate, uploadSiteId]);
+  }, [user, profile, filterSiteId, filterCategory, startDate, endDate, uploadSiteId]);
 
   useEffect(() => {
     loadData();

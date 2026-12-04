@@ -10,6 +10,11 @@ import type {
   WorkerRecord,
 } from "@/types/database";
 import { formatDisplayDate, formatDisplayDateTime, formatNumber } from "@/lib/utils";
+import {
+  buildLoadingMemoSentence,
+  parseLoadingMemoItems,
+  type LoadingMemoItem,
+} from "@/lib/loading-memo-items";
 
 async function loadImageDataUrl(path: string): Promise<string | null> {
   try {
@@ -42,6 +47,7 @@ export interface LoadingMemoPdfOptions {
   material_name: string;
   quantity: number;
   unit: string;
+  items?: LoadingMemoItem[] | null;
   remarks?: string | null;
   id?: string;
   generated_by?: string | null;
@@ -67,50 +73,47 @@ export async function downloadLoadingMemoPdf(
 
   // ZERO watermarks across the document!
 
-  // 1. Header Section: JFS Logo vertically centered relative to FELSHIA TRADERS company column
-  const headerTop = 46;
-  const colWidth = 190;
+  // 1. Header Section: Prominent JFS Logo vertically centered opposite right-aligned FELSHIA TRADERS block
+  const headerTop = 44;
   const rightX = pageWidth - margin;
-  const columnLeftX = rightX - colWidth;
 
-  // Company information column on the right
-  const textTitleY = headerTop + 18;
+  // Company information column on the right (flush right edge)
+  const textTitleY = headerTop + 20;
   doc.setTextColor(17, 24, 39); // Slate-900 #111827
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(20);
-  doc.text("FELSHIA TRADERS", columnLeftX, textTitleY);
+  doc.setFontSize(21);
+  doc.text("FELSHIA TRADERS", rightX, textTitleY, { align: "right" });
 
-  // Thin underline beneath FELSHIA TRADERS spanning the column width
-  const underlineY = textTitleY + 6;
-  doc.setDrawColor(209, 213, 219); // Slate-300
+  // Thin underline beneath FELSHIA TRADERS spanning exact title width
+  const titleWidth = doc.getTextWidth("FELSHIA TRADERS");
+  const underlineY = textTitleY + 7;
+  doc.setDrawColor(203, 213, 225); // Slate-300
   doc.setLineWidth(1);
-  doc.line(columnLeftX, underlineY, rightX, underlineY);
+  doc.line(rightX - titleWidth, underlineY, rightX, underlineY);
 
-  // Subtitles left-aligned within the company info column
+  // Subtitles right-aligned cleanly along the right margin
   doc.setTextColor(75, 85, 99); // Slate-600
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(10.5);
-  doc.text("since 1996", columnLeftX, underlineY + 16);
+  doc.setFontSize(11);
+  doc.text("since 1996", rightX, underlineY + 17, { align: "right" });
 
   doc.setTextColor(55, 65, 81); // Slate-700
-  doc.text("ph: 967723589", columnLeftX, underlineY + 30);
+  doc.text("ph: 967723589", rightX, underlineY + 32, { align: "right" });
 
-  // Header content block bounds
-  const headerBlockHeight = underlineY + 30 - headerTop; // ~54 pt
-  const headerCenterY = headerTop + headerBlockHeight / 2;
-
-  // LEFT: JFS Traders Logo (Vertically centered relative to company info)
-  const logoHeight = 48;
-  const logoWidth = logoHeight * 1.5; // 72 pt
+  // LEFT: Prominent JFS Traders Logo (3:2 aspect, vertically centered with company column)
+  const logoHeight = 76;
+  const logoWidth = logoHeight * 1.5; // 114 pt
+  const blockHeight = Math.max(logoHeight, underlineY + 32 - headerTop);
+  const headerCenterY = headerTop + blockHeight / 2;
   const logoY = headerCenterY - logoHeight / 2;
   if (jfsLogo) {
     doc.addImage(jfsLogo, "PNG", margin, logoY, logoWidth, logoHeight);
   }
 
   // 2. Horizontal Divider below Header
-  const dividerY = headerTop + headerBlockHeight + 16;
-  doc.setDrawColor(209, 213, 219); // Slate-300
-  doc.setLineWidth(1);
+  const dividerY = headerTop + blockHeight + 16;
+  doc.setDrawColor(203, 213, 225); // Slate-300
+  doc.setLineWidth(1.2);
   doc.line(margin, dividerY, rightX, dividerY);
 
   // 3. Dispatch Date Aligned Right
@@ -122,11 +125,8 @@ export async function downloadLoadingMemoPdf(
 
   // 4. Centered Dispatch Instruction Sentence (Body)
   const cleanVehicle = memo.vehicle_number.toUpperCase().trim() || "TN— — — —";
-  const qtyDisplay = Number.isInteger(Number(memo.quantity))
-    ? String(Math.trunc(Number(memo.quantity)))
-    : String(memo.quantity);
-
-  const sentence = `In the vehicle number, ${cleanVehicle}, ${qtyDisplay} ${memo.unit} of ${memo.material_name} to be loaded.`;
+  const items = parseLoadingMemoItems(memo);
+  const sentence = buildLoadingMemoSentence(cleanVehicle, items);
 
   const bodyY = dateY + 90;
   doc.setTextColor(17, 24, 39);

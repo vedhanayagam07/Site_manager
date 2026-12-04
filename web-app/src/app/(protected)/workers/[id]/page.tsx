@@ -254,7 +254,7 @@ export default function WorkerProfilePage() {
                   Edit
                 </Button>
               )}
-              {isAdmin && (
+              {isPmOrAdmin && (
                 <Button
                   variant="danger"
                   size="sm"

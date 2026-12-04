@@ -168,41 +168,75 @@ export default function AttendancePage() {
   const [analyticsWorkforceRecords, setAnalyticsWorkforceRecords] = useState<DailyWorkforceAttendanceRecord[]>([]);
   const [loadingAnalytics, setLoadingAnalytics] = useState(false);
 
-  // Load all sites and workers once
+  // Load authorized sites and workers on mount and whenever user session changes
   useEffect(() => {
+    let active = true;
+    if (!user || !profile || profile.status !== "active") {
+      setAllSites([]);
+      setActiveSiteId("");
+      setLoadingWorkforce(false);
+      setLoadingNamed(false);
+      return;
+    }
+
+    if (userAccessibleSites.length > 0) {
+      setAllSites(userAccessibleSites);
+    }
+
     Promise.all([fetchSites(), fetchWorkers()])
       .then(([sData, wData]) => {
-        setAllSites(sData);
+        if (!active) return;
+        const effectiveSites = sData.length > 0 ? sData : userAccessibleSites;
+        setAllSites(effectiveSites);
         setAllWorkers(wData);
         if (wData.length > 0 && !monthlyWorkerId) {
           setMonthlyWorkerId(wData[0].id);
         }
-        const preferred = selectedSiteId || (isSupervisor ? userAccessibleSites[0]?.id : sData[0]?.id) || "";
-        setActiveSiteId(preferred);
+        setActiveSiteId((prev) => {
+          if (selectedSiteId && effectiveSites.some((s) => s.id === selectedSiteId)) {
+            return selectedSiteId;
+          }
+          if (prev && effectiveSites.some((s) => s.id === prev)) {
+            return prev;
+          }
+          return effectiveSites[0]?.id ?? "";
+        });
       })
-      .catch((err) => setError(getErrorMessage(err, "Failed to load site directory.")));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+      .catch((err) => {
+        if (!active) return;
+        setError(getErrorMessage(err, "Failed to load site directory."));
+        if (userAccessibleSites.length > 0) {
+          setAllSites(userAccessibleSites);
+        }
+      });
 
-  // Sync with global header site switcher
-  useEffect(() => {
-    if (selectedSiteId) {
-      setActiveSiteId(selectedSiteId);
-    }
-  }, [selectedSiteId]);
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, profile?.status, userAccessibleSites]);
 
   // Sites list available for selection:
-  // Supervisors can only submit/manage for assigned sites; PM and Admin can manage all sites
+  // Supervisors can only submit/manage for assigned sites; every active PM and Admin can select all available sites
   const selectableSites = useMemo(() => {
     if (isSupervisor && userAccessibleSites.length > 0) {
       return userAccessibleSites;
     }
-    return allSites;
+    return allSites.length > 0 ? allSites : userAccessibleSites;
   }, [isSupervisor, userAccessibleSites, allSites]);
 
+  // Sync with global header site switcher
+  useEffect(() => {
+    if (selectedSiteId && selectableSites.some((s) => s.id === selectedSiteId)) {
+      setActiveSiteId(selectedSiteId);
+    } else if (!activeSiteId && selectableSites.length > 0) {
+      setActiveSiteId(selectableSites[0].id);
+    }
+  }, [selectedSiteId, activeSiteId, selectableSites]);
+
   const activeSite = useMemo(
-    () => allSites.find((s) => s.id === activeSiteId) ?? null,
-    [allSites, activeSiteId]
+    () => selectableSites.find((s) => s.id === activeSiteId) ?? null,
+    [selectableSites, activeSiteId]
   );
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -574,6 +608,12 @@ export default function AttendancePage() {
   // MODULE C: Load Named Staff Attendance
   // ───────────────────────────────────────────────────────────────────────────
   const loadNamed = useCallback(async () => {
+    if (!activeSiteId) {
+      setNamedRecords([]);
+      setSiteWorkers([]);
+      setLoadingNamed(false);
+      return;
+    }
     setLoadingNamed(true);
     setError(null);
     try {

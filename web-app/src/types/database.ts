@@ -13,6 +13,22 @@ export interface UserProfile {
   created_at?: string | null;
 }
 
+export interface UserPermissionRecord {
+  id: string;
+  user_id: string;
+  permission: string;
+  is_granted: boolean;
+  granted_by?: string | null;
+  granted_at: string;
+  updated_at: string;
+}
+
+export interface SupervisorManagementData {
+  sites: SiteRecord[];
+  supervisors: UserProfile[];
+  memberships: SiteMembershipRecord[];
+}
+
 export interface SiteRecord {
   id: string;
   name: string;
@@ -110,6 +126,8 @@ export interface SiteMembershipRecord {
   id?: string;
   site_id: string;
   user_id: string;
+  is_active?: boolean;
+  assigned_by?: string | null;
   role?: string | null;
   created_at?: string | null;
   user_profile?: UserProfile | null;

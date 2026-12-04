@@ -584,7 +584,30 @@ export async function fetchSupervisorsForSite(
 ): Promise<{ tableReady: boolean; supervisors: SupervisorSiteCandidate[] }> {
   const supabase = createClient();
 
-  // 1. Fetch all active supervisors from user_profiles
+  // Primary privacy-safe path: RPC handles active supervisor lookup & site membership
+  // for all Project Managers & Admins without exposing user_profiles to ordinary PMs.
+  const { data: rpcRows, error: rpcErr } = await supabase.rpc(
+    "get_site_supervisors_for_attendance",
+    { p_site_id: siteId }
+  );
+
+  if (!rpcErr && Array.isArray(rpcRows)) {
+    return {
+      tableReady: true,
+      supervisors: rpcRows.map((row) => ({
+        id: String((row as { id: string }).id),
+        name:
+          String((row as { name?: string }).name || "").trim() ||
+          String((row as { email?: string }).email || "Supervisor").split("@")[0],
+        email: String((row as { email?: string }).email || ""),
+        isAssignedToSite: Boolean(
+          (row as { is_assigned_to_site?: boolean }).is_assigned_to_site
+        ),
+      })),
+    };
+  }
+
+  // Fallback for environments before 20261203 migration: direct query
   const { data: profiles, error: profileErr } = await supabase
     .from("user_profiles")
     .select("id, name, email, role, status")
@@ -592,17 +615,24 @@ export async function fetchSupervisorsForSite(
     .eq("status", "active")
     .order("name", { ascending: true });
 
-  if (profileErr) throw profileErr;
+  if (profileErr) {
+    const code = (profileErr as { code?: string }).code ?? "";
+    if (code === "42501") {
+      return { tableReady: true, supervisors: [] };
+    }
+    throw profileErr;
+  }
   const activeSupervisors = (profiles ?? []) as UserProfile[];
 
-  // 2. Query live site_memberships junction table for this site
+  // 2. Query live site_memberships junction table for this site (active memberships only)
   let assignedSet = new Set<string>();
   let tableReady = true;
 
   const { data: siteMembers, error: junctionErr } = await supabase
     .from("site_memberships")
     .select("user_id")
-    .eq("site_id", siteId);
+    .eq("site_id", siteId)
+    .eq("is_active", true);
 
   if (junctionErr) {
     // If site_memberships query is unconfigured or not directly readable, check site_supervisors fallback

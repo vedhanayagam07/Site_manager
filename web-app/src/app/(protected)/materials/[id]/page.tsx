@@ -272,7 +272,7 @@ export default function MaterialDetailPage() {
                   Edit
                 </Button>
               )}
-              {isAdmin && (
+              {isPmOrAdmin && (
                 <Button
                   variant="danger"
                   size="sm"

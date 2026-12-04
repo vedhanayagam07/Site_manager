@@ -61,6 +61,29 @@ export const stockMovementSchema = z
     }
   );
 
+export const loadingMemoItemSchema = z.object({
+  material_id: z.string().nullable().optional(),
+  material_name: z
+    .string()
+    .trim()
+    .min(2, "Select or enter a material name."),
+  quantity: z.coerce.number().positive("Quantity must be greater than 0."),
+  unit: z.string().trim().min(1, "Select a unit."),
+});
+
+export const loadingMemoMultiSchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Select a valid dispatch date."),
+  vehicle_number: z
+    .string()
+    .trim()
+    .min(4, "Enter a valid vehicle registration number.")
+    .max(30, "Vehicle number is too long."),
+  items: z
+    .array(loadingMemoItemSchema)
+    .min(1, "Add at least one material to the loading memo."),
+  remarks: z.string().trim().max(300, "Remarks are too long."),
+});
+
 export const loadingMemoSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Select a valid dispatch date."),
   vehicle_number: z

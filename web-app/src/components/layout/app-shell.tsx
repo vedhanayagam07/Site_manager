@@ -25,6 +25,7 @@ import {
   WifiOff,
   RefreshCw,
   Sparkles,
+  UserCheck,
 } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 import { useOfflineSync } from "@/hooks/use-offline-sync";
@@ -43,6 +44,7 @@ interface NavItem {
   icon: React.ComponentType<{ className?: string }>;
   adminOnly?: boolean;
   pmOrAdminOnly?: boolean;
+  supervisorManagerOnly?: boolean;
 }
 
 const PRIMARY_NAV: NavItem[] = [
@@ -55,6 +57,7 @@ const PRIMARY_NAV: NavItem[] = [
   { label: "Materials", href: "/materials", icon: Package },
   { label: "Loading Memos", href: "/loading-memos", icon: FileText },
   { label: "Reports", href: "/reports", icon: BarChart3 },
+  { label: "Supervisor Hub", href: "/supervisor-management", icon: UserCheck, supervisorManagerOnly: true },
   { label: "Activity Log", href: "/activity", icon: Activity, pmOrAdminOnly: true },
   { label: "Admin Panel", href: "/admin", icon: ShieldCheck, adminOnly: true },
 ];
@@ -81,6 +84,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     isDisabled,
     isAdmin,
     isPmOrAdmin,
+    hasSupervisorManagementPermission,
     sites,
     selectedSiteId,
     setSelectedSiteId,
@@ -132,7 +136,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const visibleNav = PRIMARY_NAV.filter(
     (item) =>
-      (!item.adminOnly || isAdmin) && (!item.pmOrAdminOnly || isPmOrAdmin)
+      (!item.adminOnly || isAdmin) &&
+      (!item.pmOrAdminOnly || isPmOrAdmin) &&
+      (!item.supervisorManagerOnly || hasSupervisorManagementPermission)
   );
   const displayName =
     profile?.name?.trim() ||
