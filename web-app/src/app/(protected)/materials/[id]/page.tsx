@@ -198,7 +198,7 @@ export default function MaterialDetailPage() {
       <div>
         <Link
           href="/materials"
-          className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900"
+          className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#6F4E37] hover:text-[#2D1B14]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Materials
@@ -219,7 +219,7 @@ export default function MaterialDetailPage() {
     <div>
       <Link
         href="/materials"
-        className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900"
+        className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#6F4E37] hover:text-[#2D1B14]"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         Back to Materials Inventory
@@ -232,10 +232,10 @@ export default function MaterialDetailPage() {
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-xl font-bold text-slate-900">{material.name}</h1>
+                <h1 className="text-xl font-bold text-[#2D1B14]">{material.name}</h1>
                 <StatusBadge status={low ? "Low Stock" : "OK"} />
               </div>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-[#6F4E37]">
                 Unit: {material.unit} · Supplier: {material.supplier || "Unspecified"}
               </p>
             </div>
@@ -285,14 +285,14 @@ export default function MaterialDetailPage() {
             </div>
           </div>
 
-          <div className="mt-6 grid grid-cols-3 gap-3 border-t border-slate-100 pt-5">
-            <div className="rounded-lg bg-slate-50 p-3.5">
-              <p className="text-[11px] font-medium uppercase text-slate-500">
+          <div className="mt-6 grid grid-cols-3 gap-3 border-t border-[rgba(111,78,55,0.12)] pt-5">
+            <div className="rounded-xl border border-[rgba(111,78,55,0.14)] bg-[rgba(242,231,216,0.55)] p-3.5">
+              <p className="text-[11px] font-medium uppercase text-[#6F4E37]">
                 Current Balance
               </p>
-              <p className="mt-1 text-xl font-bold text-slate-900">
+              <p className="mt-1 text-xl font-bold text-[#2D1B14]">
                 {formatNumber(material.balance_qty)}{" "}
-                <span className="text-xs font-medium text-slate-500">
+                <span className="text-xs font-medium text-[#6F4E37]">
                   {material.unit}
                 </span>
               </p>
@@ -306,11 +306,11 @@ export default function MaterialDetailPage() {
                 <span className="text-xs font-medium">{material.unit}</span>
               </p>
             </div>
-            <div className="rounded-lg bg-blue-50/60 p-3.5">
-              <p className="text-[11px] font-medium uppercase text-blue-700">
+            <div className="rounded-xl border border-[#6D28D9]/20 bg-[#6D28D9]/8 p-3.5">
+              <p className="text-[11px] font-medium uppercase text-[#5B21B6]">
                 Total Used
               </p>
-              <p className="mt-1 text-xl font-bold text-blue-900">
+              <p className="mt-1 text-xl font-bold text-[#4C1D95]">
                 {formatNumber(material.used_qty)}{" "}
                 <span className="text-xs font-medium">{material.unit}</span>
               </p>
@@ -337,8 +337,8 @@ export default function MaterialDetailPage() {
                 onClick={() => setLedgerFilter(mode)}
                 className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                   ledgerFilter === mode
-                    ? "bg-[#0B1628] text-white"
-                    : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                    ? "bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] text-white shadow-xs"
+                    : "border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.72)] text-[#5D4037] hover:bg-[#F3E8D8]"
                 }`}
               >
                 {mode === "ALL" ? "All" : mode === "RECEIVED" ? "Received" : "Used"}
@@ -357,7 +357,7 @@ export default function MaterialDetailPage() {
         </CardHeader>
         <CardContent className="p-0">
           {filteredTransactions.length === 0 ? (
-            <p className="p-8 text-center text-xs text-slate-500">
+            <p className="p-8 text-center text-xs text-[#8C6D5A]">
               No stock transactions match this filter.
             </p>
           ) : (
@@ -374,7 +374,7 @@ export default function MaterialDetailPage() {
                         className={`rounded-lg p-2 ${
                           isRec
                             ? "bg-emerald-50 text-emerald-700"
-                            : "bg-blue-50 text-[#2563EB]"
+                            : "bg-[#6D28D9]/12 text-[#6D28D9]"
                         }`}
                       >
                         {isRec ? (
@@ -384,11 +384,11 @@ export default function MaterialDetailPage() {
                         )}
                       </div>
                       <div>
-                        <p className="text-sm font-semibold text-slate-900">
+                        <p className="text-sm font-semibold text-[#2D1B14]">
                           {isRec ? "+" : "-"}
                           {formatNumber(txn.quantity)} {material.unit}
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-[#6F4E37]">
                           {txn.site_name || "Central Stock"}
                           {txn.remarks ? ` · ${txn.remarks}` : ""}
                         </p>
@@ -396,7 +396,7 @@ export default function MaterialDetailPage() {
                     </div>
                     <div className="text-right">
                       <StatusBadge status={txn.transaction_type} />
-                      <p className="mt-1 text-[11px] text-slate-400">
+                      <p className="mt-1 text-[11px] text-[#8C6D5A]">
                         {formatDisplayDateTime(txn.created_at)}
                       </p>
                     </div>

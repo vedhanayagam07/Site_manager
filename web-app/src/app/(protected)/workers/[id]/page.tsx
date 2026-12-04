@@ -190,7 +190,7 @@ export default function WorkerProfilePage() {
       <div>
         <Link
           href="/workers"
-          className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900"
+          className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#6F4E37] hover:text-[#2D1B14]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Workers
@@ -209,7 +209,7 @@ export default function WorkerProfilePage() {
     <div>
       <Link
         href="/workers"
-        className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900"
+        className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#6F4E37] hover:text-[#2D1B14]"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         Back to Workers Directory
@@ -222,15 +222,15 @@ export default function WorkerProfilePage() {
         <CardContent className="p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#0B1628] text-lg font-bold text-white">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#6D28D9] to-[#6F4E37] text-lg font-bold text-white shadow-sm">
                 {worker.name.slice(0, 1).toUpperCase()}
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-xl font-bold text-slate-900">{worker.name}</h1>
+                  <h1 className="text-xl font-bold text-[#2D1B14]">{worker.name}</h1>
                   <StatusBadge status={worker.status} />
                 </div>
-                <div className="mt-1 flex flex-wrap gap-4 text-xs text-slate-500">
+                <div className="mt-1 flex flex-wrap gap-4 text-xs text-[#6F4E37]">
                   <span className="inline-flex items-center gap-1">
                     <Briefcase className="h-3.5 w-3.5" />
                     {worker.role || "Worker"}
@@ -276,8 +276,8 @@ export default function WorkerProfilePage() {
             <CardTitle>30-Day Attendance Score</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col items-center justify-center py-6 text-center">
-            <span className="text-4xl font-bold text-[#2563EB]">{stats.pct}%</span>
-            <p className="mt-2 text-xs text-slate-500">
+            <span className="text-4xl font-bold text-[#6D28D9]">{stats.pct}%</span>
+            <p className="mt-2 text-xs text-[#6F4E37]">
               {stats.present} Present · {stats.halfDay} Half Day · {stats.absent} Absent
             </p>
           </CardContent>
@@ -327,7 +327,7 @@ export default function WorkerProfilePage() {
         </CardHeader>
         <CardContent className="p-0">
           {attendance.length === 0 ? (
-            <p className="p-8 text-center text-xs text-slate-500">
+            <p className="p-8 text-center text-xs text-[#8C6D5A]">
               No attendance records logged in the last 30 days.
             </p>
           ) : (
@@ -338,10 +338,10 @@ export default function WorkerProfilePage() {
                   className="flex items-center justify-between px-5 py-3.5"
                 >
                   <div>
-                    <p className="text-sm font-medium text-slate-900">
+                    <p className="text-sm font-medium text-[#2D1B14]">
                       {formatDisplayDate(r.attendance_date)}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-[#6F4E37]">
                       {r.sites?.name ?? "Central / Unassigned"}
                     </p>
                   </div>

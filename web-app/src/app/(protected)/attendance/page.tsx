@@ -972,7 +972,7 @@ export default function AttendancePage() {
       {error && <ErrorBanner message={error} />}
 
       {/* Navigation Tabs */}
-      <div className="mb-5 flex flex-wrap gap-1.5 border-b border-slate-200 pb-3">
+      <div className="mb-5 flex flex-wrap gap-1.5 border-b border-[rgba(111,78,55,0.16)] pb-3">
         {(
           [
             { id: "workforce", label: "Module A: Daily Workforce", icon: HardHat },
@@ -996,8 +996,8 @@ export default function AttendancePage() {
               onClick={() => setTab(item.id)}
               className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                 active
-                  ? "bg-[#0B1628] text-white shadow-sm"
-                  : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                  ? "bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] text-white shadow-sm"
+                  : "border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.72)] text-[#5D4037] hover:bg-[#F3E8D8]"
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -1029,7 +1029,7 @@ export default function AttendancePage() {
                 ))}
               </Select>
               {isSupervisor && (
-                <p className="mt-1 text-[11px] text-slate-500">
+                <p className="mt-1 text-[11px] text-[#6F4E37]">
                   Supervisor Mode: Restricted strictly to sites assigned to your account.
                 </p>
               )}
@@ -1101,32 +1101,32 @@ export default function AttendancePage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-right">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  <div className="rounded-xl border border-[rgba(111,78,55,0.18)] bg-[rgba(242,231,216,0.58)] px-4 py-2 text-right">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#6F4E37]">
                       Total Workers (Headcount)
                     </p>
-                    <p className="text-2xl font-black text-slate-900">
+                    <p className="text-2xl font-black text-[#2D1B14]">
                       {totalHeadcount}{" "}
-                      <span className="text-xs font-semibold text-slate-500">
+                      <span className="text-xs font-semibold text-[#6F4E37]">
                         Staff
                       </span>
                     </p>
-                    <p className="text-[10px] text-slate-500">
+                    <p className="text-[10px] text-[#6F4E37]">
                       {totalFullDay} Full Day + {totalHalfDay} Half Day
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-blue-200 bg-blue-50/80 px-4 py-2 text-right">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-blue-700">
+                  <div className="rounded-xl border border-[#6D28D9]/25 bg-[#6D28D9]/10 px-4 py-2 text-right">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#5B21B6]">
                       Total Man-Days (Equivalent)
                     </p>
-                    <p className="text-2xl font-black text-blue-900">
+                    <p className="text-2xl font-black text-[#4C1D95]">
                       {totalManDays.toFixed(1).replace(/\.0$/, "")}{" "}
-                      <span className="text-xs font-semibold text-blue-700">
+                      <span className="text-xs font-semibold text-[#5B21B6]">
                         MD
                       </span>
                     </p>
-                    <p className="text-[10px] text-blue-600 font-medium">
+                    <p className="text-[10px] text-[#6D28D9] font-medium">
                       Full + (Half × 0.5)
                     </p>
                   </div>
@@ -1137,18 +1137,18 @@ export default function AttendancePage() {
                 {/* Trade Category Section */}
                 <div>
                   <div className="mb-3 flex items-center justify-between">
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#6F4E37]">
                       Trade Categories (Full-Day &amp; Half-Day Deployment)
                     </p>
-                    <span className="hidden text-[11px] font-medium text-slate-400 sm:inline">
+                    <span className="hidden text-[11px] font-medium text-[#8C6D5A] sm:inline">
                       1 Full-Day Worker = 1.0 MD · 1 Half-Day Worker = 0.5 MD
                     </span>
                   </div>
 
                   {/* Desktop Structured Table (md+) */}
-                  <div className="hidden overflow-hidden rounded-xl border border-slate-200 bg-white md:block">
+                  <div className="hidden overflow-hidden rounded-2xl border border-[rgba(111,78,55,0.18)] bg-[rgba(255,251,245,0.72)] backdrop-blur-xl md:block">
                     <table className="w-full text-left text-xs">
-                      <thead className="border-b border-slate-200 bg-slate-50 font-bold uppercase tracking-wider text-slate-500">
+                      <thead className="border-b border-[rgba(111,78,55,0.15)] bg-[rgba(242,231,216,0.70)] font-bold uppercase tracking-wider text-[#5D4037]">
                         <tr>
                           <th className="px-4 py-3">Trade Category</th>
                           <th className="px-4 py-3 text-center">Full Day (1.0 MD)</th>
@@ -1168,14 +1168,14 @@ export default function AttendancePage() {
                               key={cat}
                               className={
                                 hasWorkers
-                                  ? "bg-blue-50/30"
-                                  : "hover:bg-slate-50/50"
+                                  ? "bg-[#6D28D9]/8"
+                                  : "hover:bg-[#6D28D9]/5"
                               }
                             >
                               <td className="px-4 py-3">
-                                <span className="font-bold text-slate-900">{cat}</span>
+                                <span className="font-bold text-[#2D1B14]">{cat}</span>
                                 {hasWorkers && (
-                                  <span className="ml-2 rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-semibold text-blue-800">
+                                  <span className="ml-2 rounded-full bg-[#6D28D9]/15 px-2 py-0.5 text-[10px] font-semibold text-[#5B21B6]">
                                     Active
                                   </span>
                                 )}
@@ -1191,7 +1191,7 @@ export default function AttendancePage() {
                                     }
                                     disabled={b.fullDay <= 0}
                                     aria-label={`Decrease ${cat} full-day`}
-                                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer"
+                                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] text-[#5D4037] hover:bg-[#F3E8D8] disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer"
                                   >
                                     <Minus className="h-3.5 w-3.5" />
                                   </button>
@@ -1208,7 +1208,7 @@ export default function AttendancePage() {
                                       )
                                     }
                                     aria-label={`${cat} full-day count`}
-                                    className="h-8 w-14 rounded-lg border border-slate-300 bg-white text-center text-sm font-black text-slate-900 focus:border-[#2563EB] focus:outline-none"
+                                    className="h-8 w-14 rounded-lg border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] text-center text-sm font-black text-[#2D1B14] focus:border-[#6D28D9] focus:outline-none"
                                   />
                                   <button
                                     type="button"
@@ -1216,7 +1216,7 @@ export default function AttendancePage() {
                                       adjustCategoryCount(cat, "fullDay", 1)
                                     }
                                     aria-label={`Increase ${cat} full-day`}
-                                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#2563EB] bg-[#2563EB] text-white hover:bg-[#1D4ED8] cursor-pointer"
+                                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#6D28D9] bg-[#6D28D9] text-white hover:bg-[#5B21B6] cursor-pointer"
                                   >
                                     <Plus className="h-3.5 w-3.5" />
                                   </button>
@@ -1233,7 +1233,7 @@ export default function AttendancePage() {
                                     }
                                     disabled={b.halfDay <= 0}
                                     aria-label={`Decrease ${cat} half-day`}
-                                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer"
+                                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] text-[#5D4037] hover:bg-[#F3E8D8] disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer"
                                   >
                                     <Minus className="h-3.5 w-3.5" />
                                   </button>
@@ -1267,20 +1267,20 @@ export default function AttendancePage() {
 
                               {/* Headcount */}
                               <td className="px-4 py-3 text-center">
-                                <span className="font-extrabold text-slate-900">
+                                <span className="font-extrabold text-[#2D1B14]">
                                   {catHeadcount}
                                 </span>{" "}
-                                <span className="text-[10px] text-slate-500">
+                                <span className="text-[10px] text-[#6F4E37]">
                                   workers
                                 </span>
                               </td>
 
                               {/* Man-Days */}
                               <td className="px-4 py-3 text-right">
-                                <span className="font-mono text-sm font-black text-blue-900">
+                                <span className="font-mono text-sm font-black text-[#4C1D95]">
                                   {catManDays.toFixed(1).replace(/\.0$/, "")}
                                 </span>{" "}
-                                <span className="text-[10px] font-bold text-blue-700">
+                                <span className="text-[10px] font-bold text-[#5B21B6]">
                                   MD
                                 </span>
                               </td>
@@ -1303,30 +1303,30 @@ export default function AttendancePage() {
                           key={cat}
                           className={`rounded-xl border p-3.5 transition-all ${
                             hasWorkers
-                              ? "border-blue-300 bg-blue-50/40 shadow-xs"
-                              : "border-slate-200 bg-white"
+                              ? "border-[#6D28D9]/35 bg-[#6D28D9]/8 shadow-xs"
+                              : "border-[rgba(111,78,55,0.18)] bg-[rgba(255,251,245,0.74)]"
                           }`}
                         >
                           <div className="mb-2.5 flex items-center justify-between">
-                            <span className="text-sm font-bold text-slate-900">
+                            <span className="text-sm font-bold text-[#2D1B14]">
                               {cat}
                             </span>
                             <div className="flex items-center gap-1.5">
-                              <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700">
+                              <span className="rounded bg-[#6F4E37]/12 px-2 py-0.5 text-xs font-bold text-[#5D4037]">
                                 {catHeadcount} Workers
                               </span>
-                              <span className="rounded bg-blue-100 px-2 py-0.5 text-xs font-black text-blue-900">
+                              <span className="rounded bg-[#6D28D9]/15 px-2 py-0.5 text-xs font-black text-[#4C1D95]">
                                 {catManDays.toFixed(1).replace(/\.0$/, "")} MD
                               </span>
                             </div>
                           </div>
 
-                          <div className="grid grid-cols-2 gap-2 border-t border-slate-100 pt-2.5">
+                          <div className="grid grid-cols-2 gap-2 border-t border-[rgba(111,78,55,0.12)] pt-2.5">
                             {/* Full Day Input Card */}
-                            <div className="rounded-lg bg-slate-50 p-2">
-                              <div className="flex items-center justify-between text-[10px] font-bold text-slate-600 uppercase">
+                            <div className="rounded-lg bg-[rgba(242,231,216,0.58)] p-2">
+                              <div className="flex items-center justify-between text-[10px] font-bold text-[#5D4037] uppercase">
                                 <span>Full Day</span>
-                                <span className="text-slate-400">1.0 MD</span>
+                                <span className="text-[#8C6D5A]">1.0 MD</span>
                               </div>
                               <div className="mt-1.5 flex items-center justify-between">
                                 <button
@@ -1335,7 +1335,7 @@ export default function AttendancePage() {
                                     adjustCategoryCount(cat, "fullDay", -1)
                                   }
                                   disabled={b.fullDay <= 0}
-                                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 disabled:opacity-30"
+                                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] text-[#5D4037] disabled:opacity-30"
                                 >
                                   <Minus className="h-3.5 w-3.5" />
                                 </button>
@@ -1351,14 +1351,14 @@ export default function AttendancePage() {
                                       e.target.value
                                     )
                                   }
-                                  className="h-8 w-12 rounded-lg border border-slate-300 bg-white text-center text-sm font-bold text-slate-900"
+                                  className="h-8 w-12 rounded-lg border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] text-center text-sm font-bold text-[#2D1B14]"
                                 />
                                 <button
                                   type="button"
                                   onClick={() =>
                                     adjustCategoryCount(cat, "fullDay", 1)
                                   }
-                                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white"
+                                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#6D28D9] text-white"
                                 >
                                   <Plus className="h-3.5 w-3.5" />
                                 </button>
@@ -1366,10 +1366,10 @@ export default function AttendancePage() {
                             </div>
 
                             {/* Half Day Input Card */}
-                            <div className="rounded-lg bg-amber-50/50 p-2">
-                              <div className="flex items-center justify-between text-[10px] font-bold text-amber-800 uppercase">
+                            <div className="rounded-lg bg-amber-500/10 p-2">
+                              <div className="flex items-center justify-between text-[10px] font-bold text-[#92400E] uppercase">
                                 <span>Half Day</span>
-                                <span className="text-amber-600">0.5 MD</span>
+                                <span className="text-[#B45309]">0.5 MD</span>
                               </div>
                               <div className="mt-1.5 flex items-center justify-between">
                                 <button
@@ -1378,7 +1378,7 @@ export default function AttendancePage() {
                                     adjustCategoryCount(cat, "halfDay", -1)
                                   }
                                   disabled={b.halfDay <= 0}
-                                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 disabled:opacity-30"
+                                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] text-[#5D4037] disabled:opacity-30"
                                 >
                                   <Minus className="h-3.5 w-3.5" />
                                 </button>
@@ -1394,7 +1394,7 @@ export default function AttendancePage() {
                                       e.target.value
                                     )
                                   }
-                                  className="h-8 w-12 rounded-lg border border-amber-300 bg-white text-center text-sm font-bold text-amber-900"
+                                  className="h-8 w-12 rounded-lg border border-[#B45309]/30 bg-[rgba(255,252,247,0.85)] text-center text-sm font-bold text-[#78350F]"
                                 />
                                 <button
                                   type="button"
@@ -1415,7 +1415,7 @@ export default function AttendancePage() {
                 </div>
 
                 {/* Add Custom Trade + Remarks */}
-                <div className="grid grid-cols-1 gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 border-t border-[rgba(111,78,55,0.12)] pt-5 sm:grid-cols-2">
                   <div className="flex items-end gap-2">
                     <div className="flex-1">
                       <Input
@@ -1442,14 +1442,14 @@ export default function AttendancePage() {
                 </div>
 
                 {/* Submission Action Bar */}
-                <div className="flex flex-col items-start justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center">
+                <div className="flex flex-col items-start justify-between gap-3 border-t border-[rgba(111,78,55,0.12)] pt-4 sm:flex-row sm:items-center">
                   <div>
                     {existingWorkforceSubmission ? (
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-[#6F4E37]">
                         Existing submission found for this site &amp; date. Modifying values will update the record.
                       </p>
                     ) : (
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-[#6F4E37]">
                         Ready to submit. Single submission per site per date with full editability.
                       </p>
                     )}
@@ -1471,18 +1471,18 @@ export default function AttendancePage() {
             </Card>
 
             {/* Mobile Sticky 1-Handed Quick Submit Bar */}
-            <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+3.5rem)] left-0 right-0 z-20 flex items-center justify-between border-t border-slate-200 bg-white/95 px-4 py-2.5 shadow-lg backdrop-blur-md sm:hidden">
+            <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+3.5rem)] left-0 right-0 z-20 flex items-center justify-between border-t border-[rgba(111,78,55,0.18)] bg-[rgba(253,247,238,0.92)] px-4 py-2.5 shadow-lg backdrop-blur-2xl sm:hidden">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#6F4E37]">
                   Daily Workforce
                 </p>
-                <p className="text-base font-black text-slate-900">
+                <p className="text-base font-black text-[#2D1B14]">
                   {totalHeadcount}{" "}
-                  <span className="text-xs font-semibold text-slate-500">
+                  <span className="text-xs font-semibold text-[#6F4E37]">
                     Workers
                   </span>{" "}
                   ·{" "}
-                  <span className="text-blue-700">
+                  <span className="text-[#5B21B6]">
                     {totalManDays.toFixed(1).replace(/\.0$/, "")} MD
                   </span>
                 </p>
@@ -1536,12 +1536,12 @@ export default function AttendancePage() {
           {!isPmOrAdmin ? (
             /* Supervisor Personal View: Read-only attendance history */
             <div className="space-y-5">
-              <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-4 text-xs text-blue-950">
+              <div className="rounded-xl border border-[#6D28D9]/25 bg-[#6D28D9]/8 p-4 text-xs text-[#2D1B14]">
                 <div className="flex items-start gap-2.5">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#2563EB]" />
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#6D28D9]" />
                   <div>
                     <p className="font-bold">Company Policy: Supervisor Personal Attendance Governance</p>
-                    <p className="mt-1 text-blue-900 leading-relaxed">
+                    <p className="mt-1 text-[#5D4037] leading-relaxed">
                       Your daily personal attendance is recorded exclusively by your <strong>Project Manager</strong>{" "}
                       or <strong>Administrator</strong>. By security and audit policy, supervisors are prohibited
                       from self-marking personal attendance. Below is your verified attendance history.
@@ -1559,7 +1559,7 @@ export default function AttendancePage() {
                 </CardHeader>
                 <CardContent className="p-0">
                   {mySupervisorHistory.length === 0 ? (
-                    <p className="p-8 text-center text-xs text-slate-500">
+                    <p className="p-8 text-center text-xs text-[#8C6D5A]">
                       No personal attendance entries recorded for your account yet.
                     </p>
                   ) : (
@@ -1567,10 +1567,10 @@ export default function AttendancePage() {
                       {mySupervisorHistory.map((rec) => (
                         <div key={rec.id} className="flex items-center justify-between p-4">
                           <div>
-                            <p className="text-sm font-semibold text-slate-900">
+                            <p className="text-sm font-semibold text-[#2D1B14]">
                               {formatDisplayDate(rec.attendance_date)}
                             </p>
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-[#6F4E37]">
                               Site: {rec.sites?.name || "Assigned Site"}
                               {rec.remarks && ` · Remarks: ${rec.remarks}`}
                             </p>
@@ -1623,7 +1623,7 @@ export default function AttendancePage() {
                   </CardHeader>
 
                   <CardContent className="space-y-4">
-                    <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+                    <div className="divide-y divide-[rgba(111,78,55,0.12)] rounded-xl border border-[rgba(111,78,55,0.18)] bg-[rgba(255,251,245,0.72)]">
                       {siteSupervisors.map((s) => {
                         const isSelf = user?.id === s.id;
                         const current = supervisorDraft[s.id]?.status ?? "Present";
@@ -1633,19 +1633,19 @@ export default function AttendancePage() {
                           <div
                             key={s.id}
                             className={`flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between ${
-                              isSelf ? "bg-slate-50 opacity-80" : "bg-white"
+                              isSelf ? "bg-[#F3E8D8]/60 opacity-85" : "bg-transparent"
                             }`}
                           >
                             <div className="min-w-0">
                               <div className="flex items-center gap-2">
-                                <p className="truncate text-sm font-bold text-slate-900">{s.name}</p>
+                                <p className="truncate text-sm font-bold text-[#2D1B14]">{s.name}</p>
                                 {s.isAssignedToSite ? (
                                   <Badge variant="blue">Assigned to Site</Badge>
                                 ) : (
                                   <Badge variant="warning">Active Staff</Badge>
                                 )}
                               </div>
-                              <p className="text-xs text-slate-500">{s.email}</p>
+                              <p className="text-xs text-[#6F4E37]">{s.email}</p>
                             </div>
 
                             {isSelf ? (
@@ -1683,7 +1683,7 @@ export default function AttendancePage() {
                                         className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                                           active
                                             ? activeCls
-                                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                                            : "border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.75)] text-[#5D4037] hover:bg-[#F3E8D8]"
                                         }`}
                                       >
                                         {st}
@@ -1705,7 +1705,7 @@ export default function AttendancePage() {
                                       },
                                     }))
                                   }
-                                  className="h-8 rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
+                                  className="h-8 rounded-lg border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] px-2.5 text-xs text-[#2D1B14] placeholder:text-[#8C6D5A] focus:border-[#6D28D9] focus:outline-none"
                                 />
                               </div>
                             )}
@@ -1740,16 +1740,16 @@ export default function AttendancePage() {
               <p className="text-[11px] font-semibold uppercase text-red-700">Absent</p>
               <p className="mt-1 text-2xl font-bold text-red-800">{namedStats.absent}</p>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-              <p className="text-[11px] font-semibold uppercase text-slate-500">Total Logged</p>
-              <p className="mt-1 text-2xl font-bold text-slate-900">{namedStats.total}</p>
+            <div className="rounded-xl border border-[rgba(111,78,55,0.16)] bg-[rgba(255,251,245,0.72)] p-3.5">
+              <p className="text-[11px] font-semibold uppercase text-[#6F4E37]">Total Logged</p>
+              <p className="mt-1 text-2xl font-bold text-[#2D1B14]">{namedStats.total}</p>
             </div>
           </div>
 
           {/* Active Trade Breakdown */}
           {namedStats.trades.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[rgba(111,78,55,0.16)] bg-[rgba(255,251,245,0.72)] px-4 py-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#6F4E37]">
                 Active Trade Breakdown:
               </span>
               {namedStats.trades.map((t) => (
@@ -1802,18 +1802,18 @@ export default function AttendancePage() {
                       return (
                         <div
                           key={w.id}
-                          className="flex flex-col justify-between gap-3 rounded-lg border border-slate-200 p-3 sm:flex-row sm:items-center"
+                          className="flex flex-col justify-between gap-3 rounded-xl border border-[rgba(111,78,55,0.16)] bg-[rgba(255,250,242,0.58)] p-3 sm:flex-row sm:items-center"
                         >
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="text-sm font-semibold text-slate-900">{w.name}</span>
+                              <span className="text-sm font-semibold text-[#2D1B14]">{w.name}</span>
                               {isSup && <Badge variant="blue">Supervisor</Badge>}
                             </div>
-                            <p className="text-xs text-slate-500">{w.role || "Worker"}</p>
+                            <p className="text-xs text-[#6F4E37]">{w.role || "Worker"}</p>
                           </div>
 
                           {locked ? (
-                            <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600">
+                            <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#6F4E37]/10 px-3 py-1.5 text-xs font-medium text-[#5D4037]">
                               <Lock className="h-3.5 w-3.5" />
                               Managed via Supervisor Attendance Module
                             </span>
@@ -1840,7 +1840,7 @@ export default function AttendancePage() {
                                     className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                                       active
                                         ? activeCls
-                                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                                        : "border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.75)] text-[#5D4037] hover:bg-[#F3E8D8]"
                                     }`}
                                   >
                                     {st}
@@ -1874,7 +1874,7 @@ export default function AttendancePage() {
                 </CardHeader>
                 <CardContent className="p-0">
                   {namedRecords.length === 0 ? (
-                    <p className="p-8 text-center text-xs text-slate-500">
+                    <p className="p-8 text-center text-xs text-[#8C6D5A]">
                       No worker attendance entries logged for this date.
                     </p>
                   ) : (
@@ -1888,10 +1888,10 @@ export default function AttendancePage() {
                             className="flex items-center justify-between gap-3 px-5 py-3.5"
                           >
                             <div>
-                              <p className="text-sm font-semibold text-slate-900">
+                              <p className="text-sm font-semibold text-[#2D1B14]">
                                 {r.workers?.name ?? "Unknown"}
                               </p>
-                              <p className="text-xs text-slate-500">
+                              <p className="text-xs text-[#6F4E37]">
                                 {r.workers?.role ?? "Worker"} · {r.sites?.name ?? "Site"}
                               </p>
                             </div>
@@ -1932,14 +1932,14 @@ export default function AttendancePage() {
             <CardHeader>
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 {/* View Mode Toggle */}
-                <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 p-1">
+                <div className="flex items-center gap-1.5 rounded-xl border border-[rgba(111,78,55,0.18)] bg-[rgba(242,231,216,0.70)] p-1">
                   <button
                     type="button"
                     onClick={() => setMonthlyViewMode("workforce")}
-                    className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                       monthlyViewMode === "workforce"
-                        ? "bg-white text-slate-900 shadow-xs"
-                        : "text-slate-600 hover:text-slate-900"
+                        ? "bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] text-white shadow-xs"
+                        : "text-[#5D4037] hover:text-[#2D1B14]"
                     }`}
                   >
                     Site Workforce (Headcount &amp; Man-Days)
@@ -1947,10 +1947,10 @@ export default function AttendancePage() {
                   <button
                     type="button"
                     onClick={() => setMonthlyViewMode("worker")}
-                    className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                       monthlyViewMode === "worker"
-                        ? "bg-white text-slate-900 shadow-xs"
-                        : "text-slate-600 hover:text-slate-900"
+                        ? "bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] text-white shadow-xs"
+                        : "text-[#5D4037] hover:text-[#2D1B14]"
                     }`}
                   >
                     Individual Staff Calendar
@@ -2007,7 +2007,7 @@ export default function AttendancePage() {
                     >
                       <ChevronLeft className="h-4 w-4" />
                     </Button>
-                    <span className="min-w-[130px] text-center text-sm font-semibold text-slate-900">
+                    <span className="min-w-[130px] text-center text-sm font-semibold text-[#2D1B14]">
                       {new Intl.DateTimeFormat("en-IN", {
                         month: "long",
                         year: "numeric",
@@ -2039,7 +2039,7 @@ export default function AttendancePage() {
               ) : monthlyViewMode === "workforce" ? (
                 /* Workforce Calendar View */
                 <>
-                  <div className="mb-3 grid grid-cols-7 gap-2 text-center text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <div className="mb-3 grid grid-cols-7 gap-2 text-center text-xs font-bold uppercase tracking-wider text-[#6F4E37]">
                     {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
                       <div key={d}>{d}</div>
                     ))}
@@ -2068,19 +2068,19 @@ export default function AttendancePage() {
                             className={`flex min-h-[4.5rem] flex-col justify-between rounded-xl border p-2 text-xs transition-all ${
                               rec
                                 ? isSelected
-                                  ? "border-blue-600 bg-blue-50/80 shadow-xs ring-2 ring-blue-500 cursor-pointer"
-                                  : "border-blue-200 bg-white hover:border-blue-400 hover:bg-blue-50/30 cursor-pointer"
-                                : "border-slate-100 bg-slate-50/50 text-slate-400"
+                                  ? "border-[#6D28D9] bg-[#6D28D9]/12 shadow-xs ring-2 ring-[#6D28D9]/40 cursor-pointer"
+                                  : "border-[#6D28D9]/25 bg-[rgba(255,252,247,0.82)] hover:border-[#6D28D9]/50 hover:bg-[#6D28D9]/5 cursor-pointer"
+                                : "border-[rgba(111,78,55,0.12)] bg-[rgba(242,231,216,0.45)] text-[#8C6D5A]"
                             }`}
                           >
-                            <span className="font-bold text-slate-800">{day}</span>
+                            <span className="font-bold text-[#2D1B14]">{day}</span>
                             {rec && (
                               <div className="space-y-1">
-                                <div className="flex items-center justify-between rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700">
+                                <div className="flex items-center justify-between rounded bg-[#6F4E37]/12 px-1.5 py-0.5 text-[10px] font-bold text-[#5D4037]">
                                   <span>HC:</span>
                                   <span>{rec.total_workforce}</span>
                                 </div>
-                                <div className="flex items-center justify-between rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-black text-blue-900">
+                                <div className="flex items-center justify-between rounded bg-[#6D28D9]/15 px-1.5 py-0.5 text-[10px] font-black text-[#4C1D95]">
                                   <span>MD:</span>
                                   <span>
                                     {(
@@ -2101,7 +2101,7 @@ export default function AttendancePage() {
               ) : (
                 /* Individual Staff Calendar View */
                 <>
-                  <div className="mb-3 grid grid-cols-7 gap-2 text-center text-xs font-semibold text-slate-500">
+                  <div className="mb-3 grid grid-cols-7 gap-2 text-center text-xs font-semibold text-[#6F4E37]">
                     {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
                       <div key={d}>{d}</div>
                     ))}
@@ -2123,7 +2123,7 @@ export default function AttendancePage() {
                             ? "border-amber-200 bg-amber-50 text-amber-800"
                             : st === "Absent"
                             ? "border-red-200 bg-red-50 text-red-800"
-                            : "border-slate-200 bg-white text-slate-700";
+                            : "border-[rgba(111,78,55,0.18)] bg-[rgba(255,252,247,0.75)] text-[#5D4037]";
 
                         return (
                           <div
@@ -2187,9 +2187,9 @@ export default function AttendancePage() {
                 </Button>
               </CardHeader>
               <CardContent>
-                <div className="overflow-x-auto rounded-xl border border-slate-200">
+                <div className="overflow-x-auto rounded-xl border border-[rgba(111,78,55,0.18)]">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-slate-200 bg-slate-50 font-bold uppercase text-slate-500">
+                    <thead className="border-b border-[rgba(111,78,55,0.15)] bg-[rgba(242,231,216,0.68)] font-bold uppercase text-[#5D4037]">
                       <tr>
                         <th className="px-4 py-2.5">Trade Category</th>
                         <th className="px-4 py-2.5 text-center">Full Day (1.0 MD)</th>
@@ -2212,20 +2212,20 @@ export default function AttendancePage() {
                         const md = fd + hd * 0.5;
 
                         return (
-                          <tr key={cat.id || cat.category} className="hover:bg-slate-50/50">
-                            <td className="px-4 py-2.5 font-bold text-slate-900">
+                          <tr key={cat.id || cat.category} className="hover:bg-[#6D28D9]/5">
+                            <td className="px-4 py-2.5 font-bold text-[#2D1B14]">
                               {cat.category}
                             </td>
-                            <td className="px-4 py-2.5 text-center font-semibold text-slate-800">
+                            <td className="px-4 py-2.5 text-center font-semibold text-[#5D4037]">
                               {fd}
                             </td>
                             <td className="px-4 py-2.5 text-center font-semibold text-amber-700">
                               {hd}
                             </td>
-                            <td className="px-4 py-2.5 text-center font-black text-slate-900">
+                            <td className="px-4 py-2.5 text-center font-black text-[#2D1B14]">
                               {hc}
                             </td>
-                            <td className="px-4 py-2.5 text-right font-mono font-black text-blue-900">
+                            <td className="px-4 py-2.5 text-right font-mono font-black text-[#4C1D95]">
                               {md.toFixed(1).replace(/\.0$/, "")} MD
                             </td>
                           </tr>
@@ -2249,16 +2249,16 @@ export default function AttendancePage() {
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <Card>
               <CardContent className="p-4">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#6F4E37]">
                   Total Headcount (30 Days)
                 </p>
-                <p className="mt-1 text-2xl font-black text-slate-900">
+                <p className="mt-1 text-2xl font-black text-[#2D1B14]">
                   {workforceAnalytics.totalHeadcount}{" "}
-                  <span className="text-xs font-semibold text-slate-500">
+                  <span className="text-xs font-semibold text-[#6F4E37]">
                     Workers
                   </span>
                 </p>
-                <p className="mt-0.5 text-[11px] text-slate-400">
+                <p className="mt-0.5 text-[11px] text-[#8C6D5A]">
                   Gross deployed worker instances
                 </p>
               </CardContent>
@@ -2266,16 +2266,16 @@ export default function AttendancePage() {
 
             <Card>
               <CardContent className="p-4">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-blue-700">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#5B21B6]">
                   Total Man-Days (Equivalent)
                 </p>
-                <p className="mt-1 text-2xl font-black text-blue-900">
+                <p className="mt-1 text-2xl font-black text-[#4C1D95]">
                   {workforceAnalytics.totalManDays.toFixed(1).replace(/\.0$/, "")}{" "}
-                  <span className="text-xs font-semibold text-blue-700">
+                  <span className="text-xs font-semibold text-[#5B21B6]">
                     MD
                   </span>
                 </p>
-                <p className="mt-0.5 text-[11px] text-blue-600">
+                <p className="mt-0.5 text-[11px] text-[#6D28D9]">
                   Full + (Half × 0.5) equivalent labor
                 </p>
               </CardContent>
@@ -2283,13 +2283,13 @@ export default function AttendancePage() {
 
             <Card>
               <CardContent className="p-4">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#6F4E37]">
                   Full-Day Deployments
                 </p>
                 <p className="mt-1 text-2xl font-black text-emerald-700">
                   {workforceAnalytics.totalFullDay}
                 </p>
-                <p className="mt-0.5 text-[11px] text-slate-400">
+                <p className="mt-0.5 text-[11px] text-[#8C6D5A]">
                   1.0 Man-Day shifts recorded
                 </p>
               </CardContent>
@@ -2303,7 +2303,7 @@ export default function AttendancePage() {
                 <p className="mt-1 text-2xl font-black text-amber-600">
                   {workforceAnalytics.totalHalfDay}
                 </p>
-                <p className="mt-0.5 text-[11px] text-slate-400">
+                <p className="mt-0.5 text-[11px] text-[#8C6D5A]">
                   0.5 Man-Day shifts recorded
                 </p>
               </CardContent>
@@ -2320,12 +2320,12 @@ export default function AttendancePage() {
                 </CardDescription>
               </div>
               <div className="flex items-center gap-3 text-xs">
-                <div className="flex items-center gap-1.5 font-medium text-slate-700">
-                  <span className="h-3 w-3 rounded-full bg-[#0B1628]" />
+                <div className="flex items-center gap-1.5 font-medium text-[#5D4037]">
+                  <span className="h-3 w-3 rounded-full bg-[#6F4E37]" />
                   Headcount (Workers)
                 </div>
-                <div className="flex items-center gap-1.5 font-medium text-blue-700">
-                  <span className="h-3 w-3 rounded-full bg-[#2563EB]" />
+                <div className="flex items-center gap-1.5 font-medium text-[#5B21B6]">
+                  <span className="h-3 w-3 rounded-full bg-[#6D28D9]" />
                   Equivalent Man-Days
                 </div>
               </div>
@@ -2334,7 +2334,7 @@ export default function AttendancePage() {
               {loadingAnalytics ? (
                 <LoadingTable rows={4} />
               ) : workforceAnalytics.trendByDate.length === 0 ? (
-                <p className="pt-24 text-center text-xs text-slate-500">
+                <p className="pt-24 text-center text-xs text-[#8C6D5A]">
                   No daily workforce submissions recorded in this period.
                 </p>
               ) : (
@@ -2348,7 +2348,7 @@ export default function AttendancePage() {
                       type="monotone"
                       dataKey="Headcount"
                       name="Headcount"
-                      stroke="#0B1628"
+                      stroke="#6F4E37"
                       strokeWidth={2.5}
                       dot={{ r: 3 }}
                     />
@@ -2356,7 +2356,7 @@ export default function AttendancePage() {
                       type="monotone"
                       dataKey="ManDays"
                       name="Equivalent Man-Days"
-                      stroke="#2563EB"
+                      stroke="#6D28D9"
                       strokeWidth={2}
                       strokeDasharray="4 4"
                       dot={{ r: 3 }}
@@ -2378,7 +2378,7 @@ export default function AttendancePage() {
             <CardContent className="p-0">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-200 bg-slate-50 font-bold uppercase text-slate-500">
+                  <thead className="border-b border-[rgba(111,78,55,0.15)] bg-[rgba(242,231,216,0.68)] font-bold uppercase text-[#5D4037]">
                     <tr>
                       <th className="px-5 py-3">Trade Category</th>
                       <th className="px-5 py-3 text-center">Full Day (1.0 MD)</th>
@@ -2396,23 +2396,23 @@ export default function AttendancePage() {
                           : "0.0";
 
                       return (
-                        <tr key={row.category} className="hover:bg-slate-50/50">
-                          <td className="px-5 py-3 font-bold text-slate-900">
+                        <tr key={row.category} className="hover:bg-[#6D28D9]/5">
+                          <td className="px-5 py-3 font-bold text-[#2D1B14]">
                             {row.category}
                           </td>
-                          <td className="px-5 py-3 text-center font-medium text-slate-700">
+                          <td className="px-5 py-3 text-center font-medium text-[#5D4037]">
                             {row.fullDay}
                           </td>
                           <td className="px-5 py-3 text-center font-medium text-amber-700">
                             {row.halfDay}
                           </td>
-                          <td className="px-5 py-3 text-center font-extrabold text-slate-900">
+                          <td className="px-5 py-3 text-center font-extrabold text-[#2D1B14]">
                             {row.headcount}
                           </td>
-                          <td className="px-5 py-3 text-right font-mono font-black text-blue-900">
+                          <td className="px-5 py-3 text-right font-mono font-black text-[#4C1D95]">
                             {row.manDays.toFixed(1).replace(/\.0$/, "")} MD
                           </td>
-                          <td className="px-5 py-3 text-right font-semibold text-slate-500">
+                          <td className="px-5 py-3 text-right font-semibold text-[#6F4E37]">
                             {share}%
                           </td>
                         </tr>
@@ -2437,7 +2437,7 @@ export default function AttendancePage() {
                 {loadingAnalytics ? (
                   <LoadingTable rows={4} />
                 ) : analyticsData.pie.length === 0 ? (
-                  <p className="pt-20 text-center text-xs text-slate-500">
+                  <p className="pt-20 text-center text-xs text-[#8C6D5A]">
                     No staff attendance records for the selected period.
                   </p>
                 ) : (
@@ -2476,14 +2476,14 @@ export default function AttendancePage() {
                 ) : (
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={analyticsData.weeks}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                      <XAxis dataKey="label" stroke="#64748b" fontSize={12} />
-                      <YAxis stroke="#64748b" fontSize={12} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(111, 78, 55, 0.12)" />
+                      <XAxis dataKey="label" stroke="#6F4E37" fontSize={12} />
+                      <YAxis stroke="#6F4E37" fontSize={12} />
                       <Tooltip />
                       <Line
                         type="monotone"
                         dataKey="Present"
-                        stroke="#2563EB"
+                        stroke="#6D28D9"
                         strokeWidth={2.5}
                         dot={{ r: 4 }}
                       />

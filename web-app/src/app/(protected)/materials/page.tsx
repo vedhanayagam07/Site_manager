@@ -265,13 +265,13 @@ export default function MaterialsPage() {
       {/* Filter Bar */}
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative max-w-md flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#8C6D5A]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by material name or supplier…"
-            className="h-10 w-full rounded-lg border border-slate-300 bg-white pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
+            className="h-10 w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.78)] backdrop-blur-sm pr-3 pl-9 text-sm text-[#2D1B14] placeholder:text-[#8C6D5A] focus:border-[#6D28D9] focus:bg-[rgba(255,253,249,0.96)] focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/20"
           />
         </div>
 
@@ -281,7 +281,7 @@ export default function MaterialsPage() {
           className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
             onlyLowStock
               ? "border-red-300 bg-red-50 text-red-700"
-              : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+              : "border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.72)] text-[#5D4037] hover:bg-[#F3E8D8]"
           }`}
         >
           <AlertTriangle className="h-3.5 w-3.5" />
@@ -315,7 +315,7 @@ export default function MaterialsPage() {
           <Card className="hidden overflow-hidden md:block">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+                <thead className="border-b border-[rgba(111,78,55,0.15)] bg-[rgba(242,231,216,0.68)] text-xs font-semibold uppercase text-[#5D4037]">
                   <tr>
                     <th className="px-5 py-3">Material</th>
                     <th className="px-5 py-3">Site</th>
@@ -331,28 +331,28 @@ export default function MaterialsPage() {
                   {filtered.map((m) => {
                     const low = isLowStock(m);
                     return (
-                      <tr key={m.id} className="hover:bg-slate-50/70">
+                      <tr key={m.id} className="hover:bg-[#6D28D9]/5 transition-colors">
                         <td className="px-5 py-3.5">
                           <Link
                             href={`/materials/${m.id}`}
-                            className="font-semibold text-slate-900 hover:text-[#2563EB]"
+                            className="font-semibold text-[#2D1B14] hover:text-[#6D28D9]"
                           >
                             {m.name}
                           </Link>
                         </td>
-                        <td className="px-5 py-3.5 text-xs text-slate-600">
+                        <td className="px-5 py-3.5 text-xs text-[#5D4037]">
                           {(m.site_id && siteNameById.get(m.site_id)) || "Central"}
                         </td>
-                        <td className="px-5 py-3.5 text-xs text-slate-600">
+                        <td className="px-5 py-3.5 text-xs text-[#5D4037]">
                           {m.supplier || "—"}
                         </td>
-                        <td className="px-5 py-3.5 text-right text-xs text-slate-600">
+                        <td className="px-5 py-3.5 text-right text-xs text-[#5D4037]">
                           {formatNumber(m.received_qty)} {m.unit}
                         </td>
-                        <td className="px-5 py-3.5 text-right text-xs text-slate-600">
+                        <td className="px-5 py-3.5 text-right text-xs text-[#5D4037]">
                           {formatNumber(m.used_qty)} {m.unit}
                         </td>
-                        <td className="px-5 py-3.5 text-right font-bold text-slate-900">
+                        <td className="px-5 py-3.5 text-right font-bold text-[#2D1B14]">
                           {formatNumber(m.balance_qty)} {m.unit}
                         </td>
                         <td className="px-5 py-3.5">
@@ -369,7 +369,7 @@ export default function MaterialsPage() {
                             </Button>
                             <Link
                               href={`/materials/${m.id}`}
-                              className="inline-flex items-center gap-1 text-xs font-medium text-[#2563EB] hover:underline"
+                              className="inline-flex items-center gap-1 text-xs font-medium text-[#6D28D9] hover:underline"
                             >
                               Ledger
                               <ArrowRight className="h-3.5 w-3.5" />
@@ -394,18 +394,18 @@ export default function MaterialsPage() {
                     <CardContent className="p-4">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <p className="text-sm font-semibold text-slate-900">
+                          <p className="text-sm font-semibold text-[#2D1B14]">
                             {m.name}
                           </p>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-[#6F4E37]">
                             {(m.site_id && siteNameById.get(m.site_id)) || "Central"}{" "}
                             {m.supplier ? `· ${m.supplier}` : ""}
                           </p>
                         </div>
                         <StatusBadge status={low ? "Low Stock" : "OK"} />
                       </div>
-                      <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs">
-                        <span className="font-bold text-slate-900">
+                      <div className="mt-3 flex items-center justify-between border-t border-[rgba(111,78,55,0.12)] pt-2.5 text-xs">
+                        <span className="font-bold text-[#2D1B14]">
                           {formatNumber(m.balance_qty)} {m.unit} in stock
                         </span>
                         <Badge variant="neutral">
@@ -513,8 +513,8 @@ export default function MaterialsPage() {
                   txnType === type
                     ? type === "RECEIVED"
                       ? "border-emerald-600 bg-emerald-600 text-white"
-                      : "border-[#2563EB] bg-[#2563EB] text-white"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                      : "border-[#6D28D9] bg-[#6D28D9] text-white"
+                    : "border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.78)] text-[#5D4037] hover:bg-[#F3E8D8]"
                 }`}
               >
                 {type === "RECEIVED" ? "Stock Received (IN)" : "Stock Used (OUT)"}

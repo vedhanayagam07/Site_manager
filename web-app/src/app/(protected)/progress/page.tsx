@@ -73,14 +73,14 @@ import { PhotoLightbox } from "@/components/photo-lightbox";
 const CATEGORY_COLORS: Record<string, string> = {
   Excavation: "bg-amber-100 text-amber-800 border-amber-200",
   Foundation: "bg-orange-100 text-orange-800 border-orange-200",
-  Reinforcement: "bg-slate-100 text-slate-800 border-slate-300",
+  Reinforcement: "bg-[#6F4E37]/12 text-[#5D4037] border-[#6F4E37]/25",
   Concrete: "bg-zinc-100 text-zinc-800 border-zinc-300",
   Masonry: "bg-red-100 text-red-800 border-red-200",
   Plastering: "bg-emerald-100 text-emerald-800 border-emerald-200",
   Electrical: "bg-yellow-100 text-yellow-800 border-yellow-200",
   Plumbing: "bg-cyan-100 text-cyan-800 border-cyan-200",
   Painting: "bg-purple-100 text-purple-800 border-purple-200",
-  Flooring: "bg-indigo-100 text-indigo-800 border-indigo-200",
+  Flooring: "bg-[#6D28D9]/12 text-[#5B21B6] border-[#6D28D9]/25",
   Roofing: "bg-rose-100 text-rose-800 border-rose-200",
   Finishing: "bg-teal-100 text-teal-800 border-teal-200",
   Other: "bg-gray-100 text-gray-800 border-gray-200",
@@ -404,7 +404,7 @@ export default function SiteProgressPage() {
               onClick={() =>
                 setActiveTab(activeTab === "gallery" ? "upload" : "gallery")
               }
-              className="gap-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white cursor-pointer"
+              className="gap-2 bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] hover:from-[#5B21B6] hover:to-[#6D28D9] text-white cursor-pointer"
             >
               {activeTab === "gallery" ? (
                 <>
@@ -452,7 +452,7 @@ export default function SiteProgressPage() {
                 <div className="pt-2 flex flex-wrap items-center gap-2">
                   <span className="text-[11px] text-amber-700">
                     File:{" "}
-                    <code className="font-mono bg-white px-1.5 py-0.5 rounded border border-amber-200">
+                    <code className="font-mono bg-[#FAF3E8] px-1.5 py-0.5 rounded border border-amber-600/25 text-[#2D1B14]">
                       supabase/migrations/20261120_site_progress_photos_PROPOSAL.sql
                     </code>
                   </span>
@@ -464,20 +464,20 @@ export default function SiteProgressPage() {
       )}
 
       {/* Primary Tab Navigation */}
-      <div className="flex border-b border-slate-200">
+      <div className="flex border-b border-[rgba(111,78,55,0.16)]">
         <button
           type="button"
           onClick={() => setActiveTab("gallery")}
           className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
             activeTab === "gallery"
-              ? "border-[#2563EB] text-[#2563EB]"
-              : "border-transparent text-slate-500 hover:text-slate-800"
+              ? "border-[#6D28D9] text-[#5B21B6]"
+              : "border-transparent text-[#6F4E37] hover:text-[#2D1B14]"
           }`}
         >
           <ImageIcon className="h-4 w-4" />
           <span>Photo Gallery & Updates</span>
           {updates.length > 0 && (
-            <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-semibold text-blue-700">
+            <span className="rounded-full bg-[#6D28D9]/12 px-2 py-0.5 text-[11px] font-semibold text-[#5B21B6]">
               {updates.length}
             </span>
           )}
@@ -488,8 +488,8 @@ export default function SiteProgressPage() {
           onClick={() => setActiveTab("upload")}
           className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
             activeTab === "upload"
-              ? "border-[#2563EB] text-[#2563EB]"
-              : "border-transparent text-slate-500 hover:text-slate-800"
+              ? "border-[#6D28D9] text-[#5B21B6]"
+              : "border-transparent text-[#6F4E37] hover:text-[#2D1B14]"
           }`}
         >
           <Camera className="h-4 w-4" />
@@ -534,8 +534,8 @@ export default function SiteProgressPage() {
               onClick={() => setFilterCategory("")}
               className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-all cursor-pointer ${
                 filterCategory === ""
-                  ? "bg-[#2563EB] text-white shadow-xs"
-                  : "bg-white text-slate-600 border border-slate-200 hover:border-slate-300"
+                  ? "bg-[#6D28D9] text-white shadow-xs"
+                  : "bg-[rgba(255,252,247,0.75)] text-[#5D4037] border border-[rgba(111,78,55,0.20)] hover:bg-[#F3E8D8]"
               }`}
             >
               All Trades ({updates.length})
@@ -550,8 +550,8 @@ export default function SiteProgressPage() {
                   onClick={() => setFilterCategory(isSelected ? "" : cat)}
                   className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
                     isSelected
-                      ? "bg-[#2563EB] text-white shadow-xs"
-                      : "bg-white text-slate-700 border border-slate-200 hover:border-slate-300"
+                      ? "bg-[#6D28D9] text-white shadow-xs"
+                      : "bg-[rgba(255,252,247,0.75)] text-[#5D4037] border border-[rgba(111,78,55,0.20)] hover:bg-[#F3E8D8]"
                   }`}
                 >
                   <span>{cat}</span>
@@ -560,7 +560,7 @@ export default function SiteProgressPage() {
                       className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
                         isSelected
                           ? "bg-white/20 text-white"
-                          : "bg-slate-100 text-slate-600"
+                          : "bg-[#6F4E37]/12 text-[#5D4037]"
                       }`}
                     >
                       {count}
@@ -572,19 +572,19 @@ export default function SiteProgressPage() {
           </div>
 
           {/* Filters Bar */}
-          <Card className="border-slate-200 shadow-2xs">
+          <Card className="shadow-xs">
             <CardContent className="p-3 sm:p-4 space-y-3">
               {/* Date Presets and Toggles */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(111,78,55,0.12)] pb-3">
                 <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                  <span className="font-semibold text-slate-500 mr-1">Date:</span>
+                  <span className="font-semibold text-[#6F4E37] mr-1">Date:</span>
                   <button
                     type="button"
                     onClick={() => applyDatePreset("all")}
                     className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                       startDate === "" && endDate === ""
-                        ? "bg-blue-100 text-[#2563EB] font-semibold"
-                        : "text-slate-600 hover:bg-slate-100"
+                        ? "bg-[#6D28D9]/15 text-[#5B21B6] font-semibold"
+                        : "text-[#5D4037] hover:bg-[#6F4E37]/10"
                     }`}
                   >
                     All Time
@@ -594,8 +594,8 @@ export default function SiteProgressPage() {
                     onClick={() => applyDatePreset("today")}
                     className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                       startDate === todayIsoDate() && endDate === todayIsoDate()
-                        ? "bg-blue-100 text-[#2563EB] font-semibold"
-                        : "text-slate-600 hover:bg-slate-100"
+                        ? "bg-[#6D28D9]/15 text-[#5B21B6] font-semibold"
+                        : "text-[#5D4037] hover:bg-[#6F4E37]/10"
                     }`}
                   >
                     Today
@@ -603,14 +603,14 @@ export default function SiteProgressPage() {
                   <button
                     type="button"
                     onClick={() => applyDatePreset("yesterday")}
-                    className="rounded-md px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                    className="rounded-md px-2.5 py-1 text-xs font-medium text-[#5D4037] hover:bg-[#6F4E37]/10 transition-colors cursor-pointer"
                   >
                     Yesterday
                   </button>
                   <button
                     type="button"
                     onClick={() => applyDatePreset("week")}
-                    className="rounded-md px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                    className="rounded-md px-2.5 py-1 text-xs font-medium text-[#5D4037] hover:bg-[#6F4E37]/10 transition-colors cursor-pointer"
                   >
                     Last 7 Days
                   </button>
@@ -623,8 +623,8 @@ export default function SiteProgressPage() {
                     onClick={() => setOnlyMyUploads(!onlyMyUploads)}
                     className={`rounded-lg px-2.5 py-1 text-xs font-medium border transition-colors cursor-pointer ${
                       onlyMyUploads
-                        ? "bg-emerald-50 border-emerald-300 text-emerald-700 font-semibold"
-                        : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                        ? "bg-emerald-600/12 border-emerald-600/30 text-[#047857] font-semibold"
+                        : "border-[rgba(111,78,55,0.20)] text-[#5D4037] hover:bg-[#F3E8D8]"
                     }`}
                   >
                     My Uploads Only
@@ -637,8 +637,8 @@ export default function SiteProgressPage() {
                       onClick={() => setNeedsFeedbackOnly(!needsFeedbackOnly)}
                       className={`rounded-lg px-2.5 py-1 text-xs font-medium border transition-colors cursor-pointer flex items-center gap-1.5 ${
                         needsFeedbackOnly
-                          ? "bg-amber-50 border-amber-300 text-amber-800 font-semibold"
-                          : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                          ? "bg-amber-600/12 border-amber-600/30 text-[#92400E] font-semibold"
+                          : "border-[rgba(111,78,55,0.20)] text-[#5D4037] hover:bg-[#F3E8D8]"
                       }`}
                     >
                       <span>Needs Review</span>
@@ -656,13 +656,13 @@ export default function SiteProgressPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-1">
                 {/* Site Filter */}
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                  <label className="block text-xs font-medium text-[#5D4037] mb-1">
                     Site
                   </label>
                   <select
                     value={filterSiteId}
                     onChange={(e) => setFilterSiteId(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-[#2563EB] focus:outline-hidden"
+                    className="w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.80)] px-3 py-2 text-xs text-[#2D1B14] focus:border-[#6D28D9] focus:outline-hidden"
                   >
                     <option value="">All Sites</option>
                     {sites.map((site) => (
@@ -675,13 +675,13 @@ export default function SiteProgressPage() {
 
                 {/* Category Filter */}
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                  <label className="block text-xs font-medium text-[#5D4037] mb-1">
                     Work Category
                   </label>
                   <select
                     value={filterCategory}
                     onChange={(e) => setFilterCategory(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-[#2563EB] focus:outline-hidden"
+                    className="w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.80)] px-3 py-2 text-xs text-[#2D1B14] focus:border-[#6D28D9] focus:outline-hidden"
                   >
                     <option value="">All Categories</option>
                     {PROGRESS_WORK_CATEGORIES.map((cat) => (
@@ -694,27 +694,27 @@ export default function SiteProgressPage() {
 
                 {/* Start Date */}
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                  <label className="block text-xs font-medium text-[#5D4037] mb-1">
                     From Date
                   </label>
                   <input
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-800 focus:border-[#2563EB] focus:outline-hidden"
+                    className="w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.80)] px-3 py-1.5 text-xs text-[#2D1B14] focus:border-[#6D28D9] focus:outline-hidden"
                   />
                 </div>
 
                 {/* End Date */}
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                  <label className="block text-xs font-medium text-[#5D4037] mb-1">
                     To Date
                   </label>
                   <input
                     type="date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-800 focus:border-[#2563EB] focus:outline-hidden"
+                    className="w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.80)] px-3 py-1.5 text-xs text-[#2D1B14] focus:border-[#6D28D9] focus:outline-hidden"
                   />
                 </div>
               </div>
@@ -726,7 +726,7 @@ export default function SiteProgressPage() {
                 onlyMyUploads ||
                 needsFeedbackOnly) && (
                 <div className="flex items-center justify-between pt-1">
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-[#6F4E37]">
                     Showing {displayedUpdates.length} of {updates.length} updates
                   </span>
                   <Button
@@ -741,7 +741,7 @@ export default function SiteProgressPage() {
                       setOnlyMyUploads(false);
                       setNeedsFeedbackOnly(false);
                     }}
-                    className="text-xs text-slate-500 hover:text-slate-800 cursor-pointer"
+                    className="text-xs text-[#6F4E37] hover:text-[#2D1B14] cursor-pointer"
                   >
                     Clear Filters
                   </Button>
@@ -784,7 +784,7 @@ export default function SiteProgressPage() {
                 ) : (
                   <Button
                     onClick={() => setActiveTab("upload")}
-                    className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white"
+                    className="bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] hover:from-[#5B21B6] hover:to-[#6D28D9] text-white"
                   >
                     <Plus className="h-4 w-4 mr-1.5" />
                     Post Today&apos;s Progress
@@ -802,10 +802,10 @@ export default function SiteProgressPage() {
                 return (
                   <Card
                     key={update.id}
-                    className="border-slate-200 shadow-2xs hover:border-slate-300 transition-all overflow-hidden"
+                    className="hover:border-[#6D28D9]/30 transition-all overflow-hidden"
                   >
                     {/* Header: Site, Date, Category */}
-                    <div className="border-b border-slate-100 bg-slate-50/70 p-3 sm:p-4">
+                    <div className="border-b border-[rgba(111,78,55,0.12)] bg-[rgba(242,231,216,0.55)] p-3 sm:p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
                           <span
@@ -813,14 +813,14 @@ export default function SiteProgressPage() {
                           >
                             {update.category}
                           </span>
-                          <h4 className="font-semibold text-slate-900 truncate text-sm">
+                          <h4 className="font-semibold text-[#2D1B14] truncate text-sm">
                             {update.sites?.name || "Site"}
                           </h4>
                         </div>
 
-                        <div className="flex items-center gap-3 text-xs text-slate-500">
+                        <div className="flex items-center gap-3 text-xs text-[#6F4E37]">
                           <span className="flex items-center gap-1">
-                            <Calendar className="h-3.5 w-3.5 text-blue-500" />
+                            <Calendar className="h-3.5 w-3.5 text-[#6D28D9]" />
                             {formatDisplayDate(update.work_date)}
                           </span>
 
@@ -830,7 +830,7 @@ export default function SiteProgressPage() {
                               type="button"
                               onClick={() => setDeleteTarget(update)}
                               aria-label="Delete progress update"
-                              className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors cursor-pointer"
+                              className="rounded p-1 text-[#8C6D5A] hover:bg-red-500/10 hover:text-[#B91C1C] transition-colors cursor-pointer"
                               title="Delete update"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
@@ -840,11 +840,11 @@ export default function SiteProgressPage() {
                       </div>
 
                       {/* Sub-meta: Author & Time */}
-                      <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+                      <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] text-[#8C6D5A]">
                         <span className="flex items-center gap-1">
                           <User className="h-3 w-3" />
                           Logged by:{" "}
-                          <span className="text-slate-600 font-medium">
+                          <span className="text-[#5D4037] font-medium">
                             {update.creator_profile?.name || "Field Supervisor"}
                           </span>
                         </span>
@@ -860,14 +860,14 @@ export default function SiteProgressPage() {
 
                     <CardContent className="p-3 sm:p-5 space-y-4">
                       {/* Description */}
-                      <div className="text-sm text-slate-700 whitespace-pre-line leading-relaxed">
+                      <div className="text-sm text-[#2D1B14] whitespace-pre-line leading-relaxed">
                         {update.description}
                       </div>
 
                       {/* Optional Remarks */}
                       {update.remarks && (
-                        <div className="rounded-lg bg-slate-50 border border-slate-100 p-2.5 text-xs text-slate-600">
-                          <span className="font-medium text-slate-700">
+                        <div className="rounded-lg bg-[rgba(242,231,216,0.62)] border border-[rgba(111,78,55,0.14)] p-2.5 text-xs text-[#5D4037]">
+                          <span className="font-medium text-[#2D1B14]">
                             Notes / Remarks:{" "}
                           </span>
                           {update.remarks}
@@ -877,7 +877,7 @@ export default function SiteProgressPage() {
                       {/* Photo Gallery Grid */}
                       {photos.length > 0 && (
                         <div className="space-y-1.5">
-                          <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
+                          <div className="flex items-center justify-between text-xs text-[#6F4E37] font-medium">
                             <span>
                               Site Photos ({photos.length}) — Click to enlarge
                             </span>
@@ -890,7 +890,7 @@ export default function SiteProgressPage() {
                                 onClick={() =>
                                   handleOpenLightbox(update, pIdx)
                                 }
-                                className="group relative aspect-4/3 overflow-hidden rounded-xl bg-slate-100 border border-slate-200 cursor-pointer shadow-2xs hover:shadow-md transition-all"
+                                className="group relative aspect-4/3 overflow-hidden rounded-xl bg-[#EADCCB] border border-[rgba(111,78,55,0.18)] cursor-pointer shadow-2xs hover:shadow-md transition-all"
                               >
                                 {photo.signed_url ? (
                                   // eslint-disable-next-line @next/next/no-img-element
@@ -903,7 +903,7 @@ export default function SiteProgressPage() {
                                     className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-200"
                                   />
                                 ) : (
-                                  <div className="flex h-full w-full items-center justify-center bg-slate-100 text-slate-400">
+                                  <div className="flex h-full w-full items-center justify-center bg-[#EADCCB] text-[#8C6D5A]">
                                     <ImageIcon className="h-6 w-6" />
                                   </div>
                                 )}
@@ -927,25 +927,25 @@ export default function SiteProgressPage() {
                       )}
 
                       {/* Management Feedback Section */}
-                      <div className="pt-2 border-t border-slate-100">
+                      <div className="pt-2 border-t border-[rgba(111,78,55,0.12)]">
                         {update.feedback ? (
-                          <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-3 sm:p-4 text-xs space-y-1.5">
+                          <div className="rounded-xl border border-[#6D28D9]/20 bg-[#6D28D9]/8 p-3 sm:p-4 text-xs space-y-1.5">
                             <div className="flex items-center justify-between">
-                              <span className="font-semibold text-blue-900 flex items-center gap-1.5">
-                                <MessageSquare className="h-3.5 w-3.5 text-blue-600" />
+                              <span className="font-semibold text-[#4C1D95] flex items-center gap-1.5">
+                                <MessageSquare className="h-3.5 w-3.5 text-[#6D28D9]" />
                                 PM / Admin Review Feedback:
                               </span>
                               {update.feedback_at && (
-                                <span className="text-[10px] text-blue-700">
+                                <span className="text-[10px] text-[#5B21B6]">
                                   {formatDisplayDateTime(update.feedback_at)}
                                 </span>
                               )}
                             </div>
-                            <p className="text-slate-800 leading-relaxed font-normal">
+                            <p className="text-[#2D1B14] leading-relaxed font-normal">
                               {update.feedback}
                             </p>
                             {update.reviewer_profile && (
-                              <div className="text-[10px] text-blue-600 font-medium">
+                              <div className="text-[10px] text-[#5B21B6] font-medium">
                                 Reviewed by: {update.reviewer_profile.name} (
                                 {update.reviewer_profile.role})
                               </div>
@@ -960,7 +960,7 @@ export default function SiteProgressPage() {
                                     setActiveFeedbackUpdateId(update.id);
                                     setFeedbackDraft(update.feedback || "");
                                   }}
-                                  className="text-[11px] font-semibold text-blue-700 hover:underline cursor-pointer"
+                                  className="text-[11px] font-semibold text-[#6D28D9] hover:underline cursor-pointer"
                                 >
                                   Edit feedback
                                 </button>
@@ -971,8 +971,8 @@ export default function SiteProgressPage() {
                           <div>
                             {isPmOrAdmin ? (
                               activeFeedbackUpdateId === update.id ? (
-                                <div className="space-y-2 rounded-xl border border-slate-200 p-3 bg-slate-50">
-                                  <label className="block text-xs font-semibold text-slate-700">
+                                <div className="space-y-2 rounded-xl border border-[rgba(111,78,55,0.18)] p-3 bg-[rgba(242,231,216,0.58)]">
+                                  <label className="block text-xs font-semibold text-[#5D4037]">
                                     Leave Management Feedback:
                                   </label>
                                   <textarea
@@ -981,7 +981,7 @@ export default function SiteProgressPage() {
                                     onChange={(e) =>
                                       setFeedbackDraft(e.target.value)}
                                     placeholder="Add feedback, instructions, or observations for the field supervisor..."
-                                    className="w-full rounded-lg border border-slate-300 p-2 text-xs text-slate-800 focus:border-[#2563EB] focus:outline-hidden"
+                                    className="w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] p-2 text-xs text-[#2D1B14] focus:border-[#6D28D9] focus:outline-hidden"
                                   />
                                   <div className="flex justify-end gap-2">
                                     <Button
@@ -1003,7 +1003,7 @@ export default function SiteProgressPage() {
                                         handleSubmitFeedback(update.id)
                                       }
                                       disabled={isSubmittingFeedback}
-                                      className="text-xs bg-[#2563EB] hover:bg-[#1D4ED8] text-white"
+                                      className="text-xs bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] hover:from-[#5B21B6] hover:to-[#6D28D9] text-white"
                                     >
                                       <Send className="h-3 w-3 mr-1" />
                                       Submit Feedback
@@ -1019,14 +1019,14 @@ export default function SiteProgressPage() {
                                     setActiveFeedbackUpdateId(update.id);
                                     setFeedbackDraft("");
                                   }}
-                                  className="text-xs text-slate-500 hover:text-blue-600 cursor-pointer"
+                                  className="text-xs text-[#6F4E37] hover:text-[#6D28D9] cursor-pointer"
                                 >
                                   <MessageSquare className="h-3.5 w-3.5 mr-1" />
                                   Add Management Feedback
                                 </Button>
                               )
                             ) : (
-                              <span className="text-[11px] text-slate-400 italic">
+                              <span className="text-[11px] text-[#8C6D5A] italic">
                                 No reviewer feedback recorded yet.
                               </span>
                             )}
@@ -1046,10 +1046,10 @@ export default function SiteProgressPage() {
       {/* TAB 2: NEW PROGRESS UPLOAD (Mobile-First 1-Handed Operation)            */}
       {/* ────────────────────────────────────────────────────────────────────── */}
       {activeTab === "upload" && (
-        <Card className="border-slate-200 shadow-sm max-w-2xl mx-auto">
+        <Card className="shadow-sm max-w-2xl mx-auto">
           <CardHeader>
             <CardTitle className="text-base sm:text-lg flex items-center gap-2">
-              <Camera className="h-5 w-5 text-[#2563EB]" />
+              <Camera className="h-5 w-5 text-[#6D28D9]" />
               Post Daily Site Progress
             </CardTitle>
             <CardDescription className="text-xs">
@@ -1062,14 +1062,14 @@ export default function SiteProgressPage() {
             <form onSubmit={handleCreateProgress} className="space-y-4">
               {/* Site Selector */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-[#5D4037] mb-1">
                   Construction Site <span className="text-rose-500">*</span>
                 </label>
                 <select
                   required
                   value={uploadSiteId}
                   onChange={(e) => setUploadSiteId(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-[#2563EB] focus:outline-hidden"
+                  className="w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] px-3 py-2 text-sm text-[#2D1B14] focus:border-[#6D28D9] focus:outline-hidden"
                 >
                   <option value="" disabled>
                     Select Site...
@@ -1084,7 +1084,7 @@ export default function SiteProgressPage() {
 
               {/* Work Date */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-[#5D4037] mb-1">
                   Work Date <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -1092,13 +1092,13 @@ export default function SiteProgressPage() {
                   required
                   value={uploadDate}
                   onChange={(e) => setUploadDate(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-[#2563EB] focus:outline-hidden"
+                  className="w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] px-3 py-2 text-sm text-[#2D1B14] focus:border-[#6D28D9] focus:outline-hidden"
                 />
               </div>
 
               {/* Work Category Quick Chips */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-[#5D4037] mb-1.5">
                   Work Category <span className="text-rose-500">*</span>
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -1111,8 +1111,8 @@ export default function SiteProgressPage() {
                         onClick={() => setUploadCategory(cat)}
                         className={`rounded-full px-3 py-1 text-xs font-medium transition-all cursor-pointer ${
                           isSelected
-                            ? "bg-[#2563EB] text-white shadow-xs scale-105"
-                            : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                            ? "bg-[#6D28D9] text-white shadow-xs scale-105"
+                            : "bg-[#6F4E37]/10 text-[#5D4037] hover:bg-[#6F4E37]/18"
                         }`}
                       >
                         {cat}
@@ -1124,7 +1124,7 @@ export default function SiteProgressPage() {
 
               {/* Work Description */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-[#5D4037] mb-1">
                   Work Description <span className="text-rose-500">*</span>
                 </label>
                 <textarea
@@ -1133,13 +1133,13 @@ export default function SiteProgressPage() {
                   value={uploadDescription}
                   onChange={(e) => setUploadDescription(e.target.value)}
                   placeholder="Describe the tasks executed today (e.g. 2nd floor column reinforcement steel binding completed, formwork aligned)..."
-                  className="w-full rounded-lg border border-slate-300 p-2.5 text-sm text-slate-800 focus:border-[#2563EB] focus:outline-hidden"
+                  className="w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] p-2.5 text-sm text-[#2D1B14] focus:border-[#6D28D9] focus:outline-hidden"
                 />
               </div>
 
               {/* Optional Remarks */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-[#5D4037] mb-1">
                   Optional Remarks / Delays / Safety Notes
                 </label>
                 <input
@@ -1147,13 +1147,13 @@ export default function SiteProgressPage() {
                   value={uploadRemarks}
                   onChange={(e) => setUploadRemarks(e.target.value)}
                   placeholder="e.g. Heavy rain delayed concreting by 2 hours"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-[#2563EB] focus:outline-hidden"
+                  className="w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] px-3 py-2 text-sm text-[#2D1B14] focus:border-[#6D28D9] focus:outline-hidden"
                 />
               </div>
 
               {/* Multi-Photo Capture Component */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-[#5D4037] mb-1.5">
                   Attach Progress Photos
                 </label>
                 <MultiPhotoCapture
@@ -1166,14 +1166,14 @@ export default function SiteProgressPage() {
 
               {/* Upload Progress Bar */}
               {isSubmitting && (
-                <div className="space-y-1.5 rounded-xl bg-blue-50 p-3 border border-blue-200">
-                  <div className="flex justify-between text-xs font-medium text-blue-900">
+                <div className="space-y-1.5 rounded-xl bg-[#6D28D9]/8 p-3 border border-[#6D28D9]/20">
+                  <div className="flex justify-between text-xs font-medium text-[#4C1D95]">
                     <span>{uploadStatusText || "Uploading..."}</span>
                     <span>{uploadProgressPercent}%</span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-blue-200">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-[#6D28D9]/20">
                     <div
-                      className="h-full bg-[#2563EB] transition-all duration-300"
+                      className="h-full bg-[#6D28D9] transition-all duration-300"
                       style={{ width: `${uploadProgressPercent}%` }}
                     />
                   </div>
@@ -1195,7 +1195,7 @@ export default function SiteProgressPage() {
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-6 cursor-pointer"
+                  className="bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] hover:from-[#5B21B6] hover:to-[#6D28D9] text-white px-6 cursor-pointer"
                 >
                   {isSubmitting ? (
                     <>

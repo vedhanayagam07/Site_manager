@@ -178,7 +178,7 @@ export function MultiPhotoCapture({
           onClick={() => cameraInputRef.current?.click()}
           className="flex items-center gap-1.5 touch-manipulation cursor-pointer"
         >
-          <Camera className="h-4 w-4 text-[#2563EB]" />
+          <Camera className="h-4 w-4 text-[#6D28D9]" />
           <span>Take Photo</span>
         </Button>
 
@@ -190,7 +190,7 @@ export function MultiPhotoCapture({
           onClick={() => galleryInputRef.current?.click()}
           className="flex items-center gap-1.5 touch-manipulation cursor-pointer"
         >
-          <ImagePlus className="h-4 w-4 text-emerald-600" />
+          <ImagePlus className="h-4 w-4 text-[#047857]" />
           <span>Add from Gallery</span>
         </Button>
 
@@ -201,7 +201,7 @@ export function MultiPhotoCapture({
             size="sm"
             disabled={disabled || isProcessing}
             onClick={handleClearAll}
-            className="text-xs text-rose-600 hover:bg-rose-50 hover:text-rose-700 ml-auto cursor-pointer"
+            className="text-xs text-[#B91C1C] hover:bg-red-500/10 hover:text-[#991B1B] ml-auto cursor-pointer"
           >
             <Trash2 className="h-3.5 w-3.5 mr-1" />
             Clear All ({photos.length})
@@ -211,8 +211,8 @@ export function MultiPhotoCapture({
 
       {/* Processing indicator */}
       {isProcessing && (
-        <div className="flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-xs font-medium text-blue-700">
-          <Loader2 className="h-4 w-4 animate-spin shrink-0 text-[#2563EB]" />
+        <div className="flex items-center gap-2 rounded-lg bg-[#6D28D9]/10 border border-[#6D28D9]/20 px-3 py-2 text-xs font-medium text-[#5B21B6]">
+          <Loader2 className="h-4 w-4 animate-spin shrink-0 text-[#6D28D9]" />
           <span>{processingStatus || "Compressing image..."}</span>
         </div>
       )}
@@ -223,9 +223,9 @@ export function MultiPhotoCapture({
           {photos.map((photo, idx) => (
             <div
               key={idx}
-              className="group relative rounded-xl border border-slate-200 bg-white p-2 shadow-2xs hover:border-slate-300 transition-all flex flex-col justify-between"
+              className="group relative rounded-xl border border-[rgba(111,78,55,0.18)] bg-[rgba(255,251,245,0.78)] backdrop-blur-md p-2 shadow-2xs hover:border-[#6D28D9]/35 transition-all flex flex-col justify-between"
             >
-              <div className="relative aspect-4/3 w-full overflow-hidden rounded-lg bg-slate-100">
+              <div className="relative aspect-4/3 w-full overflow-hidden rounded-lg bg-[#EADCCB]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={photo.previewUrl}
@@ -237,11 +237,11 @@ export function MultiPhotoCapture({
                   onClick={() => handleRemovePhoto(idx)}
                   disabled={disabled}
                   aria-label="Remove photo"
-                  className="absolute top-1.5 right-1.5 rounded-full bg-slate-900/80 p-1 text-white shadow-sm hover:bg-rose-600 transition-colors cursor-pointer"
+                  className="absolute top-1.5 right-1.5 rounded-full bg-[#2D1B14]/80 p-1 text-white shadow-sm hover:bg-red-600 transition-colors cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
-                <div className="absolute bottom-1 left-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                <div className="absolute bottom-1 left-1.5 rounded bg-[#2D1B14]/75 px-1.5 py-0.5 text-[10px] font-semibold text-white">
                   #{idx + 1} • {formatSize(photo.sizeBytes)}
                 </div>
               </div>
@@ -254,7 +254,7 @@ export function MultiPhotoCapture({
                   value={photo.caption || ""}
                   disabled={disabled}
                   onChange={(e) => handleCaptionChange(idx, e.target.value)}
-                  className="w-full rounded border border-slate-200 px-2 py-1 text-xs text-slate-800 placeholder-slate-400 focus:border-[#2563EB] focus:outline-hidden"
+                  className="w-full rounded-lg border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.85)] px-2 py-1 text-xs text-[#2D1B14] placeholder-[#8C6D5A] focus:border-[#6D28D9] focus:outline-hidden"
                 />
               </div>
             </div>
@@ -267,26 +267,26 @@ export function MultiPhotoCapture({
               cameraInputRef.current?.click();
             }
           }}
-          className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 p-6 text-center hover:border-slate-300 transition-colors cursor-pointer bg-slate-50/50"
+          className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-[rgba(111,78,55,0.25)] p-6 text-center hover:border-[#6D28D9]/40 transition-colors cursor-pointer bg-[rgba(255,251,245,0.55)] backdrop-blur-sm"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-50 text-[#2563EB] mb-2">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#6D28D9]/12 text-[#6D28D9] mb-2">
             <Camera className="h-5 w-5" />
           </div>
-          <p className="text-xs font-semibold text-slate-700">
+          <p className="text-xs font-semibold text-[#2D1B14]">
             No photos attached yet
           </p>
-          <p className="text-[11px] text-slate-500 mt-0.5">
+          <p className="text-[11px] text-[#6F4E37] mt-0.5">
             Tap to open camera or use buttons above to select from gallery (up to {maxPhotos} photos)
           </p>
         </div>
       )}
 
       {/* Capacity tracker */}
-      <div className="flex items-center justify-between text-[11px] text-slate-500 px-0.5">
+      <div className="flex items-center justify-between text-[11px] text-[#6F4E37] px-0.5">
         <span>
           {photos.length} of {maxPhotos} photos attached
         </span>
-        <span className="text-emerald-600 font-medium flex items-center gap-1">
+        <span className="text-[#047857] font-medium flex items-center gap-1">
           <CheckCircle2 className="h-3 w-3" /> Auto-compressed for fast 4G upload
         </span>
       </div>

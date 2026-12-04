@@ -396,14 +396,14 @@ export default function AdminPage() {
       </div>
 
       {/* Tabs */}
-      <div className="mb-5 flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <div className="mb-5 flex flex-wrap gap-2 border-b border-[rgba(111,78,55,0.16)] pb-3">
         <button
           type="button"
           onClick={() => setTab("users")}
           className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
             tab === "users"
-              ? "bg-[#0B1628] text-white"
-              : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+              ? "bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] text-white shadow-xs"
+              : "border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.72)] text-[#5D4037] hover:bg-[#F3E8D8]"
           }`}
         >
           <Users className="h-3.5 w-3.5" />
@@ -414,8 +414,8 @@ export default function AdminPage() {
           onClick={() => setTab("sites")}
           className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
             tab === "sites"
-              ? "bg-[#0B1628] text-white"
-              : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+              ? "bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] text-white shadow-xs"
+              : "border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.72)] text-[#5D4037] hover:bg-[#F3E8D8]"
           }`}
         >
           <Building2 className="h-3.5 w-3.5" />
@@ -426,8 +426,8 @@ export default function AdminPage() {
           onClick={() => setTab("logs")}
           className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
             tab === "logs"
-              ? "bg-[#0B1628] text-white"
-              : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+              ? "bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] text-white shadow-xs"
+              : "border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.72)] text-[#5D4037] hover:bg-[#F3E8D8]"
           }`}
         >
           <Activity className="h-3.5 w-3.5" />
@@ -437,20 +437,20 @@ export default function AdminPage() {
 
       {/* Backend Function Deployment Alert */}
       {!functionReady && (
-        <div className="mb-5 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-[#F2F4F8] backdrop-blur-md">
+        <div className="mb-5 rounded-2xl border border-[#B45309]/25 bg-amber-500/12 p-4 text-xs text-[#2D1B14] backdrop-blur-md">
           <div className="flex items-start gap-3">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#E5AD55]" />
             <div className="space-y-1">
               <p className="font-bold text-[#E5AD55]">
                 Edge Function Deployment Required: <code>admin-manage-user</code>
               </p>
-              <p className="text-[#CBD3DF] leading-relaxed">
+              <p className="text-[#5D4037] leading-relaxed">
                 User creation, role updates, and account deletions are executed securely server-side via Supabase Edge Function.
                 The function is not currently deployed to project <code>yrgsgjiqijccunisqzqz</code>.
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <span className="text-[11px] text-[#A7B0BE]">Deploy with Supabase CLI:</span>
-                <code className="rounded-lg bg-black/40 px-2.5 py-1 font-mono text-[11px] text-[#4B83F5] border border-white/10 select-all">
+                <span className="text-[11px] text-[#6F4E37]">Deploy with Supabase CLI:</span>
+                <code className="rounded-lg bg-[#2D1B14]/10 px-2.5 py-1 font-mono text-[11px] text-[#5B21B6] border border-[#6F4E37]/15 select-all">
                   supabase functions deploy admin-manage-user --project-ref yrgsgjiqijccunisqzqz
                 </code>
               </div>
@@ -478,7 +478,7 @@ export default function AdminPage() {
                 <LoadingTable rows={4} />
               </div>
             ) : profiles.length === 0 ? (
-              <p className="p-8 text-center text-xs text-slate-500">
+              <p className="p-8 text-center text-xs text-[#8C6D5A]">
                 No user profiles found.
               </p>
             ) : (
@@ -486,7 +486,7 @@ export default function AdminPage() {
                 {/* Desktop Table */}
                 <div className="hidden overflow-x-auto md:block">
                   <table className="w-full text-left text-sm">
-                    <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+                    <thead className="border-b border-[rgba(111,78,55,0.15)] bg-[rgba(242,231,216,0.68)] text-xs font-semibold uppercase text-[#5D4037]">
                       <tr>
                         <th className="px-5 py-3">User</th>
                         <th className="px-5 py-3">Role</th>
@@ -498,9 +498,9 @@ export default function AdminPage() {
                       {profiles.map((p) => {
                         const isSelf = p.id === user?.id;
                         return (
-                          <tr key={p.id} className="hover:bg-slate-50/70">
+                          <tr key={p.id} className="hover:bg-[#6D28D9]/5">
                             <td className="px-5 py-3.5">
-                              <div className="font-semibold text-slate-900">
+                              <div className="font-semibold text-[#2D1B14]">
                                 {p.name || "Unnamed User"}{" "}
                                 {isSelf && (
                                   <Badge variant="neutral" className="ml-1">
@@ -508,7 +508,7 @@ export default function AdminPage() {
                                   </Badge>
                                 )}
                               </div>
-                              <div className="text-xs text-slate-500">{p.email}</div>
+                              <div className="text-xs text-[#6F4E37]">{p.email}</div>
                             </td>
                             <td className="px-5 py-3.5">
                               <Badge variant={p.role === "admin" ? "navy" : "blue"}>
@@ -565,7 +565,7 @@ export default function AdminPage() {
                       <div key={p.id} className="p-4">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-slate-900">
+                            <p className="truncate text-sm font-semibold text-[#2D1B14]">
                               {p.name || "Unnamed User"}{" "}
                               {isSelf && (
                                 <Badge variant="neutral" className="ml-1">
@@ -573,7 +573,7 @@ export default function AdminPage() {
                                 </Badge>
                               )}
                             </p>
-                            <p className="truncate text-xs text-slate-500">
+                            <p className="truncate text-xs text-[#6F4E37]">
                               {p.email}
                             </p>
                           </div>
@@ -637,21 +637,21 @@ export default function AdminPage() {
           </CardHeader>
           <CardContent>
             <div className="mb-4 relative max-w-md">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#8C6D5A]" />
               <input
                 type="text"
                 value={siteSearch}
                 onChange={(e) => setSiteSearch(e.target.value)}
                 placeholder="Search site name, location, or manager…"
-                className="h-10 w-full rounded-lg border border-slate-300 bg-white pr-3 pl-9 text-sm text-slate-900 focus:border-[#2563EB] focus:outline-none"
+                className="h-10 w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.78)] backdrop-blur-sm pr-3 pl-9 text-sm text-[#2D1B14] placeholder:text-[#8C6D5A] focus:border-[#6D28D9] focus:bg-[rgba(255,253,249,0.96)] focus:outline-none"
               />
             </div>
             {filteredSites.length === 0 ? (
-              <p className="py-8 text-center text-xs text-slate-500">
+              <p className="py-8 text-center text-xs text-[#8C6D5A]">
                 No construction sites found.
               </p>
             ) : (
-              <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+              <div className="divide-y divide-[rgba(111,78,55,0.12)] rounded-xl border border-[rgba(111,78,55,0.16)] bg-[rgba(255,250,242,0.55)]">
                 {filteredSites.map((s) => (
                   <div
                     key={s.id}
@@ -659,10 +659,10 @@ export default function AdminPage() {
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-sm font-semibold text-slate-900">{s.name}</p>
+                        <p className="text-sm font-semibold text-[#2D1B14]">{s.name}</p>
                         <StatusBadge status={s.status} />
                       </div>
-                      <p className="flex items-center gap-1.5 text-xs text-slate-500">
+                      <p className="flex items-center gap-1.5 text-xs text-[#6F4E37]">
                         <MapPin className="h-3.5 w-3.5 shrink-0" />
                         <span>{s.location || "No location"}</span>
                         <span>·</span>
@@ -708,13 +708,13 @@ export default function AdminPage() {
           <CardContent>
             <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="relative">
-                <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#8C6D5A]" />
                 <input
                   type="text"
                   value={logSearch}
                   onChange={(e) => setLogSearch(e.target.value)}
                   placeholder="Search action, user, description…"
-                  className="h-10 w-full rounded-lg border border-slate-300 bg-white pr-3 pl-9 text-sm text-slate-900 focus:border-[#2563EB] focus:outline-none"
+                  className="h-10 w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.78)] backdrop-blur-sm pr-3 pl-9 text-sm text-[#2D1B14] placeholder:text-[#8C6D5A] focus:border-[#6D28D9] focus:bg-[rgba(255,253,249,0.96)] focus:outline-none"
                 />
               </div>
               <Input
@@ -739,8 +739,8 @@ export default function AdminPage() {
                   onClick={() => setLogModule(mod)}
                   className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                     logModule === mod
-                      ? "bg-[#2563EB] text-white"
-                      : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                      ? "bg-[#6D28D9] text-white"
+                      : "border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.72)] text-[#5D4037] hover:bg-[#F3E8D8]"
                   }`}
                 >
                   {mod}
@@ -749,11 +749,11 @@ export default function AdminPage() {
             </div>
 
             {filteredLogs.length === 0 ? (
-              <p className="py-10 text-center text-xs text-slate-500">
+              <p className="py-10 text-center text-xs text-[#8C6D5A]">
                 No audit log entries match the selected filters.
               </p>
             ) : (
-              <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
+              <div className="divide-y divide-[rgba(111,78,55,0.12)] rounded-xl border border-[rgba(111,78,55,0.16)] bg-[rgba(255,250,242,0.55)]">
                 {filteredLogs.map((log) => (
                   <div
                     key={log.id}
@@ -762,20 +762,20 @@ export default function AdminPage() {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge variant="blue">{log.module}</Badge>
-                        <span className="text-sm font-semibold text-slate-900">
+                        <span className="text-sm font-semibold text-[#2D1B14]">
                           {log.action}
                         </span>
                       </div>
                       {log.description && (
-                        <p className="mt-1 text-xs text-slate-600">
+                        <p className="mt-1 text-xs text-[#5D4037]">
                           {log.description}
                         </p>
                       )}
-                      <p className="mt-0.5 text-[11px] text-slate-400">
+                      <p className="mt-0.5 text-[11px] text-[#8C6D5A]">
                         {log.user_name || "Unknown"}
                       </p>
                     </div>
-                    <span className="shrink-0 text-xs text-slate-400">
+                    <span className="shrink-0 text-xs text-[#8C6D5A]">
                       {formatDisplayDateTime(log.created_at)}
                     </span>
                   </div>

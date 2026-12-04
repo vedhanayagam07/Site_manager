@@ -246,8 +246,8 @@ export default function SupervisorManagementPage() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/10 border-t-[#4B83F5]" />
-          <p className="text-xs text-[#A7B0BE]">Loading Global Supervisor Hub…</p>
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#6F4E37]/20 border-t-[#6D28D9]" />
+          <p className="text-xs text-[#5D4037]">Loading Global Supervisor Hub…</p>
         </div>
       </div>
     );
@@ -260,17 +260,17 @@ export default function SupervisorManagementPage() {
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[rgba(229,107,114,0.12)] border border-[rgba(229,107,114,0.25)] text-[#E56B72]">
           <Lock className="h-7 w-7" />
         </div>
-        <h1 className="text-xl font-bold text-[#F2F4F8]">Access Restricted</h1>
-        <p className="mt-2 text-sm text-[#A7B0BE]">
+        <h1 className="text-xl font-bold text-[#2D1B14]">Access Restricted</h1>
+        <p className="mt-2 text-sm text-[#5D4037]">
           Global Supervisor Management requires active Enterprise Administrator or Project Manager credentials.
         </p>
-        <p className="mt-1 text-xs text-[#778292]">
+        <p className="mt-1 text-xs text-[#8C6D5A]">
           Your account ({user?.email || "Current User"}) is not authorized for global supervisor administration.
         </p>
         <div className="mt-6">
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#4B83F5] px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-blue-500/20 hover:bg-[#3b73e5] transition-colors"
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] px-4 py-2 text-xs font-semibold text-white shadow-md shadow-[#6D28D9]/25 hover:from-[#5B21B6] hover:to-[#6D28D9] transition-colors"
           >
             Return to Dashboard
           </Link>
@@ -285,7 +285,7 @@ export default function SupervisorManagementPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-[#F2F4F8]">
+            <h1 className="text-2xl font-bold tracking-tight text-[#2D1B14]">
               Global Supervisor Hub
             </h1>
             <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(57,185,128,0.28)] bg-[rgba(57,185,128,0.12)] px-2.5 py-0.5 text-xs font-semibold text-[#39B980]">
@@ -293,7 +293,7 @@ export default function SupervisorManagementPage() {
               {isAdmin ? "Enterprise Admin" : "Project Manager"}
             </span>
           </div>
-          <p className="mt-1 text-xs text-[#A7B0BE]">
+          <p className="mt-1 text-xs text-[#5D4037]">
             {canAddUsers
               ? "Centrally provision supervisor accounts and deploy supervisors across all active construction sites."
               : "Deploy and manage active field supervisors across all active construction sites."}
@@ -308,9 +308,9 @@ export default function SupervisorManagementPage() {
               loadData();
             }}
             disabled={refreshing}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.60)] px-3 py-2 text-xs font-medium text-[#F2F4F8] hover:bg-[rgba(45,53,65,0.68)] transition-all disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.75)] backdrop-blur-md px-3 py-2 text-xs font-medium text-[#2D1B14] hover:bg-[#F3E8D8] transition-all disabled:opacity-50"
           >
-            <RefreshCw className={`h-3.5 w-3.5 text-[#A7B0BE] ${refreshing ? "animate-spin" : ""}`} />
+            <RefreshCw className={`h-3.5 w-3.5 text-[#6F4E37] ${refreshing ? "animate-spin" : ""}`} />
             Sync
           </button>
 
@@ -318,7 +318,7 @@ export default function SupervisorManagementPage() {
             <button
               type="button"
               onClick={() => setShowCreateModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#4B83F5] px-3.5 py-2 text-xs font-semibold text-white shadow-lg shadow-blue-500/20 hover:bg-[#3b73e5] transition-all"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] px-3.5 py-2 text-xs font-semibold text-white shadow-md shadow-[#6D28D9]/25 hover:from-[#5B21B6] hover:to-[#6D28D9] transition-all"
             >
               <UserPlus className="h-4 w-4" />
               Register Supervisor
@@ -329,11 +329,11 @@ export default function SupervisorManagementPage() {
 
       {/* Error alert if load failed */}
       {error && (
-        <div className="flex items-start gap-3 rounded-xl border border-[rgba(229,107,114,0.30)] bg-[rgba(229,107,114,0.10)] p-4 text-xs text-[#F2F4F8]">
+        <div className="flex items-start gap-3 rounded-xl border border-red-600/25 bg-red-50/90 p-4 text-xs text-[#7F1D1D]">
           <AlertCircle className="h-5 w-5 shrink-0 text-[#E56B72]" />
           <div className="flex-1">
             <p className="font-semibold text-[#E56B72]">Failed to synchronize supervisor directory</p>
-            <p className="mt-0.5 text-[#A7B0BE]">{error}</p>
+            <p className="mt-0.5 text-[#991B1B]">{error}</p>
           </div>
           <button
             type="button"
@@ -349,29 +349,29 @@ export default function SupervisorManagementPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.60)] backdrop-blur-xl p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#A7B0BE]">Active Sites</span>
-            <Building2 className="h-4 w-4 text-[#4B83F5]" />
+            <span className="text-xs font-medium text-[#6F4E37]">Active Sites</span>
+            <Building2 className="h-4 w-4 text-[#6D28D9]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#F2F4F8]">{sites.length}</p>
-          <p className="mt-1 text-[11px] text-[#778292]">Automatically dynamically tracked</p>
+          <p className="mt-2 text-2xl font-bold text-[#2D1B14]">{sites.length}</p>
+          <p className="mt-1 text-[11px] text-[#8C6D5A]">Automatically dynamically tracked</p>
         </div>
 
         <div className="rounded-2xl border border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.60)] backdrop-blur-xl p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#A7B0BE]">Active Supervisors</span>
+            <span className="text-xs font-medium text-[#6F4E37]">Active Supervisors</span>
             <Users className="h-4 w-4 text-[#39B980]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#F2F4F8]">{supervisors.length}</p>
-          <p className="mt-1 text-[11px] text-[#778292]">Registered supervisor accounts</p>
+          <p className="mt-2 text-2xl font-bold text-[#2D1B14]">{supervisors.length}</p>
+          <p className="mt-1 text-[11px] text-[#8C6D5A]">Registered supervisor accounts</p>
         </div>
 
         <div className="rounded-2xl border border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.60)] backdrop-blur-xl p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#A7B0BE]">Active Site Deployments</span>
+            <span className="text-xs font-medium text-[#6F4E37]">Active Site Deployments</span>
             <CheckCircle2 className="h-4 w-4 text-[#E5AD55]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#F2F4F8]">{memberships.length}</p>
-          <p className="mt-1 text-[11px] text-[#778292]">Active site_memberships links</p>
+          <p className="mt-2 text-2xl font-bold text-[#2D1B14]">{memberships.length}</p>
+          <p className="mt-1 text-[11px] text-[#8C6D5A]">Active site_memberships links</p>
         </div>
       </div>
 
@@ -379,17 +379,17 @@ export default function SupervisorManagementPage() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold text-[#F2F4F8]">
+            <h2 className="text-base font-semibold text-[#2D1B14]">
               Active Sites &amp; Assigned Supervisors
             </h2>
-            <p className="text-xs text-[#A7B0BE]">
+            <p className="text-xs text-[#5D4037]">
               Every active site is displayed automatically. Assign supervisors or remove site assignments as needed.
             </p>
           </div>
         </div>
 
         {sites.length === 0 ? (
-          <div className="rounded-2xl border border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.40)] p-8 text-center text-xs text-[#A7B0BE]">
+          <div className="rounded-2xl border border-[rgba(111,78,55,0.16)] bg-[rgba(255,251,245,0.72)] p-8 text-center text-xs text-[#6F4E37]">
             No active construction sites found.
           </div>
         ) : (
@@ -406,12 +406,12 @@ export default function SupervisorManagementPage() {
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="text-sm font-semibold text-[#F2F4F8]">{site.name}</h3>
+                          <h3 className="text-sm font-semibold text-[#2D1B14]">{site.name}</h3>
                           <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400">
                             Active
                           </span>
                         </div>
-                        <p className="text-xs text-[#A7B0BE]">
+                        <p className="text-xs text-[#5D4037]">
                           Location: {site.location || "Not specified"} &bull; PM: {site.project_manager || "Unassigned"}
                         </p>
                       </div>
@@ -423,7 +423,7 @@ export default function SupervisorManagementPage() {
                           setAssignSupervisorId("");
                           setShowAssignModal(true);
                         }}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[rgba(190,205,225,0.2)] bg-[rgba(45,53,65,0.68)] px-2.5 py-1 text-xs font-medium text-[#F2F4F8] hover:bg-[#4B83F5] hover:border-transparent transition-all"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.82)] px-2.5 py-1 text-xs font-medium text-[#5B21B6] hover:bg-[#6D28D9] hover:text-white hover:border-transparent transition-all"
                       >
                         <Plus className="h-3 w-3" />
                         Assign
@@ -432,12 +432,12 @@ export default function SupervisorManagementPage() {
 
                     {/* Assigned Supervisors List */}
                     <div className="mt-4 border-t border-[rgba(190,205,225,0.12)] pt-3.5">
-                      <p className="text-[11px] font-medium text-[#778292] uppercase tracking-wider">
+                      <p className="text-[11px] font-medium text-[#8C6D5A] uppercase tracking-wider">
                         Deployed Supervisors ({assignedSups.length})
                       </p>
 
                       {assignedSups.length === 0 ? (
-                        <p className="mt-2 text-xs italic text-[#778292]">
+                        <p className="mt-2 text-xs italic text-[#8C6D5A]">
                           No supervisors currently assigned to this site.
                         </p>
                       ) : (
@@ -450,8 +450,8 @@ export default function SupervisorManagementPage() {
                                 className="flex items-center justify-between rounded-xl border border-[rgba(190,205,225,0.10)] bg-[rgba(23,28,36,0.60)] px-3 py-2 text-xs"
                               >
                                 <div>
-                                  <p className="font-medium text-[#F2F4F8]">{sup.name}</p>
-                                  <p className="text-[11px] text-[#A7B0BE]">{sup.email}</p>
+                                  <p className="font-medium text-[#2D1B14]">{sup.name}</p>
+                                  <p className="text-[11px] text-[#6F4E37]">{sup.email}</p>
                                 </div>
 
                                 <button
@@ -470,11 +470,11 @@ export default function SupervisorManagementPage() {
                     </div>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-[rgba(190,205,225,0.08)] flex items-center justify-between text-[11px] text-[#778292]">
+                  <div className="mt-4 pt-3 border-t border-[rgba(111,78,55,0.12)] flex items-center justify-between text-[11px] text-[#8C6D5A]">
                     <span>Site ID: {site.id.slice(0, 8)}…</span>
                     <Link
                       href={`/sites/${site.id}`}
-                      className="inline-flex items-center gap-1 text-[#4B83F5] hover:underline"
+                      className="inline-flex items-center gap-1 text-[#6D28D9] hover:underline"
                     >
                       View Site Details <ExternalLink className="h-3 w-3" />
                     </Link>
@@ -489,10 +489,10 @@ export default function SupervisorManagementPage() {
       {/* 4. Section: All Active Supervisors Directory */}
       <div className="space-y-4">
         <div>
-          <h2 className="text-base font-semibold text-[#F2F4F8]">
+          <h2 className="text-base font-semibold text-[#2D1B14]">
             Supervisors Directory &amp; Assignments
           </h2>
-          <p className="text-xs text-[#A7B0BE]">
+          <p className="text-xs text-[#5D4037]">
             All registered supervisors and their current active site deployments across the company.
           </p>
         </div>
@@ -501,7 +501,7 @@ export default function SupervisorManagementPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[rgba(190,205,225,0.12)] bg-[rgba(23,28,36,0.60)] text-[#778292]">
+                <tr className="border-b border-[rgba(111,78,55,0.15)] bg-[rgba(242,231,216,0.68)] text-[#5D4037]">
                   <th className="py-3 px-4 font-semibold uppercase tracking-wider">Supervisor Name</th>
                   <th className="py-3 px-4 font-semibold uppercase tracking-wider">Email Address</th>
                   <th className="py-3 px-4 font-semibold uppercase tracking-wider">Status</th>
@@ -509,10 +509,10 @@ export default function SupervisorManagementPage() {
                   <th className="py-3 px-4 text-right font-semibold uppercase tracking-wider">Quick Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[rgba(190,205,225,0.08)] text-[#F2F4F8]">
+              <tbody className="divide-y divide-[rgba(111,78,55,0.10)] text-[#2D1B14]">
                 {supervisors.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-[#778292]">
+                    <td colSpan={5} className="py-8 text-center text-[#8C6D5A]">
                       No active supervisors registered.
                     </td>
                   </tr>
@@ -522,7 +522,7 @@ export default function SupervisorManagementPage() {
                     return (
                       <tr key={sup.id} className="hover:bg-[rgba(45,53,65,0.30)] transition-colors">
                         <td className="py-3.5 px-4 font-medium">{sup.name}</td>
-                        <td className="py-3.5 px-4 text-[#A7B0BE]">{sup.email}</td>
+                        <td className="py-3.5 px-4 text-[#6F4E37]">{sup.email}</td>
                         <td className="py-3.5 px-4">
                           <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400">
                             Active
@@ -530,7 +530,7 @@ export default function SupervisorManagementPage() {
                         </td>
                         <td className="py-3.5 px-4">
                           {assignedSiteNames.length === 0 ? (
-                            <span className="rounded bg-slate-800/60 px-2 py-0.5 text-[11px] text-[#778292]">
+                            <span className="rounded bg-[#6F4E37]/12 px-2 py-0.5 text-[11px] text-[#5D4037]">
                               Unassigned
                             </span>
                           ) : (
@@ -538,7 +538,7 @@ export default function SupervisorManagementPage() {
                               {assignedSiteNames.map((name, idx) => (
                                 <span
                                   key={idx}
-                                  className="inline-flex items-center gap-1 rounded bg-[rgba(75,131,245,0.15)] border border-[rgba(75,131,245,0.3)] px-2 py-0.5 text-[11px] text-[#4B83F5]"
+                                  className="inline-flex items-center gap-1 rounded bg-[#6D28D9]/12 border border-[#6D28D9]/25 px-2 py-0.5 text-[11px] text-[#5B21B6]"
                                 >
                                   {name}
                                 </span>
@@ -554,7 +554,7 @@ export default function SupervisorManagementPage() {
                               setAssignSiteId("");
                               setShowAssignModal(true);
                             }}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.60)] px-2.5 py-1 text-xs font-medium text-[#F2F4F8] hover:bg-[#4B83F5] hover:border-transparent transition-all"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.82)] px-2.5 py-1 text-xs font-medium text-[#5B21B6] hover:bg-[#6D28D9] hover:text-white hover:border-transparent transition-all"
                           >
                             <Plus className="h-3 w-3" />
                             Deploy to Site
@@ -573,16 +573,16 @@ export default function SupervisorManagementPage() {
       {/* 5. Modal: Register New Supervisor (Admin Only) */}
       {canAddUsers && showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-2xl border border-[rgba(220,230,245,0.22)] bg-[#171C24] p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl border border-[rgba(111,78,55,0.22)] bg-[linear-gradient(155deg,rgba(255,252,247,0.96),rgba(247,237,223,0.92))] backdrop-blur-2xl p-6 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-[rgba(190,205,225,0.12)]">
               <div className="flex items-center gap-2">
-                <UserPlus className="h-5 w-5 text-[#4B83F5]" />
-                <h3 className="text-base font-semibold text-[#F2F4F8]">Register New Supervisor</h3>
+                <UserPlus className="h-5 w-5 text-[#6D28D9]" />
+                <h3 className="text-base font-semibold text-[#2D1B14]">Register New Supervisor</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowCreateModal(false)}
-                className="rounded-lg p-1 text-[#A7B0BE] hover:bg-white/10 hover:text-white"
+                className="rounded-lg p-1 text-[#8C6D5A] hover:bg-[#6D28D9]/10 hover:text-[#5B21B6]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -590,31 +590,31 @@ export default function SupervisorManagementPage() {
 
             <form onSubmit={handleCreateSupervisor} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-[#A7B0BE]">Full Name *</label>
+                <label className="block text-xs font-medium text-[#5D4037]">Full Name *</label>
                 <input
                   type="text"
                   required
                   value={createName}
                   onChange={(e) => setCreateName(e.target.value)}
                   placeholder="e.g. Ramesh Kumar"
-                  className="mt-1 w-full rounded-xl border border-[rgba(190,205,225,0.15)] bg-[#101318] px-3.5 py-2 text-xs text-[#F2F4F8] placeholder-[#778292] focus:border-[#4B83F5] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] px-3.5 py-2 text-xs text-[#2D1B14] placeholder-[#8C6D5A] focus:border-[#6D28D9] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#A7B0BE]">Email Address *</label>
+                <label className="block text-xs font-medium text-[#5D4037]">Email Address *</label>
                 <input
                   type="email"
                   required
                   value={createEmail}
                   onChange={(e) => setCreateEmail(e.target.value)}
                   placeholder="supervisor@tsrbuilders.com"
-                  className="mt-1 w-full rounded-xl border border-[rgba(190,205,225,0.15)] bg-[#101318] px-3.5 py-2 text-xs text-[#F2F4F8] placeholder-[#778292] focus:border-[#4B83F5] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] px-3.5 py-2 text-xs text-[#2D1B14] placeholder-[#8C6D5A] focus:border-[#6D28D9] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#A7B0BE]">Temporary Password (min 8 chars) *</label>
+                <label className="block text-xs font-medium text-[#5D4037]">Temporary Password (min 8 chars) *</label>
                 <input
                   type="password"
                   required
@@ -622,31 +622,31 @@ export default function SupervisorManagementPage() {
                   value={createPassword}
                   onChange={(e) => setCreatePassword(e.target.value)}
                   placeholder="••••••••"
-                  className="mt-1 w-full rounded-xl border border-[rgba(190,205,225,0.15)] bg-[#101318] px-3.5 py-2 text-xs text-[#F2F4F8] placeholder-[#778292] focus:border-[#4B83F5] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] px-3.5 py-2 text-xs text-[#2D1B14] placeholder-[#8C6D5A] focus:border-[#6D28D9] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#A7B0BE]">Role</label>
+                <label className="block text-xs font-medium text-[#5D4037]">Role</label>
                 <input
                   type="text"
                   disabled
                   value="Supervisor (Fixed)"
-                  className="mt-1 w-full rounded-xl border border-[rgba(190,205,225,0.10)] bg-black/40 px-3.5 py-2 text-xs text-[#778292] cursor-not-allowed"
+                  className="mt-1 w-full rounded-xl border border-[rgba(111,78,55,0.18)] bg-[#EDE0CE]/70 px-3.5 py-2 text-xs text-[#6F4E37] cursor-not-allowed"
                 />
-                <p className="mt-1 text-[11px] text-[#778292]">
+                <p className="mt-1 text-[11px] text-[#8C6D5A]">
                   Your global permission strictly authorizes supervisor account provisioning.
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#A7B0BE]">
+                <label className="block text-xs font-medium text-[#5D4037]">
                   Initial Active Site Assignment (Optional)
                 </label>
                 <select
                   value={createInitialSiteId}
                   onChange={(e) => setCreateInitialSiteId(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[rgba(190,205,225,0.15)] bg-[#101318] px-3.5 py-2 text-xs text-[#F2F4F8] focus:border-[#4B83F5] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] px-3.5 py-2 text-xs text-[#2D1B14] focus:border-[#6D28D9] focus:outline-none"
                 >
                   <option value="">— None (Assign Later) —</option>
                   {sites.map((s) => (
@@ -662,14 +662,14 @@ export default function SupervisorManagementPage() {
                   type="button"
                   onClick={() => setShowCreateModal(false)}
                   disabled={creating}
-                  className="rounded-xl border border-[rgba(190,205,225,0.15)] bg-transparent px-4 py-2 text-xs font-medium text-[#A7B0BE] hover:bg-white/5 transition-colors"
+                  className="rounded-xl border border-[rgba(111,78,55,0.20)] bg-transparent px-4 py-2 text-xs font-medium text-[#5D4037] hover:bg-[#F3E8D8] transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creating}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#4B83F5] px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-blue-500/20 hover:bg-[#3b73e5] transition-all disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] px-4 py-2 text-xs font-semibold text-white shadow-md shadow-[#6D28D9]/25 hover:from-[#5B21B6] hover:to-[#6D28D9] transition-all disabled:opacity-50"
                 >
                   {creating ? "Provisioning…" : "Create Supervisor"}
                 </button>
@@ -682,16 +682,16 @@ export default function SupervisorManagementPage() {
       {/* 6. Modal: Assign Supervisor to Site */}
       {showAssignModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-2xl border border-[rgba(220,230,245,0.22)] bg-[#171C24] p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl border border-[rgba(111,78,55,0.22)] bg-[linear-gradient(155deg,rgba(255,252,247,0.96),rgba(247,237,223,0.92))] backdrop-blur-2xl p-6 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-[rgba(190,205,225,0.12)]">
               <div className="flex items-center gap-2">
                 <Building2 className="h-5 w-5 text-[#39B980]" />
-                <h3 className="text-base font-semibold text-[#F2F4F8]">Assign Supervisor to Site</h3>
+                <h3 className="text-base font-semibold text-[#2D1B14]">Assign Supervisor to Site</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAssignModal(false)}
-                className="rounded-lg p-1 text-[#A7B0BE] hover:bg-white/10 hover:text-white"
+                className="rounded-lg p-1 text-[#8C6D5A] hover:bg-[#6D28D9]/10 hover:text-[#5B21B6]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -699,12 +699,12 @@ export default function SupervisorManagementPage() {
 
             <form onSubmit={handleAssignSupervisor} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-[#A7B0BE]">Select Active Site *</label>
+                <label className="block text-xs font-medium text-[#5D4037]">Select Active Site *</label>
                 <select
                   required
                   value={assignSiteId}
                   onChange={(e) => setAssignSiteId(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[rgba(190,205,225,0.15)] bg-[#101318] px-3.5 py-2 text-xs text-[#F2F4F8] focus:border-[#4B83F5] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] px-3.5 py-2 text-xs text-[#2D1B14] focus:border-[#6D28D9] focus:outline-none"
                 >
                   <option value="">— Select Active Site —</option>
                   {sites.map((s) => (
@@ -716,12 +716,12 @@ export default function SupervisorManagementPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#A7B0BE]">Select Active Supervisor *</label>
+                <label className="block text-xs font-medium text-[#5D4037]">Select Active Supervisor *</label>
                 <select
                   required
                   value={assignSupervisorId}
                   onChange={(e) => setAssignSupervisorId(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[rgba(190,205,225,0.15)] bg-[#101318] px-3.5 py-2 text-xs text-[#F2F4F8] focus:border-[#4B83F5] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] px-3.5 py-2 text-xs text-[#2D1B14] focus:border-[#6D28D9] focus:outline-none"
                 >
                   <option value="">— Select Supervisor —</option>
                   {supervisors.map((sup) => (
@@ -732,7 +732,7 @@ export default function SupervisorManagementPage() {
                 </select>
               </div>
 
-              <div className="rounded-xl border border-[rgba(190,205,225,0.10)] bg-black/30 p-3 text-[11px] text-[#A7B0BE]">
+              <div className="rounded-xl border border-[rgba(111,78,55,0.16)] bg-[rgba(242,231,216,0.58)] p-3 text-[11px] text-[#5D4037]">
                 <p>
                   Assigning a supervisor establishes an active link in <code className="text-amber-400">site_memberships</code> with <code className="text-emerald-400">is_active = true</code>.
                 </p>
@@ -743,7 +743,7 @@ export default function SupervisorManagementPage() {
                   type="button"
                   onClick={() => setShowAssignModal(false)}
                   disabled={assigning}
-                  className="rounded-xl border border-[rgba(190,205,225,0.15)] bg-transparent px-4 py-2 text-xs font-medium text-[#A7B0BE] hover:bg-white/5 transition-colors"
+                  className="rounded-xl border border-[rgba(111,78,55,0.20)] bg-transparent px-4 py-2 text-xs font-medium text-[#5D4037] hover:bg-[#F3E8D8] transition-colors"
                 >
                   Cancel
                 </button>

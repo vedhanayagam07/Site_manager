@@ -17,10 +17,8 @@ import {
   Activity,
   HardHat,
   Camera,
-  Sparkles,
   LayoutDashboard,
 } from "lucide-react";
-import GlassyDashboard from "@/components/ui/glassy-dashboard";
 import {
   ResponsiveContainer,
   BarChart,
@@ -89,19 +87,6 @@ export default function DashboardPage() {
   const [adminLogs, setAdminLogs] = useState<ActivityLogRecord[]>([]);
   const [recentProgress, setRecentProgress] = useState<SiteProgressUpdateRecord[]>([]);
 
-  const [viewMode, setViewMode] = useState<"classic" | "glassy">(() => {
-    if (typeof window !== "undefined") {
-      return (localStorage.getItem("tsr_dashboard_view_mode") as "classic" | "glassy") || "classic";
-    }
-    return "classic";
-  });
-
-  const handleSetViewMode = (mode: "classic" | "glassy") => {
-    setViewMode(mode);
-    if (typeof window !== "undefined") {
-      localStorage.setItem("tsr_dashboard_view_mode", mode);
-    }
-  };
 
   const loadData = useCallback(async () => {
     if (!user || !profile || profile.status !== "active") {
@@ -245,34 +230,6 @@ export default function DashboardPage() {
     ? "Project Manager Operations Hub"
     : "Site Supervisor Daily Workspace";
 
-  if (viewMode === "glassy") {
-    return (
-      <div className="relative -m-4 min-h-screen sm:-m-6 lg:-m-8">
-        {/* Floating Top-Right Mode Toggle */}
-        <div className="fixed top-3 right-4 z-50 flex items-center gap-1.5 rounded-full border border-white/20 bg-[#0B1628]/85 p-1 text-white shadow-xl backdrop-blur-md">
-          <button
-            type="button"
-            onClick={() => handleSetViewMode("classic")}
-            className="flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
-          >
-            <LayoutDashboard className="h-3.5 w-3.5" />
-            Classic Grid
-          </button>
-          <div className="flex items-center gap-1 rounded-full bg-blue-600 px-3 py-1 text-xs font-bold text-white shadow-xs">
-            <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-            Glassy Theme
-          </div>
-        </div>
-
-        <GlassyDashboard
-          workspaceName="TSR BUILDERS"
-          backgroundImage="/tsrbuilders.png"
-          initialTheme="dark"
-        />
-      </div>
-    );
-  }
-
   return (
     <div>
       <PageHeader
@@ -280,25 +237,6 @@ export default function DashboardPage() {
         description={`Signed in as ${profile?.name ?? "Staff"} (${formatRoleLabel(profile?.role)})${activeSiteObj ? ` · Filtered to ${activeSiteObj.location ?? activeSiteObj.name}` : ""}`}
         actions={
           <>
-            {/* View Mode Switcher */}
-            <div className="flex items-center rounded-xl border border-[rgba(190,205,225,0.18)] bg-[#101318]/70 p-0.5 shadow-xs">
-              <button
-                type="button"
-                onClick={() => handleSetViewMode("classic")}
-                className="flex items-center gap-1.5 rounded-lg bg-[rgba(45,53,65,0.85)] px-2.5 py-1 text-xs font-semibold text-white shadow-xs"
-              >
-                <LayoutDashboard className="h-3.5 w-3.5 text-[#4B83F5]" />
-                Dashboard
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSetViewMode("glassy")}
-                className="flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold text-[#A7B0BE] hover:bg-white/5 hover:text-white transition-colors"
-              >
-                <Sparkles className="h-3.5 w-3.5 text-[#E5AD55]" />
-                ✨ Spatial Hub
-              </button>
-            </div>
             <Button variant="outline" size="sm" onClick={loadData} loading={loading}>
               <RefreshCw className="h-3.5 w-3.5" />
               Refresh
@@ -365,9 +303,9 @@ export default function DashboardPage() {
 
       {/* Today's Active Trade Breakdown (Derived from Existing site_attendance) */}
       {!loading && todayTradeBreakdown.length > 0 && (
-        <div className="mt-5 rounded-2xl border border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.50)] backdrop-blur-md px-5 py-3.5 shadow-xs">
+        <div className="mt-5 rounded-2xl border border-[rgba(111,78,55,0.16)] bg-[rgba(255,251,245,0.72)] backdrop-blur-xl px-5 py-3.5 shadow-[0_6px_20px_rgba(59,35,22,0.06)]">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#A7B0BE]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#6F4E37]">
               On-Site Today by Trade:
             </span>
             {todayTradeBreakdown.map((item) => (
@@ -383,9 +321,9 @@ export default function DashboardPage() {
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
         <Link
           href="/progress"
-          className="flex items-center gap-3 rounded-2xl border border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.50)] backdrop-blur-md p-3.5 text-sm font-medium text-[#F2F4F8] shadow-xs transition-all duration-150 hover:border-[#4B83F5]/40 hover:bg-[rgba(45,53,65,0.70)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.3)]"
+          className="flex items-center gap-3 rounded-2xl border border-[rgba(111,78,55,0.16)] bg-[rgba(255,251,245,0.72)] backdrop-blur-xl p-3.5 text-sm font-medium text-[#2D1B14] shadow-[0_6px_20px_rgba(59,35,22,0.06)] transition-all duration-150 hover:border-[#6D28D9]/40 hover:bg-[rgba(255,252,248,0.92)] hover:shadow-[0_10px_28px_rgba(91,33,182,0.10)]"
         >
-          <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/15 p-2 text-indigo-400">
+          <div className="rounded-xl border border-[#6D28D9]/25 bg-[#6D28D9]/12 p-2 text-[#6D28D9]">
             <Camera className="h-4 w-4" />
           </div>
           <span className="truncate">Site Progress</span>
@@ -393,9 +331,9 @@ export default function DashboardPage() {
 
         <Link
           href="/attendance"
-          className="flex items-center gap-3 rounded-2xl border border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.50)] backdrop-blur-md p-3.5 text-sm font-medium text-[#F2F4F8] shadow-xs transition-all duration-150 hover:border-[#4B83F5]/40 hover:bg-[rgba(45,53,65,0.70)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.3)]"
+          className="flex items-center gap-3 rounded-2xl border border-[rgba(111,78,55,0.16)] bg-[rgba(255,251,245,0.72)] backdrop-blur-xl p-3.5 text-sm font-medium text-[#2D1B14] shadow-[0_6px_20px_rgba(59,35,22,0.06)] transition-all duration-150 hover:border-[#6D28D9]/40 hover:bg-[rgba(255,252,248,0.92)] hover:shadow-[0_10px_28px_rgba(91,33,182,0.10)]"
         >
-          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/15 p-2 text-[#39B980]">
+          <div className="rounded-xl border border-emerald-600/25 bg-emerald-500/12 p-2 text-[#047857]">
             <ClipboardCheck className="h-4 w-4" />
           </div>
           <span className="truncate">Log Attendance</span>
@@ -403,9 +341,9 @@ export default function DashboardPage() {
 
         <Link
           href="/materials"
-          className="flex items-center gap-3 rounded-2xl border border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.50)] backdrop-blur-md p-3.5 text-sm font-medium text-[#F2F4F8] shadow-xs transition-all duration-150 hover:border-[#4B83F5]/40 hover:bg-[rgba(45,53,65,0.70)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.3)]"
+          className="flex items-center gap-3 rounded-2xl border border-[rgba(111,78,55,0.16)] bg-[rgba(255,251,245,0.72)] backdrop-blur-xl p-3.5 text-sm font-medium text-[#2D1B14] shadow-[0_6px_20px_rgba(59,35,22,0.06)] transition-all duration-150 hover:border-[#6D28D9]/40 hover:bg-[rgba(255,252,248,0.92)] hover:shadow-[0_10px_28px_rgba(91,33,182,0.10)]"
         >
-          <div className="rounded-xl border border-blue-500/30 bg-blue-500/15 p-2 text-[#4B83F5]">
+          <div className="rounded-xl border border-[#7C3AED]/25 bg-[#7C3AED]/12 p-2 text-[#5B21B6]">
             <Package className="h-4 w-4" />
           </div>
           <span className="truncate">Stock Movement</span>
@@ -413,9 +351,9 @@ export default function DashboardPage() {
 
         <Link
           href="/loading-memos"
-          className="flex items-center gap-3 rounded-2xl border border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.50)] backdrop-blur-md p-3.5 text-sm font-medium text-[#F2F4F8] shadow-xs transition-all duration-150 hover:border-[#4B83F5]/40 hover:bg-[rgba(45,53,65,0.70)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.3)]"
+          className="flex items-center gap-3 rounded-2xl border border-[rgba(111,78,55,0.16)] bg-[rgba(255,251,245,0.72)] backdrop-blur-xl p-3.5 text-sm font-medium text-[#2D1B14] shadow-[0_6px_20px_rgba(59,35,22,0.06)] transition-all duration-150 hover:border-[#6D28D9]/40 hover:bg-[rgba(255,252,248,0.92)] hover:shadow-[0_10px_28px_rgba(91,33,182,0.10)]"
         >
-          <div className="rounded-xl border border-white/15 bg-white/5 p-2 text-[#A7B0BE]">
+          <div className="rounded-xl border border-[#6F4E37]/25 bg-[#6F4E37]/12 p-2 text-[#5D4037]">
             <FileText className="h-4 w-4" />
           </div>
           <span className="truncate">Loading Memo</span>
@@ -423,9 +361,9 @@ export default function DashboardPage() {
 
         <Link
           href={isAdmin ? "/admin" : isPmOrAdmin ? "/sites" : "/workers"}
-          className="flex items-center gap-3 rounded-2xl border border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.50)] backdrop-blur-md p-3.5 text-sm font-medium text-[#F2F4F8] shadow-xs transition-all duration-150 hover:border-[#4B83F5]/40 hover:bg-[rgba(45,53,65,0.70)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.3)]"
+          className="flex items-center gap-3 rounded-2xl border border-[rgba(111,78,55,0.16)] bg-[rgba(255,251,245,0.72)] backdrop-blur-xl p-3.5 text-sm font-medium text-[#2D1B14] shadow-[0_6px_20px_rgba(59,35,22,0.06)] transition-all duration-150 hover:border-[#6D28D9]/40 hover:bg-[rgba(255,252,248,0.92)] hover:shadow-[0_10px_28px_rgba(91,33,182,0.10)]"
         >
-          <div className="rounded-xl border border-amber-500/30 bg-amber-500/15 p-2 text-[#E5AD55]">
+          <div className="rounded-xl border border-[#B45309]/25 bg-[#B45309]/12 p-2 text-[#92400E]">
             {isAdmin ? (
               <Users className="h-4 w-4" />
             ) : (
@@ -443,7 +381,7 @@ export default function DashboardPage() {
         <CardHeader className="flex flex-row items-center justify-between pb-3">
           <div>
             <CardTitle className="text-base flex items-center gap-2">
-              <Camera className="h-4 w-4 text-[#4B83F5]" />
+              <Camera className="h-4 w-4 text-[#6D28D9]" />
               Latest Field Photos & Site Progress
             </CardTitle>
             <CardDescription className="text-xs">
@@ -459,16 +397,16 @@ export default function DashboardPage() {
         </CardHeader>
         <CardContent>
           {recentProgress.length === 0 ? (
-            <div className="flex flex-col sm:flex-row items-center justify-between rounded-2xl bg-white/5 border border-dashed border-[rgba(190,205,225,0.18)] p-4 gap-3 text-center sm:text-left">
+            <div className="flex flex-col sm:flex-row items-center justify-between rounded-2xl bg-[#EFE4D4]/65 border border-dashed border-[rgba(111,78,55,0.25)] p-4 gap-3 text-center sm:text-left">
               <div className="flex items-center gap-3">
-                <div className="rounded-full bg-blue-500/15 border border-blue-500/30 p-2.5 text-[#4B83F5]">
+                <div className="rounded-full bg-[#6D28D9]/12 border border-[#6D28D9]/25 p-2.5 text-[#6D28D9]">
                   <Camera className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-[#F2F4F8]">
+                  <p className="text-sm font-semibold text-[#2D1B14]">
                     No progress updates posted yet today
                   </p>
-                  <p className="text-xs text-[#A7B0BE]">
+                  <p className="text-xs text-[#5D4037]">
                     Supervisors can take photos of work completed on mobile and post progress updates.
                   </p>
                 </div>
@@ -487,9 +425,9 @@ export default function DashboardPage() {
                   <Link
                     key={up.id}
                     href="/progress"
-                    className="group rounded-2xl border border-[rgba(190,205,225,0.15)] p-2.5 hover:border-[#4B83F5]/40 hover:bg-[rgba(35,42,53,0.70)] hover:shadow-md transition-all bg-[rgba(23,28,36,0.60)] backdrop-blur-sm flex flex-col justify-between"
+                    className="group rounded-2xl border border-[rgba(111,78,55,0.16)] p-2.5 hover:border-[#6D28D9]/40 hover:bg-[rgba(255,252,248,0.92)] hover:shadow-md transition-all bg-[rgba(255,250,242,0.68)] backdrop-blur-md flex flex-col justify-between"
                   >
-                    <div className="aspect-4/3 w-full rounded-xl bg-black/40 overflow-hidden relative mb-2">
+                    <div className="aspect-4/3 w-full rounded-xl bg-[#EADCCB] overflow-hidden relative mb-2">
                       {firstPhoto?.signed_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -498,27 +436,27 @@ export default function DashboardPage() {
                           className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-200"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-[#778292]">
+                        <div className="flex h-full w-full items-center justify-center text-[#8C6D5A]">
                           <Camera className="h-6 w-6" />
                         </div>
                       )}
-                      <div className="absolute top-1.5 left-1.5 rounded-full bg-black/70 backdrop-blur-xs px-2 py-0.5 text-[10px] font-semibold text-white border border-white/10">
+                      <div className="absolute top-1.5 left-1.5 rounded-full bg-[#2D1B14]/75 backdrop-blur-xs px-2 py-0.5 text-[10px] font-semibold text-white border border-white/15">
                         {up.category}
                       </div>
                       {up.photos && up.photos.length > 1 && (
-                        <div className="absolute bottom-1.5 right-1.5 rounded bg-black/80 px-1.5 py-0.5 text-[10px] font-medium text-white border border-white/10">
+                        <div className="absolute bottom-1.5 right-1.5 rounded bg-[#2D1B14]/80 px-1.5 py-0.5 text-[10px] font-medium text-white border border-white/15">
                           +{up.photos.length - 1} more
                         </div>
                       )}
                     </div>
                     <div>
-                      <div className="flex items-center justify-between text-[11px] text-[#A7B0BE] mb-1">
-                        <span className="font-medium text-[#F2F4F8] truncate">
+                      <div className="flex items-center justify-between text-[11px] text-[#7A5C4B] mb-1">
+                        <span className="font-medium text-[#2D1B14] truncate">
                           {up.sites?.name || "Site"}
                         </span>
                         <span>{up.work_date}</span>
                       </div>
-                      <p className="text-xs text-[#A7B0BE] line-clamp-2 leading-relaxed">
+                      <p className="text-xs text-[#5D4037] line-clamp-2 leading-relaxed">
                         {up.description}
                       </p>
                     </div>
@@ -568,32 +506,32 @@ export default function DashboardPage() {
                     data={attendanceChartData}
                     margin={{ top: 8, right: 8, left: -20, bottom: 0 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(190, 205, 225, 0.08)" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(111, 78, 55, 0.12)" vertical={false} />
                     <XAxis
                       dataKey="label"
-                      tick={{ fontSize: 11, fill: "#A7B0BE" }}
+                      tick={{ fontSize: 11, fill: "#6F4E37" }}
                       axisLine={false}
                       tickLine={false}
                     />
                     <YAxis
                       allowDecimals={false}
-                      tick={{ fontSize: 11, fill: "#A7B0BE" }}
+                      tick={{ fontSize: 11, fill: "#6F4E37" }}
                       axisLine={false}
                       tickLine={false}
                     />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "rgba(23, 28, 36, 0.95)",
-                        borderColor: "rgba(190, 205, 225, 0.20)",
+                        backgroundColor: "rgba(255, 251, 245, 0.96)",
+                        borderColor: "rgba(109, 40, 217, 0.25)",
                         borderRadius: "12px",
                         fontSize: "12px",
-                        color: "#F2F4F8",
-                        boxShadow: "0 8px 32px rgba(0,0,0,0.5)",
+                        color: "#2D1B14",
+                        boxShadow: "0 12px 32px rgba(45, 27, 20, 0.15)",
                       }}
                     />
-                    <Bar dataKey="Present" fill="#39B980" radius={[4, 4, 0, 0]} maxBarSize={26} />
-                    <Bar dataKey="HalfDay" name="Half Day" fill="#E5AD55" radius={[4, 4, 0, 0]} maxBarSize={26} />
-                    <Bar dataKey="Absent" fill="#E56B72" radius={[4, 4, 0, 0]} maxBarSize={26} />
+                    <Bar dataKey="Present" fill="#059669" radius={[4, 4, 0, 0]} maxBarSize={26} />
+                    <Bar dataKey="HalfDay" name="Half Day" fill="#B45309" radius={[4, 4, 0, 0]} maxBarSize={26} />
+                    <Bar dataKey="Absent" fill="#DC2626" radius={[4, 4, 0, 0]} maxBarSize={26} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -616,7 +554,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent className="space-y-3">
             {visibleSites.length === 0 ? (
-              <p className="py-8 text-center text-xs text-[#778292]">
+              <p className="py-8 text-center text-xs text-[#8C6D5A]">
                 No sites available yet.
               </p>
             ) : (
@@ -626,27 +564,27 @@ export default function DashboardPage() {
                   <Link
                     key={site.id}
                     href={`/sites/${site.id}`}
-                    className="block rounded-xl border border-[rgba(190,205,225,0.12)] bg-[rgba(23,28,36,0.50)] p-3 transition-colors hover:border-[#4B83F5]/30 hover:bg-[rgba(35,42,53,0.70)]"
+                    className="block rounded-xl border border-[rgba(111,78,55,0.14)] bg-[rgba(255,250,242,0.62)] p-3 transition-colors hover:border-[#6D28D9]/35 hover:bg-[rgba(255,252,248,0.88)]"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-[#F2F4F8]">
+                        <p className="truncate text-sm font-semibold text-[#2D1B14]">
                           {site.name}
                         </p>
-                        <p className="truncate text-xs text-[#A7B0BE]">
+                        <p className="truncate text-xs text-[#5D4037]">
                           {site.location || "No location specified"}
                         </p>
                       </div>
                       <StatusBadge status={site.status} />
                     </div>
                     <div className="mt-2.5 flex items-center gap-2">
-                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
+                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#6F4E37]/15">
                         <div
-                          className="h-full rounded-full bg-[#4B83F5]"
+                          className="h-full rounded-full bg-gradient-to-r from-[#6D28D9] to-[#8B5CF6]"
                           style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
                         />
                       </div>
-                      <span className="text-[11px] font-semibold text-[#A7B0BE]">
+                      <span className="text-[11px] font-semibold text-[#5D4037]">
                         {progress}%
                       </span>
                     </div>
@@ -675,24 +613,24 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent className="p-0">
             {filteredTxns.length === 0 ? (
-              <p className="p-6 text-center text-xs text-[#778292]">
+              <p className="p-6 text-center text-xs text-[#8C6D5A]">
                 No recent stock transactions logged.
               </p>
             ) : (
-              <div className="divide-y divide-[rgba(190,205,225,0.08)]">
+              <div className="divide-y divide-[rgba(111,78,55,0.10)]">
                 {filteredTxns.map((txn) => {
                   const isReceived = txn.transaction_type === "RECEIVED";
                   return (
                     <div
                       key={txn.id}
-                      className="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-white/5 transition-colors"
+                      className="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-[#6D28D9]/5 transition-colors"
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <div
                           className={`rounded-xl border p-2 ${
                             isReceived
-                              ? "border-emerald-500/30 bg-emerald-500/15 text-[#39B980]"
-                              : "border-blue-500/30 bg-blue-500/15 text-[#4B83F5]"
+                              ? "border-emerald-600/25 bg-emerald-500/12 text-[#047857]"
+                              : "border-[#6D28D9]/25 bg-[#6D28D9]/12 text-[#6D28D9]"
                           }`}
                         >
                           {isReceived ? (
@@ -702,14 +640,14 @@ export default function DashboardPage() {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-[#F2F4F8]">
+                          <p className="truncate text-sm font-medium text-[#2D1B14]">
                             {txn.materials?.name ?? "Material"}{" "}
-                            <span className="font-semibold text-white">
+                            <span className="font-semibold text-[#5B21B6]">
                               · {formatNumber(txn.quantity)}{" "}
                               {txn.materials?.unit ?? "units"}
                             </span>
                           </p>
-                          <p className="truncate text-xs text-[#A7B0BE]">
+                          <p className="truncate text-xs text-[#5D4037]">
                             {txn.site_name || "Central Stock"} ·{" "}
                             {formatDisplayDateTime(txn.created_at)}
                           </p>
@@ -740,31 +678,31 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent className="p-0">
               {adminLogs.length === 0 ? (
-                <p className="p-6 text-center text-xs text-[#778292]">
+                <p className="p-6 text-center text-xs text-[#8C6D5A]">
                   No activity logs recorded yet.
                 </p>
               ) : (
-                <div className="divide-y divide-[rgba(190,205,225,0.08)]">
+                <div className="divide-y divide-[rgba(111,78,55,0.10)]">
                   {adminLogs.slice(0, 6).map((log) => (
                     <div
                       key={log.id}
-                      className="flex items-start justify-between gap-3 px-5 py-3 hover:bg-white/5 transition-colors"
+                      className="flex items-start justify-between gap-3 px-5 py-3 hover:bg-[#6D28D9]/5 transition-colors"
                     >
                       <div className="flex min-w-0 items-start gap-2.5">
-                        <Activity className="mt-0.5 h-4 w-4 shrink-0 text-[#4B83F5]" />
+                        <Activity className="mt-0.5 h-4 w-4 shrink-0 text-[#6D28D9]" />
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">
                             <Badge variant="blue">{log.module}</Badge>
-                            <span className="text-xs font-semibold text-[#F2F4F8]">
+                            <span className="text-xs font-semibold text-[#2D1B14]">
                               {log.action}
                             </span>
                           </div>
                           {log.description && (
-                            <p className="mt-0.5 truncate text-xs text-[#A7B0BE]">
+                            <p className="mt-0.5 truncate text-xs text-[#5D4037]">
                               {log.description}
                             </p>
                           )}
-                          <p className="mt-0.5 text-[11px] text-[#778292]">
+                          <p className="mt-0.5 text-[11px] text-[#8C6D5A]">
                             {log.user_name || "Unknown"} ·{" "}
                             {formatDisplayDateTime(log.created_at)}
                           </p>
@@ -791,22 +729,22 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent className="p-0">
               {lowStockMaterials.length === 0 ? (
-                <p className="p-6 text-center text-xs text-[#778292]">
+                <p className="p-6 text-center text-xs text-[#8C6D5A]">
                   All tracked materials are above minimum stock thresholds.
                 </p>
               ) : (
-                <div className="divide-y divide-[rgba(190,205,225,0.08)]">
+                <div className="divide-y divide-[rgba(111,78,55,0.10)]">
                   {lowStockMaterials.slice(0, 6).map((mat) => (
                     <Link
                       key={mat.id}
                       href={`/materials/${mat.id}`}
-                      className="flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-white/5"
+                      className="flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-[#6D28D9]/5"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-[#F2F4F8]">
+                        <p className="truncate text-sm font-semibold text-[#2D1B14]">
                           {mat.name}
                         </p>
-                        <p className="text-xs text-[#A7B0BE]">
+                        <p className="text-xs text-[#5D4037]">
                           Balance: {formatNumber(mat.balance_qty)} {mat.unit} · Min:{" "}
                           {formatNumber(mat.minimum_stock ?? 10)}
                         </p>

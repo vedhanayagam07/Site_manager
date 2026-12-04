@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0B1628",
+  themeColor: "#5B21B6",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -50,7 +50,7 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
         />
       </head>
-      <body className="min-h-screen bg-[#F8FAFC] text-slate-900 antialiased">
+      <body className="min-h-screen bg-[#FAF3E8] text-[#2D1B14] antialiased">
         <PwaRegister />
         <ToastProvider>
           <AuthProvider>{children}</AuthProvider>

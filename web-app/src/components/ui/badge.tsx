@@ -10,12 +10,12 @@ export type BadgeVariant =
   | "navy";
 
 const variantStyles: Record<BadgeVariant, string> = {
-  neutral: "bg-white/5 text-[#A7B0BE] border-white/10",
-  blue: "bg-blue-500/15 text-[#4B83F5] border-blue-500/30",
-  success: "bg-emerald-500/15 text-[#39B980] border-emerald-500/30",
-  warning: "bg-amber-500/15 text-[#E5AD55] border-amber-500/30",
-  danger: "bg-red-500/15 text-[#E56B72] border-red-500/30",
-  navy: "bg-[#171C24] text-[#F2F4F8] border-[rgba(190,205,225,0.18)]",
+  neutral: "bg-[#6F4E37]/10 text-[#5D4037] border-[#6F4E37]/22",
+  blue: "bg-[#6D28D9]/12 text-[#5B21B6] border-[#6D28D9]/25",
+  success: "bg-emerald-600/12 text-[#047857] border-emerald-600/25",
+  warning: "bg-amber-600/12 text-[#92400E] border-amber-600/28",
+  danger: "bg-red-600/12 text-[#B91C1C] border-red-600/25",
+  navy: "bg-[#2D1B14] text-[#FAF3E8] border-[#6F4E37]/30",
 };
 
 export function Badge({

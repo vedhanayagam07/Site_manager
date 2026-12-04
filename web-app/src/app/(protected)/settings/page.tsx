@@ -90,8 +90,8 @@ export default function SettingsPage() {
               <div className="flex items-center gap-3">
                 <Cloud className="h-4 w-4 text-emerald-600" />
                 <div>
-                  <p className="text-sm font-medium text-slate-900">Supabase Backend</p>
-                  <p className="text-xs text-slate-500">Connected to existing TSR Builders database</p>
+                  <p className="text-sm font-medium text-[#2D1B14]">Supabase Backend</p>
+                  <p className="text-xs text-[#6F4E37]">Connected to existing TSR Builders database</p>
                 </div>
               </div>
               <Badge variant="success">Online</Badge>
@@ -99,10 +99,10 @@ export default function SettingsPage() {
 
             <div className="flex items-center justify-between px-5 py-4">
               <div className="flex items-center gap-3">
-                <ShieldCheck className="h-4 w-4 text-[#2563EB]" />
+                <ShieldCheck className="h-4 w-4 text-[#6D28D9]" />
                 <div>
-                  <p className="text-sm font-medium text-slate-900">Row Level Security Authority</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-sm font-medium text-[#2D1B14]">Row Level Security Authority</p>
+                  <p className="text-xs text-[#6F4E37]">
                     Authenticated as {user?.email} ({formatRoleLabel(profile?.role)})
                   </p>
                 </div>
@@ -112,10 +112,10 @@ export default function SettingsPage() {
 
             <div className="flex items-center justify-between px-5 py-4">
               <div className="flex items-center gap-3">
-                <Smartphone className="h-4 w-4 text-slate-600" />
+                <Smartphone className="h-4 w-4 text-[#6F4E37]" />
                 <div>
-                  <p className="text-sm font-medium text-slate-900">Progressive Web App (PWA)</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-sm font-medium text-[#2D1B14]">Progressive Web App (PWA)</p>
+                  <p className="text-xs text-[#6F4E37]">
                     {isStandalone ? "Running in standalone app window" : "Installable from browser menu"}
                   </p>
                 </div>
@@ -129,8 +129,8 @@ export default function SettingsPage() {
               <div className="flex items-center gap-3">
                 <Smartphone className="h-4 w-4 text-purple-600" />
                 <div>
-                  <p className="text-sm font-medium text-slate-900">Capacitor Mobile Compatibility</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-sm font-medium text-[#2D1B14]">Capacitor Mobile Compatibility</p>
+                  <p className="text-xs text-[#6F4E37]">
                     Native app store packaging ready (Target: {platform.toUpperCase()})
                   </p>
                 </div>
@@ -140,13 +140,13 @@ export default function SettingsPage() {
 
             <div className="flex items-center justify-between px-5 py-4">
               <div className="flex items-center gap-3">
-                <Info className="h-4 w-4 text-slate-500" />
+                <Info className="h-4 w-4 text-[#6F4E37]" />
                 <div>
-                  <p className="text-sm font-medium text-slate-900">Application Version</p>
-                  <p className="text-xs text-slate-500">TSR Builders Web Platform (Next.js App Router)</p>
+                  <p className="text-sm font-medium text-[#2D1B14]">Application Version</p>
+                  <p className="text-xs text-[#6F4E37]">TSR Builders Web Platform (Next.js App Router)</p>
                 </div>
               </div>
-              <span className="text-xs font-semibold text-slate-600">v1.2.0-pwa</span>
+              <span className="text-xs font-semibold text-[#5B21B6]">v1.2.0-pwa</span>
             </div>
           </CardContent>
         </Card>
@@ -176,11 +176,11 @@ export default function SettingsPage() {
           </CardHeader>
 
           <CardContent className="space-y-4">
-            <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <div className="flex items-center justify-between rounded-xl border border-[rgba(111,78,55,0.18)] bg-[rgba(242,231,216,0.58)] p-4">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Pending Outbox Items</p>
-                <p className="text-2xl font-black text-slate-900">
-                  {pendingCount} <span className="text-xs font-medium text-slate-500">entries queued</span>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#6F4E37]">Pending Outbox Items</p>
+                <p className="text-2xl font-black text-[#2D1B14]">
+                  {pendingCount} <span className="text-xs font-medium text-[#6F4E37]">entries queued</span>
                 </p>
               </div>
 
@@ -205,18 +205,18 @@ export default function SettingsPage() {
 
             {/* Outbox Items List */}
             {outboxItems.length === 0 ? (
-              <p className="p-4 text-center text-xs text-slate-500">
+              <p className="p-4 text-center text-xs text-[#8C6D5A]">
                 Outbox is clean. All operations have been verified and synchronized with Supabase.
               </p>
             ) : (
-              <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
+              <div className="divide-y divide-[rgba(111,78,55,0.12)] rounded-xl border border-[rgba(111,78,55,0.16)] bg-[rgba(255,250,242,0.55)]">
                 {outboxItems.map((item) => (
                   <div key={item.id} className="flex items-center justify-between p-3 text-xs">
                     <div>
-                      <p className="font-semibold text-slate-900">
+                      <p className="font-semibold text-[#2D1B14]">
                         {item.siteName} ({formatDisplayDate(item.dateStr)})
                       </p>
-                      <p className="text-slate-500">
+                      <p className="text-[#6F4E37]">
                         Type: {item.type.replace("_", " ")} · Queued:{" "}
                         {new Date(item.queuedAt).toLocaleTimeString()}
                       </p>
@@ -254,7 +254,7 @@ export default function SettingsPage() {
         <CardHeader>
           <CardTitle>Architecture &amp; Security Safeguards</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3 text-xs leading-relaxed text-slate-600">
+        <CardContent className="space-y-3 text-xs leading-relaxed text-[#5D4037]">
           <p>
             <strong>Zero Direct Mutation Bypass:</strong> All attendance, materials, and dispatch operations flow
             strictly through Supabase RLS policies and database constraints. Frontend role checks provide navigational

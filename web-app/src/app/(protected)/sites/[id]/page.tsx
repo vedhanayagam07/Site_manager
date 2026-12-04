@@ -302,7 +302,7 @@ export default function SiteDetailPage() {
       <div>
         <Link
           href="/sites"
-          className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
+          className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#5D4037] hover:text-[#2D1B14]"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Sites
@@ -324,7 +324,7 @@ export default function SiteDetailPage() {
     <div>
       <Link
         href="/sites"
-        className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900"
+        className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#6F4E37] hover:text-[#2D1B14]"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         Back to Construction Sites
@@ -337,15 +337,15 @@ export default function SiteDetailPage() {
         <CardContent className="p-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB]">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#6D28D9]/12 border border-[#6D28D9]/25 text-[#6D28D9]">
                 <Building2 className="h-6 w-6" />
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="text-xl font-bold text-slate-900">{site.name}</h1>
+                  <h1 className="text-xl font-bold text-[#2D1B14]">{site.name}</h1>
                   <StatusBadge status={site.status} />
                 </div>
-                <div className="mt-1.5 flex flex-wrap items-center gap-4 text-xs text-slate-500">
+                <div className="mt-1.5 flex flex-wrap items-center gap-4 text-xs text-[#6F4E37]">
                   <span className="inline-flex items-center gap-1">
                     <MapPin className="h-3.5 w-3.5" />
                     {site.location || "No location specified"}
@@ -403,14 +403,14 @@ export default function SiteDetailPage() {
             </div>
           </div>
 
-          <div className="mt-5 border-t border-slate-100 pt-4">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-slate-500">Site Progress</span>
-              <span className="font-bold text-slate-900">{progress}%</span>
+          <div className="mt-5 border-t border-[rgba(111,78,55,0.12)] pt-4">
+            <div className="mb-1.5 flex items-center justify-between text-xs">
+              <span className="font-medium text-[#6F4E37]">Site Progress</span>
+              <span className="font-bold text-[#2D1B14]">{progress}%</span>
             </div>
-            <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-[#6F4E37]/15">
               <div
-                className={`h-full rounded-full ${isCompleted ? "bg-emerald-500" : "bg-[#2563EB]"}`}
+                className={`h-full rounded-full ${isCompleted ? "bg-emerald-600" : "bg-gradient-to-r from-[#6D28D9] to-[#8B5CF6]"}`}
                 style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
               />
             </div>
@@ -419,7 +419,7 @@ export default function SiteDetailPage() {
       </Card>
 
       {/* Tabs */}
-      <div className="mb-5 flex flex-wrap gap-1.5 border-b border-slate-200 pb-3">
+      <div className="mb-5 flex flex-wrap gap-1.5 border-b border-[rgba(111,78,55,0.16)] pb-3">
         {(
           [
             { id: "workers", label: `Assigned Workers (${workers.length})` },
@@ -434,8 +434,8 @@ export default function SiteDetailPage() {
             onClick={() => setActiveTab(tab.id)}
             className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
               activeTab === tab.id
-                ? "bg-[#0B1628] text-white"
-                : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+                ? "bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] text-white shadow-xs"
+                : "bg-[rgba(255,252,247,0.72)] text-[#5D4037] border border-[rgba(111,78,55,0.20)] hover:bg-[#F3E8D8]"
             }`}
           >
             {tab.label}
@@ -457,10 +457,10 @@ export default function SiteDetailPage() {
           </CardHeader>
           <CardContent className="p-0">
             {workers.length === 0 ? (
-              <div className="p-8 text-center text-xs text-slate-500">
+              <div className="p-8 text-center text-xs text-[#8C6D5A]">
                 No permanent workers are assigned to this site yet. For temporary
                 daily labourers, use the{" "}
-                <Link href="/attendance" className="font-semibold text-[#2563EB] underline">
+                <Link href="/attendance" className="font-semibold text-[#6D28D9] underline">
                   Category Headcount
                 </Link>{" "}
                 tab in Attendance.
@@ -474,12 +474,12 @@ export default function SiteDetailPage() {
                   >
                     <Link
                       href={`/workers/${w.id}`}
-                      className="min-w-0 flex-1 hover:text-[#2563EB]"
+                      className="min-w-0 flex-1 hover:text-[#6D28D9]"
                     >
-                      <p className="truncate text-sm font-semibold text-slate-900">
+                      <p className="truncate text-sm font-semibold text-[#2D1B14]">
                         {w.name}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-[#6F4E37]">
                         {w.role || "Worker"}
                         {w.phone ? ` · ${w.phone}` : ""}
                       </p>
@@ -535,20 +535,20 @@ export default function SiteDetailPage() {
                   return (
                     <div
                       key={w.id}
-                      className="flex flex-col justify-between gap-3 rounded-lg border border-slate-200 p-3.5 sm:flex-row sm:items-center"
+                      className="flex flex-col justify-between gap-3 rounded-xl border border-[rgba(111,78,55,0.16)] bg-[rgba(255,250,242,0.58)] p-3.5 sm:flex-row sm:items-center"
                     >
                       <div>
                         <div className="flex items-center gap-2">
-                          <p className="text-sm font-semibold text-slate-900">
+                          <p className="text-sm font-semibold text-[#2D1B14]">
                             {w.name}
                           </p>
                           {isSupWorker && <Badge variant="blue">Supervisor</Badge>}
                         </div>
-                        <p className="text-xs text-slate-500">{w.role || "Worker"}</p>
+                        <p className="text-xs text-[#6F4E37]">{w.role || "Worker"}</p>
                       </div>
 
                       {lockedForRole ? (
-                        <div className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-3 py-1.5 text-xs text-slate-600">
+                        <div className="inline-flex items-center gap-1.5 rounded-lg bg-[#6F4E37]/10 px-3 py-1.5 text-xs text-[#5D4037]">
                           <Lock className="h-3.5 w-3.5" />
                           Managed by Project Manager
                         </div>
@@ -573,7 +573,7 @@ export default function SiteDetailPage() {
                                   className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                                     active
                                       ? activeCls
-                                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                                      : "border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.72)] text-[#5D4037] hover:bg-[#F3E8D8]"
                                   }`}
                                 >
                                   {st}
@@ -611,13 +611,13 @@ export default function SiteDetailPage() {
           </CardHeader>
           <CardContent className="p-0">
             {history.length === 0 ? (
-              <p className="p-8 text-center text-xs text-slate-500">
+              <p className="p-8 text-center text-xs text-[#8C6D5A]">
                 No attendance records found for this site in the past 30 days.
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+                  <thead className="border-b border-[rgba(111,78,55,0.15)] bg-[rgba(242,231,216,0.68)] text-xs font-semibold uppercase text-[#5D4037]">
                     <tr>
                       <th className="px-5 py-3">Date</th>
                       <th className="px-5 py-3">Worker</th>
@@ -627,14 +627,14 @@ export default function SiteDetailPage() {
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {history.map((r) => (
-                      <tr key={r.id} className="hover:bg-slate-50/70">
-                        <td className="px-5 py-3 text-xs font-medium text-slate-700">
+                      <tr key={r.id} className="hover:bg-[#6D28D9]/5">
+                        <td className="px-5 py-3 text-xs font-medium text-[#5D4037]">
                           {formatDisplayDate(r.attendance_date)}
                         </td>
-                        <td className="px-5 py-3 font-medium text-slate-900">
+                        <td className="px-5 py-3 font-medium text-[#2D1B14]">
                           {r.workers?.name ?? "Unknown"}
                         </td>
-                        <td className="px-5 py-3 text-xs text-slate-500">
+                        <td className="px-5 py-3 text-xs text-[#6F4E37]">
                           {r.workers?.role ?? "—"}
                         </td>
                         <td className="px-5 py-3">
@@ -658,7 +658,7 @@ export default function SiteDetailPage() {
           </CardHeader>
           <CardContent className="p-0">
             {weeklySummary.length === 0 ? (
-              <p className="p-8 text-center text-xs text-slate-500">
+              <p className="p-8 text-center text-xs text-[#8C6D5A]">
                 No attendance logged in the last 7 days.
               </p>
             ) : (
@@ -669,8 +669,8 @@ export default function SiteDetailPage() {
                     className="flex items-center justify-between px-5 py-3.5"
                   >
                     <div>
-                      <p className="text-sm font-semibold text-slate-900">{row.name}</p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-sm font-semibold text-[#2D1B14]">{row.name}</p>
+                      <p className="text-xs text-[#6F4E37]">
                         Present: {row.present} · Half Day: {row.halfDay} · Absent:{" "}
                         {row.absent}
                       </p>
@@ -692,9 +692,9 @@ export default function SiteDetailPage() {
         description={`Select an unassigned worker to assign to ${site.name}.`}
       >
         {loadingUnassigned ? (
-          <p className="py-6 text-center text-xs text-slate-500">Loading workers…</p>
+          <p className="py-6 text-center text-xs text-[#8C6D5A]">Loading workers…</p>
         ) : unassignedWorkers.length === 0 ? (
-          <p className="py-6 text-center text-xs text-slate-500">
+          <p className="py-6 text-center text-xs text-[#8C6D5A]">
             No unassigned workers available. Add a worker in the Workers section first.
           </p>
         ) : (
@@ -705,8 +705,8 @@ export default function SiteDetailPage() {
                 className="flex items-center justify-between py-3"
               >
                 <div>
-                  <p className="text-sm font-semibold text-slate-900">{w.name}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-sm font-semibold text-[#2D1B14]">{w.name}</p>
+                  <p className="text-xs text-[#6F4E37]">
                     {w.role || "Worker"} {w.phone ? `· ${w.phone}` : ""}
                   </p>
                 </div>

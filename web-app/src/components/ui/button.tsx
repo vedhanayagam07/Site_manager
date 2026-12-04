@@ -10,15 +10,15 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const variantClasses: Record<NonNullable<ButtonProps["variant"]>, string> = {
   primary:
-    "bg-[#4B83F5] text-white hover:bg-[#3B72E4] active:scale-[0.98] border border-blue-400/30 shadow-[0_0_16px_rgba(75,131,245,0.25)] focus-visible:ring-[#4B83F5]",
+    "bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] text-white hover:from-[#5B21B6] hover:to-[#6D28D9] active:scale-[0.98] border border-[#5B21B6]/40 shadow-[0_6px_18px_rgba(109,40,217,0.28)] focus-visible:ring-[#6D28D9]",
   secondary:
-    "bg-[rgba(45,53,65,0.7)] text-[#F2F4F8] hover:bg-[rgba(55,65,78,0.85)] active:scale-[0.98] border border-[rgba(190,205,225,0.18)] shadow-sm focus-visible:ring-[rgba(190,205,225,0.3)] backdrop-blur-sm",
+    "bg-[#6F4E37] text-[#FAF3E8] hover:bg-[#5D4037] active:scale-[0.98] border border-[#5D4037]/40 shadow-[0_4px_14px_rgba(45,27,20,0.18)] focus-visible:ring-[#6F4E37]",
   outline:
-    "bg-[rgba(23,28,36,0.6)] text-[#F2F4F8] hover:bg-[rgba(35,42,53,0.85)] active:scale-[0.98] border border-[rgba(190,205,225,0.20)] shadow-xs focus-visible:ring-[rgba(190,205,225,0.3)]",
+    "bg-[rgba(255,252,247,0.72)] text-[#2D1B14] hover:bg-[rgba(255,252,248,0.94)] hover:border-[#6D28D9]/35 active:scale-[0.98] border border-[rgba(111,78,55,0.22)] shadow-xs backdrop-blur-md focus-visible:ring-[#6D28D9]",
   ghost:
-    "bg-transparent text-[#A7B0BE] hover:bg-white/5 hover:text-[#F2F4F8] active:scale-[0.98] border border-transparent focus-visible:ring-white/20",
+    "bg-transparent text-[#5D4037] hover:bg-[#6D28D9]/10 hover:text-[#4C1D95] active:scale-[0.98] border border-transparent focus-visible:ring-[#6D28D9]/30",
   danger:
-    "bg-[#E56B72] text-white hover:bg-[#D5575E] active:scale-[0.98] border border-red-400/30 shadow-[0_0_14px_rgba(229,107,114,0.25)] focus-visible:ring-[#E56B72]",
+    "bg-[#DC2626] text-white hover:bg-[#B91C1C] active:scale-[0.98] border border-red-700/30 shadow-[0_6px_16px_rgba(185,28,28,0.22)] focus-visible:ring-[#DC2626]",
 };
 
 const sizeClasses: Record<NonNullable<ButtonProps["size"]>, string> = {
@@ -48,7 +48,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         type={type}
         disabled={disabled || loading}
         className={cn(
-          "inline-flex items-center justify-center whitespace-nowrap transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-[#101318] disabled:pointer-events-none disabled:opacity-40 cursor-pointer font-medium",
+          "inline-flex items-center justify-center whitespace-nowrap transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-[#FAF3E8] disabled:pointer-events-none disabled:opacity-40 cursor-pointer font-medium",
           variantClasses[variant],
           sizeClasses[size],
           className

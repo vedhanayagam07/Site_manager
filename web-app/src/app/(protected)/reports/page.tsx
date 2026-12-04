@@ -206,8 +206,8 @@ export default function ReportsPage() {
           onClick={() => setActiveTab("workforce")}
           className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all cursor-pointer ${
             activeTab === "workforce"
-              ? "bg-[#4B83F5] text-white shadow-[0_0_16px_rgba(75,131,245,0.35)]"
-              : "border border-[rgba(190,205,225,0.18)] bg-[rgba(23,28,36,0.6)] text-[#A7B0BE] hover:bg-white/5 hover:text-[#F2F4F8]"
+              ? "bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] text-white shadow-[0_4px_14px_rgba(109,40,217,0.28)]"
+              : "border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.72)] text-[#5D4037] hover:bg-[#F3E8D8] hover:text-[#2D1B14]"
           }`}
         >
           <HardHat className="h-4 w-4" />
@@ -219,8 +219,8 @@ export default function ReportsPage() {
           onClick={() => setActiveTab("executive")}
           className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all cursor-pointer ${
             activeTab === "executive"
-              ? "bg-[#4B83F5] text-white shadow-[0_0_16px_rgba(75,131,245,0.35)]"
-              : "border border-[rgba(190,205,225,0.18)] bg-[rgba(23,28,36,0.6)] text-[#A7B0BE] hover:bg-white/5 hover:text-[#F2F4F8]"
+              ? "bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] text-white shadow-[0_4px_14px_rgba(109,40,217,0.28)]"
+              : "border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.72)] text-[#5D4037] hover:bg-[#F3E8D8] hover:text-[#2D1B14]"
           }`}
         >
           <FileDown className="h-4 w-4" />
@@ -242,13 +242,13 @@ export default function ReportsPage() {
               <Card className="border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.60)]">
                 <CardContent className="flex h-full flex-col justify-between p-5">
                   <div>
-                    <div className="mb-3 inline-flex rounded-xl bg-blue-500/15 border border-blue-500/30 p-2.5 text-[#4B83F5]">
+                    <div className="mb-3 inline-flex rounded-xl bg-[#6D28D9]/12 border border-[#6D28D9]/25 p-2.5 text-[#6D28D9]">
                       <Users className="h-5 w-5" />
                     </div>
-                    <h3 className="text-sm font-semibold text-[#F2F4F8]">
+                    <h3 className="text-sm font-semibold text-[#2D1B14]">
                       Worker Directory Report
                     </h3>
-                    <p className="mt-1 text-xs text-[#A7B0BE]">
+                    <p className="mt-1 text-xs text-[#5D4037]">
                       {workers.length} workers with roles, skills, sites &amp; status.
                     </p>
                   </div>
@@ -270,10 +270,10 @@ export default function ReportsPage() {
                     <div className="mb-3 inline-flex rounded-xl bg-emerald-500/15 border border-emerald-500/30 p-2.5 text-[#39B980]">
                       <ClipboardCheck className="h-5 w-5" />
                     </div>
-                    <h3 className="text-sm font-semibold text-[#F2F4F8]">
+                    <h3 className="text-sm font-semibold text-[#2D1B14]">
                       Attendance Summary Report
                     </h3>
-                    <p className="mt-1 text-xs text-[#A7B0BE]">
+                    <p className="mt-1 text-xs text-[#5D4037]">
                       {monthAttendance.length} records logged in {monthLabel}.
                     </p>
                   </div>
@@ -295,10 +295,10 @@ export default function ReportsPage() {
                     <div className="mb-3 inline-flex rounded-xl bg-amber-500/15 border border-amber-500/30 p-2.5 text-[#E5AD55]">
                       <Package className="h-5 w-5" />
                     </div>
-                    <h3 className="text-sm font-semibold text-[#F2F4F8]">
+                    <h3 className="text-sm font-semibold text-[#2D1B14]">
                       Material Inventory Report
                     </h3>
-                    <p className="mt-1 text-xs text-[#A7B0BE]">
+                    <p className="mt-1 text-xs text-[#5D4037]">
                       {materials.length} items, {lowStockItems.length} low stock alerts &amp; transactions.
                     </p>
                   </div>
@@ -320,10 +320,10 @@ export default function ReportsPage() {
                     <div className="mb-3 inline-flex rounded-xl bg-purple-500/15 border border-purple-500/30 p-2.5 text-purple-400">
                       <Building2 className="h-5 w-5" />
                     </div>
-                    <h3 className="text-sm font-semibold text-[#F2F4F8]">
+                    <h3 className="text-sm font-semibold text-[#2D1B14]">
                       Site Portfolio Report
                     </h3>
-                    <p className="mt-1 text-xs text-[#A7B0BE]">
+                    <p className="mt-1 text-xs text-[#5D4037]">
                       {sites.length} sites with locations, managers &amp; progress.
                     </p>
                   </div>
@@ -351,7 +351,7 @@ export default function ReportsPage() {
                 </CardHeader>
                 <CardContent>
                   {siteUsageChart.length === 0 ? (
-                    <p className="py-12 text-center text-xs text-[#A7B0BE]">
+                    <p className="py-12 text-center text-xs text-[#8C6D5A]">
                       No material usage transactions recorded this month.
                     </p>
                   ) : (
@@ -362,17 +362,17 @@ export default function ReportsPage() {
                           margin={{ top: 8, right: 8, left: -16, bottom: 0 }}
                         >
                           <CartesianGrid strokeDasharray="3 3" stroke="rgba(190,205,225,0.10)" vertical={false} />
-                          <XAxis dataKey="site" tick={{ fontSize: 11, fill: "#A7B0BE" }} />
-                          <YAxis tick={{ fontSize: 11, fill: "#A7B0BE" }} />
+                          <XAxis dataKey="site" tick={{ fontSize: 11, fill: "#6F4E37" }} />
+                          <YAxis tick={{ fontSize: 11, fill: "#6F4E37" }} />
                           <Tooltip
                             contentStyle={{
-                              backgroundColor: "#171C24",
+                              backgroundColor: "rgba(255, 251, 245, 0.96)",
                               borderColor: "rgba(190,205,225,0.20)",
                               borderRadius: "12px",
-                              color: "#F2F4F8",
+                              color: "#2D1B14",
                             }}
                           />
-                          <Bar dataKey="qty" name="Units Used" fill="#4B83F5" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                          <Bar dataKey="qty" name="Units Used" fill="#7C3AED" radius={[6, 6, 0, 0]} maxBarSize={36} />
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
@@ -392,7 +392,7 @@ export default function ReportsPage() {
                 </CardHeader>
                 <CardContent className="p-0">
                   {lowStockItems.length === 0 ? (
-                    <p className="p-8 text-center text-xs text-[#A7B0BE]">
+                    <p className="p-8 text-center text-xs text-[#8C6D5A]">
                       No materials are currently below minimum stock threshold.
                     </p>
                   ) : (
@@ -400,11 +400,11 @@ export default function ReportsPage() {
                       {lowStockItems.map((m) => (
                         <div
                           key={m.id}
-                          className="flex items-center justify-between px-5 py-3.5 hover:bg-white/[0.03] transition-colors"
+                          className="flex items-center justify-between px-5 py-3.5 hover:bg-[#6D28D9]/5 transition-colors"
                         >
                           <div>
-                            <p className="text-sm font-semibold text-[#F2F4F8]">{m.name}</p>
-                            <p className="text-xs text-[#A7B0BE]">
+                            <p className="text-sm font-semibold text-[#2D1B14]">{m.name}</p>
+                            <p className="text-xs text-[#6F4E37]">
                               Balance: {formatNumber(m.balance_qty)} {m.unit} · Min:{" "}
                               {formatNumber(m.minimum_stock ?? 10)}
                             </p>

@@ -91,7 +91,7 @@ export function PhotoLightbox({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/92 p-2 sm:p-4 backdrop-blur-xs select-none"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#2D1B14]/88 p-2 sm:p-4 backdrop-blur-md select-none"
       role="dialog"
       aria-modal="true"
     >
@@ -99,17 +99,17 @@ export function PhotoLightbox({
       <div className="absolute inset-0" onClick={onClose} />
 
       {/* Main Container */}
-      <div className="relative z-10 flex h-full max-h-[96vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-slate-900 border border-white/10 shadow-2xl">
+      <div className="relative z-10 flex h-full max-h-[96vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-[rgba(45,27,20,0.88)] backdrop-blur-2xl border border-[#FAF3E8]/20 shadow-2xl">
         {/* Header Bar */}
-        <div className="flex items-center justify-between border-b border-white/10 px-4 py-3 text-white">
+        <div className="flex items-center justify-between border-b border-[#FAF3E8]/15 px-4 py-3 text-[#FAF3E8]">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="rounded-full bg-blue-600/80 px-2.5 py-0.5 text-xs font-semibold">
+            <span className="rounded-full bg-[#6D28D9] px-2.5 py-0.5 text-xs font-semibold text-white">
               {update.category}
             </span>
-            <span className="truncate text-sm font-medium text-slate-200">
+            <span className="truncate text-sm font-medium text-[#FAF3E8]">
               {update.sites?.name || "Site"}
             </span>
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-[#DFCDB7]">
               Photo {activePhotoIndex + 1} of {photos.length}
             </span>
           </div>
@@ -120,10 +120,10 @@ export function PhotoLightbox({
               type="button"
               onClick={toggleZoom}
               title={`Zoom (${zoomLevel}x)`}
-              className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+              className="rounded-lg p-1.5 text-[#EADCCB] hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
             >
               {zoomLevel > 1 ? (
-                <ZoomOut className="h-4 w-4 text-blue-400" />
+                <ZoomOut className="h-4 w-4 text-[#C4B5FD]" />
               ) : (
                 <ZoomIn className="h-4 w-4" />
               )}
@@ -136,7 +136,7 @@ export function PhotoLightbox({
                 target="_blank"
                 rel="noreferrer"
                 download={`progress-photo-${activePhotoIndex + 1}.jpg`}
-                className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
+                className="rounded-lg p-1.5 text-[#EADCCB] hover:bg-white/10 hover:text-white transition-colors"
                 title="Open / Download Full Resolution"
               >
                 <Download className="h-4 w-4" />
@@ -147,7 +147,7 @@ export function PhotoLightbox({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+              className="rounded-lg p-1.5 text-[#EADCCB] hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
               aria-label="Close photo view"
             >
               <X className="h-5 w-5" />
@@ -166,7 +166,7 @@ export function PhotoLightbox({
             <button
               type="button"
               onClick={() => onNavigate(activePhotoIndex - 1)}
-              className="absolute left-3 top-1/2 -translate-y-1/2 z-20 rounded-full bg-slate-900/80 p-2.5 text-white shadow-lg backdrop-blur-xs hover:bg-blue-600 transition-colors cursor-pointer"
+              className="absolute left-3 top-1/2 -translate-y-1/2 z-20 rounded-full bg-[#2D1B14]/80 p-2.5 text-white shadow-lg backdrop-blur-xs hover:bg-[#6D28D9] transition-colors cursor-pointer"
               aria-label="Previous photo"
             >
               <ChevronLeft className="h-5 w-5" />
@@ -178,7 +178,7 @@ export function PhotoLightbox({
             <button
               type="button"
               onClick={() => onNavigate(activePhotoIndex + 1)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 z-20 rounded-full bg-slate-900/80 p-2.5 text-white shadow-lg backdrop-blur-xs hover:bg-blue-600 transition-colors cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 z-20 rounded-full bg-[#2D1B14]/80 p-2.5 text-white shadow-lg backdrop-blur-xs hover:bg-[#6D28D9] transition-colors cursor-pointer"
               aria-label="Next photo"
             >
               <ChevronRight className="h-5 w-5" />
@@ -203,18 +203,18 @@ export function PhotoLightbox({
               />
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center p-8 text-center text-slate-400">
+            <div className="flex flex-col items-center justify-center p-8 text-center text-[#DFCDB7]">
               <p className="text-sm">Signed URL expired or photo unavailable.</p>
             </div>
           )}
         </div>
 
         {/* Footer Metadata & Caption */}
-        <div className="border-t border-white/10 bg-slate-950/80 p-3 sm:p-4 text-xs text-slate-300">
+        <div className="border-t border-[#FAF3E8]/15 bg-[#2D1B14]/90 p-3 sm:p-4 text-xs text-[#EADCCB]">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <div className="flex flex-wrap items-center gap-3 text-slate-400">
+            <div className="flex flex-wrap items-center gap-3 text-[#DFCDB7]">
               <span className="flex items-center gap-1">
-                <Calendar className="h-3.5 w-3.5 text-blue-400" />
+                <Calendar className="h-3.5 w-3.5 text-[#C4B5FD]" />
                 {formatDisplayDate(update.work_date)}
               </span>
               <span className="flex items-center gap-1">
@@ -222,7 +222,7 @@ export function PhotoLightbox({
                 {update.creator_profile?.name || "Field Supervisor"}
               </span>
               <span className="flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5 text-slate-400" />
+                <Clock className="h-3.5 w-3.5 text-[#DFCDB7]" />
                 {new Date(activePhoto.created_at || update.created_at).toLocaleTimeString([], {
                   hour: "2-digit",
                   minute: "2-digit",
@@ -239,7 +239,7 @@ export function PhotoLightbox({
                     type="button"
                     onClick={() => onNavigate(idx)}
                     className={`h-9 w-9 shrink-0 overflow-hidden rounded-md border-2 transition-all cursor-pointer ${idx === activePhotoIndex
-                        ? "border-blue-500 scale-105"
+                        ? "border-[#8B5CF6] scale-105"
                         : "border-transparent opacity-60 hover:opacity-100"
                       }`}
                   >
@@ -256,14 +256,14 @@ export function PhotoLightbox({
           </div>
 
           {activePhoto.caption && (
-            <div className="rounded-lg bg-white/5 p-2 text-slate-200">
-              <span className="font-semibold text-blue-400">Caption: </span>
+            <div className="rounded-lg bg-white/10 p-2 text-[#FAF3E8]">
+              <span className="font-semibold text-[#C4B5FD]">Caption: </span>
               {activePhoto.caption}
             </div>
           )}
 
-          <div className="mt-1 line-clamp-2 text-slate-400 text-[11px]">
-            <span className="font-medium text-slate-300">Description: </span>
+          <div className="mt-1 line-clamp-2 text-[#DFCDB7] text-[11px]">
+            <span className="font-medium text-[#FAF3E8]">Description: </span>
             {update.description}
           </div>
         </div>

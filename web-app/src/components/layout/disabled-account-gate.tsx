@@ -14,19 +14,19 @@ export function DisabledAccountGate({
   const isUnprovisioned = reason === "unprovisioned";
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#101318] p-6 text-[#F2F4F8]">
-      <div className="w-full max-w-md rounded-2xl border border-[rgba(220,230,245,0.22)] bg-[rgba(23,28,36,0.92)] p-8 text-center shadow-[0_24px_64px_rgba(0,0,0,0.7)] backdrop-blur-2xl">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-red-500/30 bg-red-500/15 text-[#E56B72] shadow-[0_0_20px_rgba(229,107,114,0.25)]">
+    <div className="flex min-h-screen items-center justify-center bg-transparent p-6 text-[#2D1B14]">
+      <div className="w-full max-w-md rounded-2xl border border-[rgba(111,78,55,0.20)] bg-[linear-gradient(155deg,rgba(255,252,247,0.92),rgba(247,237,223,0.86))] p-8 text-center shadow-[0_24px_64px_rgba(45,27,20,0.18)] backdrop-blur-2xl">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-red-600/25 bg-red-500/12 text-[#B91C1C] shadow-[0_8px_20px_rgba(185,28,28,0.14)]">
           <ShieldOff className="h-7 w-7" />
         </div>
-        <h1 className="mt-5 text-xl font-bold tracking-tight text-[#F2F4F8]">
+        <h1 className="mt-5 text-xl font-bold tracking-tight text-[#2D1B14]">
           {isUnprovisioned ? "Access Not Provisioned" : "Account Disabled"}
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-[#A7B0BE]">
+        <p className="mt-2 text-sm leading-relaxed text-[#5D4037]">
           {isUnprovisioned ? (
             <>
               Your login ({user?.email}) succeeded, but no active staff profile
-              exists in <code className="rounded bg-black/40 px-1.5 py-0.5 text-blue-300">public.user_profiles</code>. Operational data is
+              exists in <code className="rounded bg-[#6D28D9]/10 px-1.5 py-0.5 text-[#5B21B6]">public.user_profiles</code>. Operational data is
               blocked by database security policy until an administrator
               provisions your role.
             </>
@@ -38,7 +38,7 @@ export function DisabledAccountGate({
             </>
           )}
         </p>
-        <p className="mt-3 text-xs text-[#778292]">
+        <p className="mt-3 text-xs text-[#8C6D5A]">
           If you believe this is an error, please contact your company administrator.
         </p>
         <div className="mt-6">

@@ -344,10 +344,10 @@ export default function LoadingMemosPage() {
                 {itemDrafts.map((draft, idx) => (
                   <div
                     key={draft.key}
-                    className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 space-y-3"
+                    className="rounded-xl border border-[rgba(111,78,55,0.18)] bg-[rgba(242,231,216,0.58)] p-3.5 space-y-3"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                      <span className="text-xs font-semibold uppercase tracking-wide text-[#5D4037]">
                         {itemDrafts.length > 1 ? `Material #${idx + 1}` : "Material Details"}
                       </span>
                       {itemDrafts.length > 1 && (
@@ -462,15 +462,15 @@ export default function LoadingMemosPage() {
         </Card>
 
         {/* Live Document Preview */}
-        <Card className="lg:col-span-2 bg-slate-50/50">
+        <Card className="lg:col-span-2">
           <CardHeader className="flex flex-row items-center justify-between pb-3">
             <div>
-              <CardTitle className="text-base font-bold text-slate-900">Document Preview</CardTitle>
+              <CardTitle className="text-base font-bold text-[#2D1B14]">Document Preview</CardTitle>
               <CardDescription className="text-xs">
                 Real-time visual replica of the official A4 dispatch instruction
               </CardDescription>
             </div>
-            <Badge variant="neutral" className="border-slate-300 font-medium">A4 Format</Badge>
+            <Badge variant="neutral" className="font-medium">A4 Format</Badge>
           </CardHeader>
           <CardContent>
             {/* White A4 Document Sheet strictly matching Reference Screenshot */}
@@ -577,13 +577,13 @@ export default function LoadingMemosPage() {
         <CardContent>
           <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#8C6D5A]" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search vehicle, material, issuer…"
-                className="h-10 w-full rounded-lg border border-slate-300 bg-white pr-3 pl-9 text-sm text-slate-900 focus:border-[#2563EB] focus:outline-none"
+                className="h-10 w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.78)] backdrop-blur-sm pr-3 pl-9 text-sm text-[#2D1B14] placeholder:text-[#8C6D5A] focus:border-[#6D28D9] focus:bg-[rgba(255,253,249,0.96)] focus:outline-none"
               />
             </div>
             <Input
@@ -613,7 +613,7 @@ export default function LoadingMemosPage() {
               {/* Desktop Table */}
               <div className="hidden overflow-x-auto md:block">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+                  <thead className="border-b border-[rgba(111,78,55,0.15)] bg-[rgba(242,231,216,0.68)] text-xs font-semibold uppercase text-[#5D4037]">
                     <tr>
                       <th className="px-4 py-3">Date</th>
                       <th className="px-4 py-3">Vehicle</th>
@@ -624,8 +624,8 @@ export default function LoadingMemosPage() {
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {filteredMemos.map((memo) => (
-                      <tr key={memo.id} className="hover:bg-slate-50/70">
-                        <td className="px-4 py-3 text-xs font-medium text-slate-600">
+                      <tr key={memo.id} className="hover:bg-[#6D28D9]/5 transition-colors">
+                        <td className="px-4 py-3 text-xs font-medium text-[#5D4037]">
                           {formatDisplayDate(memo.date)}
                         </td>
                         <td className="px-4 py-3">
@@ -635,14 +635,14 @@ export default function LoadingMemosPage() {
                           </Badge>
                         </td>
                         <td className="px-4 py-3">
-                          <div className="font-semibold text-slate-900">
+                          <div className="font-semibold text-[#2D1B14]">
                             {formatLoadingMemoSummary(memo)}
                           </div>
                           {memo.remarks && (
-                            <p className="text-xs text-slate-500">{memo.remarks}</p>
+                            <p className="text-xs text-[#6F4E37]">{memo.remarks}</p>
                           )}
                         </td>
-                        <td className="px-4 py-3 text-xs text-slate-600">
+                        <td className="px-4 py-3 text-xs text-[#5D4037]">
                           {memo.generated_by}
                         </td>
                         <td className="px-4 py-3 text-right">
@@ -678,25 +678,25 @@ export default function LoadingMemosPage() {
                 {filteredMemos.map((memo) => (
                   <div
                     key={memo.id}
-                    className="rounded-xl border border-slate-200 bg-white p-4"
+                    className="rounded-xl border border-[rgba(111,78,55,0.16)] bg-[rgba(255,250,242,0.65)] p-4"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <Badge variant="navy">
                         <Truck className="h-3 w-3" />
                         {memo.vehicle_number}
                       </Badge>
-                      <span className="text-xs text-slate-500">
+                      <span className="text-xs text-[#6F4E37]">
                         {formatDisplayDate(memo.date)}
                       </span>
                     </div>
-                    <p className="mt-2.5 text-sm font-semibold text-slate-900">
+                    <p className="mt-2.5 text-sm font-semibold text-[#2D1B14]">
                       {formatLoadingMemoSummary(memo)}
                     </p>
                     {memo.remarks && (
-                      <p className="mt-1 text-xs text-slate-500">{memo.remarks}</p>
+                      <p className="mt-1 text-xs text-[#6F4E37]">{memo.remarks}</p>
                     )}
-                    <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5">
-                      <span className="truncate text-[11px] text-slate-400">
+                    <div className="mt-3 flex items-center justify-between border-t border-[rgba(111,78,55,0.12)] pt-2.5">
+                      <span className="truncate text-[11px] text-[#8C6D5A]">
                         {memo.generated_by}
                       </span>
                       <div className="flex items-center gap-1.5">

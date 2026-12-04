@@ -578,14 +578,14 @@ export function WorkforceReports({
 
       {/* Top Reporting Controls & Tab Switcher */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-1.5 rounded-xl border border-[rgba(190,205,225,0.18)] bg-[rgba(23,28,36,0.6)] p-1 backdrop-blur-sm">
+        <div className="flex items-center gap-1.5 rounded-xl border border-[rgba(111,78,55,0.18)] bg-[rgba(255,251,245,0.70)] p-1 backdrop-blur-md">
           <button
             type="button"
             onClick={() => setMode("daily")}
             className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
               mode === "daily"
-                ? "bg-[#4B83F5] text-white shadow-[0_0_12px_rgba(75,131,245,0.3)]"
-                : "text-[#A7B0BE] hover:text-[#F2F4F8]"
+                ? "bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] text-white shadow-[0_4px_12px_rgba(109,40,217,0.28)]"
+                : "text-[#6F4E37] hover:text-[#2D1B14]"
             }`}
           >
             <Calendar className="h-3.5 w-3.5" />
@@ -596,8 +596,8 @@ export function WorkforceReports({
             onClick={() => setMode("weekly")}
             className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
               mode === "weekly"
-                ? "bg-[#4B83F5] text-white shadow-[0_0_12px_rgba(75,131,245,0.3)]"
-                : "text-[#A7B0BE] hover:text-[#F2F4F8]"
+                ? "bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] text-white shadow-[0_4px_12px_rgba(109,40,217,0.28)]"
+                : "text-[#6F4E37] hover:text-[#2D1B14]"
             }`}
           >
             <TrendingUp className="h-3.5 w-3.5" />
@@ -647,7 +647,7 @@ export function WorkforceReports({
               ))}
             </Select>
             {isSupervisor && (
-              <p className="mt-1 text-[11px] text-[#A7B0BE]">
+              <p className="mt-1 text-[11px] text-[#6F4E37]">
                 Supervisor Access: Scoped strictly to your assigned construction sites.
               </p>
             )}
@@ -666,7 +666,7 @@ export function WorkforceReports({
             </div>
           ) : (
             <div>
-              <label className="block text-xs font-medium text-[#A7B0BE] mb-1.5">
+              <label className="block text-xs font-medium text-[#6F4E37] mb-1.5">
                 Weekly Period (Monday – Sunday)
               </label>
               {!customRangeMode ? (
@@ -679,11 +679,11 @@ export function WorkforceReports({
                       )
                     }
                     aria-label="Previous week"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[rgba(190,205,225,0.18)] bg-[#101318]/70 text-[#A7B0BE] hover:bg-white/5 hover:text-[#F2F4F8] transition-colors cursor-pointer"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.78)] text-[#6F4E37] hover:bg-[#F3E8D8] hover:text-[#2D1B14] transition-colors cursor-pointer"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
-                  <div className="flex-1 rounded-xl border border-[rgba(190,205,225,0.18)] bg-[#101318]/70 px-3 py-2 text-center text-xs font-semibold text-[#F2F4F8]">
+                  <div className="flex-1 rounded-xl border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.78)] px-3 py-2 text-center text-xs font-semibold text-[#2D1B14]">
                     {formatDdMmYyyy(weekRange.startIso)} – {formatDdMmYyyy(weekRange.endIso)}
                   </div>
                   <button
@@ -694,7 +694,7 @@ export function WorkforceReports({
                       )
                     }
                     aria-label="Next week"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[rgba(190,205,225,0.18)] bg-[#101318]/70 text-[#A7B0BE] hover:bg-white/5 hover:text-[#F2F4F8] transition-colors cursor-pointer"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.78)] text-[#6F4E37] hover:bg-[#F3E8D8] hover:text-[#2D1B14] transition-colors cursor-pointer"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
@@ -713,14 +713,14 @@ export function WorkforceReports({
                     type="date"
                     value={customStart}
                     onChange={(e) => setCustomStart(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-[rgba(190,205,225,0.18)] bg-[#101318]/70 px-2.5 py-1 text-xs text-[#F2F4F8] focus:border-[#4B83F5] focus:outline-none"
+                    className="h-10 w-full rounded-xl border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.78)] px-2.5 py-1 text-xs text-[#2D1B14] focus:border-[#6D28D9] focus:outline-none"
                   />
-                  <span className="text-xs text-[#778292]">to</span>
+                  <span className="text-xs text-[#8C6D5A]">to</span>
                   <input
                     type="date"
                     value={customEnd}
                     onChange={(e) => setCustomEnd(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-[rgba(190,205,225,0.18)] bg-[#101318]/70 px-2.5 py-1 text-xs text-[#F2F4F8] focus:border-[#4B83F5] focus:outline-none"
+                    className="h-10 w-full rounded-xl border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.78)] px-2.5 py-1 text-xs text-[#2D1B14] focus:border-[#6D28D9] focus:outline-none"
                   />
                 </div>
               )}
@@ -748,7 +748,7 @@ export function WorkforceReports({
                     setCustomEnd(weekRange.endIso);
                   }
                 }}
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[rgba(190,205,225,0.18)] bg-[#101318]/70 px-3 text-xs font-medium text-[#A7B0BE] hover:bg-white/5 hover:text-[#F2F4F8] transition-colors cursor-pointer"
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.78)] px-3 text-xs font-medium text-[#6F4E37] hover:bg-[#F3E8D8] hover:text-[#2D1B14] transition-colors cursor-pointer"
               >
                 <Filter className="h-3.5 w-3.5" />
                 {customRangeMode ? "Use Monday–Sunday Preset" : "Custom Date Range"}
@@ -765,69 +765,69 @@ export function WorkforceReports({
         <div className="space-y-6">
           {/* Daily KPI Metric Cards */}
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <Card className="border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.60)]">
+            <Card className="border-[rgba(111,78,55,0.16)] bg-[rgba(255,251,245,0.74)]">
               <CardContent className="p-4 sm:p-5">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#A7B0BE]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F4E37]">
                   Total Headcount
                 </p>
-                <p className="mt-1 text-2xl font-black text-[#F2F4F8] sm:text-3xl">
+                <p className="mt-1 text-2xl font-black text-[#2D1B14] sm:text-3xl">
                   {dailyAggregates.totalHeadcount}
-                  <span className="ml-1 text-xs font-semibold text-[#A7B0BE]">
+                  <span className="ml-1 text-xs font-semibold text-[#6F4E37]">
                     Staff
                   </span>
                 </p>
-                <p className="mt-1 text-[11px] text-[#778292]">
+                <p className="mt-1 text-[11px] text-[#8C6D5A]">
                   {dailyAggregates.totalFullDay} Full + {dailyAggregates.totalHalfDay} Half Day
                 </p>
               </CardContent>
             </Card>
 
-            <Card className="border-[rgba(75,131,245,0.30)] bg-[rgba(45,53,65,0.68)]">
+            <Card className="border-[#6D28D9]/25 bg-[linear-gradient(145deg,rgba(249,243,255,0.88),rgba(246,235,220,0.76))]">
               <CardContent className="p-4 sm:p-5">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#4B83F5]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6D28D9]">
                   Man-Day Equivalent
                 </p>
-                <p className="mt-1 text-2xl font-black text-[#F2F4F8] sm:text-3xl">
+                <p className="mt-1 text-2xl font-black text-[#2D1B14] sm:text-3xl">
                   {dailyAggregates.totalManDays.toFixed(1).replace(/\.0$/, "")}
-                  <span className="ml-1 text-xs font-semibold text-[#4B83F5]">
+                  <span className="ml-1 text-xs font-semibold text-[#6D28D9]">
                     MD
                   </span>
                 </p>
-                <p className="mt-1 text-[11px] text-[#A7B0BE]">
+                <p className="mt-1 text-[11px] text-[#6F4E37]">
                   Full + (Half × 0.5)
                 </p>
               </CardContent>
             </Card>
 
-            <Card className="border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.60)]">
+            <Card className="border-[rgba(111,78,55,0.16)] bg-[rgba(255,251,245,0.74)]">
               <CardContent className="p-4 sm:p-5">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#A7B0BE]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F4E37]">
                   Full-Day Deployments
                 </p>
-                <p className="mt-1 text-2xl font-black text-[#F2F4F8] sm:text-3xl">
+                <p className="mt-1 text-2xl font-black text-[#2D1B14] sm:text-3xl">
                   {dailyAggregates.totalFullDay}
-                  <span className="ml-1 text-xs font-semibold text-[#39B980]">
+                  <span className="ml-1 text-xs font-semibold text-[#047857]">
                     (1.0 MD)
                   </span>
                 </p>
-                <p className="mt-1 text-[11px] text-[#778292]">
+                <p className="mt-1 text-[11px] text-[#8C6D5A]">
                   100% Shift Attendance
                 </p>
               </CardContent>
             </Card>
 
-            <Card className="border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.60)]">
+            <Card className="border-[rgba(111,78,55,0.16)] bg-[rgba(255,251,245,0.74)]">
               <CardContent className="p-4 sm:p-5">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#A7B0BE]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F4E37]">
                   Half-Day Deployments
                 </p>
-                <p className="mt-1 text-2xl font-black text-[#F2F4F8] sm:text-3xl">
+                <p className="mt-1 text-2xl font-black text-[#2D1B14] sm:text-3xl">
                   {dailyAggregates.totalHalfDay}
-                  <span className="ml-1 text-xs font-semibold text-[#E5AD55]">
+                  <span className="ml-1 text-xs font-semibold text-[#B45309]">
                     (0.5 MD)
                   </span>
                 </p>
-                <p className="mt-1 text-[11px] text-[#778292]">
+                <p className="mt-1 text-[11px] text-[#8C6D5A]">
                   50% Shift Attendance
                 </p>
               </CardContent>
@@ -840,13 +840,13 @@ export function WorkforceReports({
           ) : filteredDailyRecords.length === 0 ? (
             <Card>
               <CardContent className="p-8 text-center">
-                <AlertCircle className="mx-auto h-8 w-8 text-[#E5AD55]" />
-                <h4 className="mt-3 text-sm font-bold text-[#F2F4F8]">
+                <AlertCircle className="mx-auto h-8 w-8 text-[#B45309]" />
+                <h4 className="mt-3 text-sm font-bold text-[#2D1B14]">
                   {siteFilter
                     ? `Not Submitted: ${activeSiteName}`
                     : "No Workforce Attendance Records"}
                 </h4>
-                <p className="mt-1 text-xs text-[#A7B0BE]">
+                <p className="mt-1 text-xs text-[#6F4E37]">
                   {siteFilter
                     ? `No workforce attendance was submitted for ${activeSiteName} on ${formatDdMmYyyy(selectedDate)}. This date is marked as "Not submitted", not zero.`
                     : `No construction sites submitted attendance for ${formatDdMmYyyy(selectedDate)}.`}
@@ -877,7 +877,7 @@ export function WorkforceReports({
               </CardHeader>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[rgba(190,205,225,0.15)] bg-[rgba(23,28,36,0.7)] font-semibold uppercase tracking-wider text-[#A7B0BE]">
+                  <thead className="border-b border-[rgba(111,78,55,0.15)] bg-[rgba(242,231,216,0.68)] font-semibold uppercase tracking-wider text-[#6F4E37]">
                     <tr>
                       <th className="px-4 py-3.5">Construction Site</th>
                       <th className="px-3 py-3.5 text-center">Masons</th>
@@ -889,12 +889,12 @@ export function WorkforceReports({
                       <th className="px-3 py-3.5 text-center">Other</th>
                       <th className="px-3 py-3.5 text-center">Full Day</th>
                       <th className="px-3 py-3.5 text-center">Half Day</th>
-                      <th className="px-3 py-3.5 text-center font-bold text-[#F2F4F8]">Headcount</th>
-                      <th className="px-3 py-3.5 text-right font-bold text-[#4B83F5]">Man-Days</th>
+                      <th className="px-3 py-3.5 text-center font-bold text-[#2D1B14]">Headcount</th>
+                      <th className="px-3 py-3.5 text-right font-bold text-[#6D28D9]">Man-Days</th>
                       <th className="px-4 py-3.5 text-right">Source</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[rgba(190,205,225,0.08)]">
+                  <tbody className="divide-y divide-[rgba(111,78,55,0.10)]">
                     {filteredDailyRecords.map((rec) => {
                       const counts = rec.category_counts ?? [];
                       const tradeMap: Record<string, { fd: number; hd: number }> = {};
@@ -921,15 +921,15 @@ export function WorkforceReports({
                       return (
                         <tr
                           key={rec.id}
-                          className="transition-colors hover:bg-white/[0.04]"
+                          className="transition-colors hover:bg-[#6D28D9]/5"
                         >
-                          <td className="px-4 py-3.5 font-semibold text-[#F2F4F8]">
+                          <td className="px-4 py-3.5 font-semibold text-[#2D1B14]">
                             <div>
-                              <p className="text-sm font-semibold text-[#F2F4F8]">
+                              <p className="text-sm font-semibold text-[#2D1B14]">
                                 {rec.sites?.name || "Unassigned Site"}
                               </p>
                               {rec.remarks && (
-                                <p className="text-[11px] font-normal text-[#A7B0BE] line-clamp-1">
+                                <p className="text-[11px] font-normal text-[#6F4E37] line-clamp-1">
                                   {rec.remarks}
                                 </p>
                               )}
@@ -943,41 +943,41 @@ export function WorkforceReports({
                             return (
                               <td
                                 key={cat}
-                                className="px-3 py-3.5 text-center text-[#CBD3DF]"
+                                className="px-3 py-3.5 text-center text-[#5D4037]"
                               >
                                 {total > 0 ? (
                                   <div className="font-medium">
-                                    <span className="font-semibold text-[#F2F4F8]">
+                                    <span className="font-semibold text-[#2D1B14]">
                                       {total}
                                     </span>
-                                    <span className="block text-[10px] text-[#778292]">
+                                    <span className="block text-[10px] text-[#8C6D5A]">
                                       {b.fd}F / {b.hd}H
                                     </span>
                                   </div>
                                 ) : (
-                                  <span className="text-[#586578]">—</span>
+                                  <span className="text-[#A78976]">—</span>
                                 )}
                               </td>
                             );
                           })}
 
                           {/* Full Day */}
-                          <td className="px-3 py-3.5 text-center font-semibold text-[#39B980]">
+                          <td className="px-3 py-3.5 text-center font-semibold text-[#047857]">
                             {recFd}
                           </td>
 
                           {/* Half Day */}
-                          <td className="px-3 py-3.5 text-center font-semibold text-[#E5AD55]">
+                          <td className="px-3 py-3.5 text-center font-semibold text-[#B45309]">
                             {recHd}
                           </td>
 
                           {/* Headcount */}
-                          <td className="px-3 py-3.5 text-center font-bold text-[#F2F4F8]">
+                          <td className="px-3 py-3.5 text-center font-bold text-[#2D1B14]">
                             {recHeadcount}
                           </td>
 
                           {/* Man-Days */}
-                          <td className="px-3 py-3.5 text-right font-black text-[#4B83F5]">
+                          <td className="px-3 py-3.5 text-right font-black text-[#6D28D9]">
                             {recManDays.toFixed(1).replace(/\.0$/, "")}
                           </td>
 
@@ -985,7 +985,7 @@ export function WorkforceReports({
                           <td className="px-4 py-3.5 text-right">
                             <Link
                               href={`/attendance?date=${rec.attendance_date}&siteId=${rec.site_id}`}
-                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#4B83F5] hover:underline"
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6D28D9] hover:underline"
                             >
                               Edit
                               <ExternalLink className="h-3 w-3" />
@@ -996,9 +996,9 @@ export function WorkforceReports({
                     })}
                   </tbody>
                   {/* Aggregated Total Row */}
-                  <tfoot className="border-t-2 border-[rgba(190,205,225,0.20)] bg-[rgba(23,28,36,0.85)] font-bold">
+                  <tfoot className="border-t-2 border-[rgba(111,78,55,0.20)] bg-[rgba(242,231,216,0.86)] font-bold">
                     <tr>
-                      <td className="px-4 py-3 text-xs uppercase tracking-wider text-[#A7B0BE]">
+                      <td className="px-4 py-3 text-xs uppercase tracking-wider text-[#6F4E37]">
                         Consolidated Totals ({filteredDailyRecords.length} Sites)
                       </td>
                       {STANDARD_WORKFORCE_CATEGORIES.map((cat) => {
@@ -1006,31 +1006,31 @@ export function WorkforceReports({
                         return (
                           <td
                             key={cat}
-                            className="px-3 py-3 text-center text-[#F2F4F8]"
+                            className="px-3 py-3 text-center text-[#2D1B14]"
                           >
                             {t && t.headcount > 0 ? (
                               <div>
                                 <span className="text-xs">{t.headcount}</span>
-                                <span className="block text-[9px] text-[#A7B0BE]">
+                                <span className="block text-[9px] text-[#6F4E37]">
                                   {t.fullDay}F/{t.halfDay}H
                                 </span>
                               </div>
                             ) : (
-                              <span className="text-[#586578]">—</span>
+                              <span className="text-[#A78976]">—</span>
                             )}
                           </td>
                         );
                       })}
-                      <td className="px-3 py-3 text-center text-[#39B980]">
+                      <td className="px-3 py-3 text-center text-[#047857]">
                         {dailyAggregates.totalFullDay}
                       </td>
-                      <td className="px-3 py-3 text-center text-[#E5AD55]">
+                      <td className="px-3 py-3 text-center text-[#B45309]">
                         {dailyAggregates.totalHalfDay}
                       </td>
-                      <td className="px-3 py-3 text-center text-sm font-black text-[#F2F4F8]">
+                      <td className="px-3 py-3 text-center text-sm font-black text-[#2D1B14]">
                         {dailyAggregates.totalHeadcount}
                       </td>
-                      <td className="px-3 py-3 text-right text-sm font-black text-[#4B83F5]">
+                      <td className="px-3 py-3 text-right text-sm font-black text-[#6D28D9]">
                         {dailyAggregates.totalManDays.toFixed(1).replace(/\.0$/, "")} MD
                       </td>
                       <td className="px-4 py-3" />
@@ -1051,85 +1051,85 @@ export function WorkforceReports({
           {/* Weekly Overview Metrics (1 through 7) */}
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
             {/* 1. Total Full-Day */}
-            <Card className="border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.60)]">
+            <Card className="border-[rgba(111,78,55,0.16)] bg-[rgba(255,251,245,0.74)]">
               <CardContent className="p-3.5">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#A7B0BE]">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#6F4E37]">
                   1. Full-Day Deployments
                 </p>
-                <p className="mt-1 text-xl font-black text-[#39B980] sm:text-2xl">
+                <p className="mt-1 text-xl font-black text-[#047857] sm:text-2xl">
                   {weeklyMetrics.totalFullDay}
                 </p>
-                <p className="text-[10px] text-[#778292]">1.0 MD Shifting</p>
+                <p className="text-[10px] text-[#8C6D5A]">1.0 MD Shifting</p>
               </CardContent>
             </Card>
 
             {/* 2. Total Half-Day */}
-            <Card className="border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.60)]">
+            <Card className="border-[rgba(111,78,55,0.16)] bg-[rgba(255,251,245,0.74)]">
               <CardContent className="p-3.5">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#A7B0BE]">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#6F4E37]">
                   2. Half-Day Deployments
                 </p>
-                <p className="mt-1 text-xl font-black text-[#E5AD55] sm:text-2xl">
+                <p className="mt-1 text-xl font-black text-[#B45309] sm:text-2xl">
                   {weeklyMetrics.totalHalfDay}
                 </p>
-                <p className="text-[10px] text-[#778292]">0.5 MD Shifting</p>
+                <p className="text-[10px] text-[#8C6D5A]">0.5 MD Shifting</p>
               </CardContent>
             </Card>
 
             {/* 3. Total Worker Attendances Across Week */}
-            <Card className="border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.60)]">
+            <Card className="border-[rgba(111,78,55,0.16)] bg-[rgba(255,251,245,0.74)]">
               <CardContent className="p-3.5">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#A7B0BE]">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#6F4E37]">
                   3. Total Attendances
                 </p>
-                <p className="mt-1 text-xl font-black text-[#F2F4F8] sm:text-2xl">
+                <p className="mt-1 text-xl font-black text-[#2D1B14] sm:text-2xl">
                   {weeklyMetrics.totalAttendances}
                 </p>
-                <p className="text-[10px] text-[#778292]">Total Worker-Shifts</p>
+                <p className="text-[10px] text-[#8C6D5A]">Total Worker-Shifts</p>
               </CardContent>
             </Card>
 
             {/* 4. Total Man-Days Equivalents */}
-            <Card className="border-[rgba(75,131,245,0.30)] bg-[rgba(45,53,65,0.68)]">
+            <Card className="border-[#6D28D9]/25 bg-[linear-gradient(145deg,rgba(249,243,255,0.88),rgba(246,235,220,0.76))]">
               <CardContent className="p-3.5">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#4B83F5]">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#6D28D9]">
                   4. Man-Day Equiv.
                 </p>
-                <p className="mt-1 text-xl font-black text-[#F2F4F8] sm:text-2xl">
+                <p className="mt-1 text-xl font-black text-[#2D1B14] sm:text-2xl">
                   {weeklyMetrics.totalManDays.toFixed(1).replace(/\.0$/, "")}
-                  <span className="ml-1 text-xs text-[#4B83F5]">MD</span>
+                  <span className="ml-1 text-xs text-[#6D28D9]">MD</span>
                 </p>
-                <p className="text-[10px] text-[#A7B0BE]">FD + (HD × 0.5)</p>
+                <p className="text-[10px] text-[#6F4E37]">FD + (HD × 0.5)</p>
               </CardContent>
             </Card>
 
             {/* 5. Average Daily Headcount */}
-            <Card className="border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.60)]">
+            <Card className="border-[rgba(111,78,55,0.16)] bg-[rgba(255,251,245,0.74)]">
               <CardContent className="p-3.5">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#A7B0BE]">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#6F4E37]">
                   5. Daily Avg Headcount
                 </p>
-                <p className="mt-1 text-xl font-black text-[#F2F4F8] sm:text-2xl">
+                <p className="mt-1 text-xl font-black text-[#2D1B14] sm:text-2xl">
                   {weeklyMetrics.averageDailyHeadcount}
                 </p>
-                <p className="text-[10px] text-[#778292]">
+                <p className="text-[10px] text-[#8C6D5A]">
                   Over {weeklyMetrics.submittedDaysCount} submitted days
                 </p>
               </CardContent>
             </Card>
 
             {/* 6. Highest Deployment Day */}
-            <Card className="border-[rgba(57,185,128,0.30)] bg-[rgba(35,42,53,0.60)]">
+            <Card className="border-emerald-600/25 bg-[rgba(255,251,245,0.74)]">
               <CardContent className="p-3.5">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#39B980]">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#047857]">
                   6. Peak Deployment
                 </p>
-                <p className="mt-1 text-sm font-black text-[#F2F4F8] truncate">
+                <p className="mt-1 text-sm font-black text-[#2D1B14] truncate">
                   {weeklyMetrics.highestDay
                     ? `${weeklyMetrics.highestDay.dayName.slice(0, 3)} (${weeklyMetrics.highestDay.headcount})`
                     : "—"}
                 </p>
-                <p className="text-[10px] text-[#778292]">
+                <p className="text-[10px] text-[#8C6D5A]">
                   {weeklyMetrics.highestDay
                     ? formatDdMmYyyy(weeklyMetrics.highestDay.dateIso)
                     : "No data"}
@@ -1138,17 +1138,17 @@ export function WorkforceReports({
             </Card>
 
             {/* 7. Lowest Deployment Day */}
-            <Card className="border-[rgba(229,173,85,0.30)] bg-[rgba(35,42,53,0.60)]">
+            <Card className="border-[#B45309]/25 bg-[rgba(255,251,245,0.74)]">
               <CardContent className="p-3.5">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#E5AD55]">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#B45309]">
                   7. Min Deployment
                 </p>
-                <p className="mt-1 text-sm font-black text-[#F2F4F8] truncate">
+                <p className="mt-1 text-sm font-black text-[#2D1B14] truncate">
                   {weeklyMetrics.lowestDay
                     ? `${weeklyMetrics.lowestDay.dayName.slice(0, 3)} (${weeklyMetrics.lowestDay.headcount})`
                     : "—"}
                 </p>
-                <p className="text-[10px] text-[#778292]">
+                <p className="text-[10px] text-[#8C6D5A]">
                   {weeklyMetrics.lowestDay
                     ? formatDdMmYyyy(weeklyMetrics.lowestDay.dateIso)
                     : "No data"}
@@ -1171,61 +1171,61 @@ export function WorkforceReports({
             </CardHeader>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[rgba(190,205,225,0.15)] bg-[rgba(23,28,36,0.7)] font-semibold uppercase tracking-wider text-[#A7B0BE]">
+                <thead className="border-b border-[rgba(111,78,55,0.15)] bg-[rgba(242,231,216,0.68)] font-semibold uppercase tracking-wider text-[#6F4E37]">
                   <tr>
                     <th className="px-5 py-3.5">Day &amp; Date</th>
                     <th className="px-5 py-3.5">Submission Status</th>
                     <th className="px-5 py-3.5 text-center">Full Day (1.0 MD)</th>
                     <th className="px-5 py-3.5 text-center">Half Day (0.5 MD)</th>
-                    <th className="px-5 py-3.5 text-center font-bold text-[#F2F4F8]">Headcount</th>
-                    <th className="px-5 py-3.5 text-right font-bold text-[#4B83F5]">Man-Days Equiv.</th>
+                    <th className="px-5 py-3.5 text-center font-bold text-[#2D1B14]">Headcount</th>
+                    <th className="px-5 py-3.5 text-right font-bold text-[#6D28D9]">Man-Days Equiv.</th>
                     <th className="px-5 py-3.5 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[rgba(190,205,225,0.08)]">
+                <tbody className="divide-y divide-[rgba(111,78,55,0.10)]">
                   {weeklyDailyBreakdown.map((d) => (
                     <tr
                       key={d.dateIso}
                       className={
                         d.isSubmitted
-                          ? "transition-colors hover:bg-white/[0.04]"
-                          : "bg-white/[0.01] opacity-70"
+                          ? "transition-colors hover:bg-[#6D28D9]/5"
+                          : "bg-[#F3E8D8]/35 opacity-75"
                       }
                     >
                       <td className="px-5 py-4">
-                        <span className="font-bold text-[#F2F4F8]">{d.dayName}</span>
-                        <span className="ml-2 font-mono text-[11px] text-[#A7B0BE]">
+                        <span className="font-bold text-[#2D1B14]">{d.dayName}</span>
+                        <span className="ml-2 font-mono text-[11px] text-[#6F4E37]">
                           {formatDdMmYyyy(d.dateIso)}
                         </span>
                       </td>
 
                       <td className="px-5 py-4">
                         {d.isSubmitted ? (
-                          <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-xs font-semibold text-[#39B980]">
+                          <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600/12 border border-emerald-600/25 px-2.5 py-0.5 text-xs font-semibold text-[#047857]">
                             <CheckCircle2 className="h-3.5 w-3.5" />
                             Submitted ({d.siteCount} {d.siteCount === 1 ? "site" : "sites"})
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 text-xs font-semibold text-[#E5AD55]">
+                          <span className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600/12 border border-amber-600/25 px-2.5 py-0.5 text-xs font-semibold text-[#B45309]">
                             <Clock className="h-3.5 w-3.5" />
                             Not submitted
                           </span>
                         )}
                       </td>
 
-                      <td className="px-5 py-4 text-center font-semibold text-[#39B980]">
+                      <td className="px-5 py-4 text-center font-semibold text-[#047857]">
                         {d.isSubmitted ? d.fullDay : "—"}
                       </td>
 
-                      <td className="px-5 py-4 text-center font-semibold text-[#E5AD55]">
+                      <td className="px-5 py-4 text-center font-semibold text-[#B45309]">
                         {d.isSubmitted ? d.halfDay : "—"}
                       </td>
 
-                      <td className="px-5 py-4 text-center font-bold text-[#F2F4F8]">
+                      <td className="px-5 py-4 text-center font-bold text-[#2D1B14]">
                         {d.isSubmitted ? d.headcount : "—"}
                       </td>
 
-                      <td className="px-5 py-4 text-right font-black text-[#4B83F5]">
+                      <td className="px-5 py-4 text-right font-black text-[#6D28D9]">
                         {d.isSubmitted
                           ? `${d.manDays?.toFixed(1).replace(/\.0$/, "")} MD`
                           : "—"}
@@ -1234,7 +1234,7 @@ export function WorkforceReports({
                       <td className="px-5 py-4 text-right">
                         <Link
                           href={`/attendance?date=${d.dateIso}${siteFilter ? `&siteId=${siteFilter}` : ""}`}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#4B83F5] hover:underline"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#6D28D9] hover:underline"
                         >
                           {d.isSubmitted ? "Review" : "Submit"}
                           <ExternalLink className="h-3 w-3" />
@@ -1243,22 +1243,22 @@ export function WorkforceReports({
                     </tr>
                   ))}
                 </tbody>
-                <tfoot className="border-t-2 border-[rgba(190,205,225,0.20)] bg-[rgba(23,28,36,0.85)] font-bold">
+                <tfoot className="border-t-2 border-[rgba(111,78,55,0.20)] bg-[rgba(242,231,216,0.86)] font-bold">
                   <tr>
-                    <td className="px-5 py-3 text-xs uppercase tracking-wider text-[#A7B0BE]">
+                    <td className="px-5 py-3 text-xs uppercase tracking-wider text-[#6F4E37]">
                       Weekly Total ({weeklyMetrics.submittedDaysCount} of 7 Days Active)
                     </td>
                     <td className="px-5 py-3" />
-                    <td className="px-5 py-3 text-center text-[#39B980]">
+                    <td className="px-5 py-3 text-center text-[#047857]">
                       {weeklyMetrics.totalFullDay}
                     </td>
-                    <td className="px-5 py-3 text-center text-[#E5AD55]">
+                    <td className="px-5 py-3 text-center text-[#B45309]">
                       {weeklyMetrics.totalHalfDay}
                     </td>
-                    <td className="px-5 py-3 text-center text-sm font-black text-[#F2F4F8]">
+                    <td className="px-5 py-3 text-center text-sm font-black text-[#2D1B14]">
                       {weeklyMetrics.totalAttendances}
                     </td>
-                    <td className="px-5 py-3 text-right text-sm font-black text-[#4B83F5]">
+                    <td className="px-5 py-3 text-right text-sm font-black text-[#6D28D9]">
                       {weeklyMetrics.totalManDays.toFixed(1).replace(/\.0$/, "")} MD
                     </td>
                     <td className="px-5 py-3" />
@@ -1280,17 +1280,17 @@ export function WorkforceReports({
             </CardHeader>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[rgba(190,205,225,0.15)] bg-[rgba(23,28,36,0.7)] font-semibold uppercase tracking-wider text-[#A7B0BE]">
+                <thead className="border-b border-[rgba(111,78,55,0.15)] bg-[rgba(242,231,216,0.68)] font-semibold uppercase tracking-wider text-[#6F4E37]">
                   <tr>
                     <th className="px-5 py-3.5">Craft Trade</th>
                     <th className="px-5 py-3.5 text-center">Full Day (1.0 MD)</th>
                     <th className="px-5 py-3.5 text-center">Half Day (0.5 MD)</th>
-                    <th className="px-5 py-3.5 text-center font-bold text-[#F2F4F8]">Total Headcount</th>
-                    <th className="px-5 py-3.5 text-right font-bold text-[#4B83F5]">Man-Day Equiv.</th>
+                    <th className="px-5 py-3.5 text-center font-bold text-[#2D1B14]">Total Headcount</th>
+                    <th className="px-5 py-3.5 text-right font-bold text-[#6D28D9]">Man-Day Equiv.</th>
                     <th className="px-5 py-3.5 text-right">% of Weekly Effort</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[rgba(190,205,225,0.08)]">
+                <tbody className="divide-y divide-[rgba(111,78,55,0.10)]">
                   {weeklyMetrics.categoriesArray.map((row) => {
                     const hasEffort = row.headcount > 0;
                     return (
@@ -1298,26 +1298,26 @@ export function WorkforceReports({
                         key={row.trade}
                         className={
                           hasEffort
-                            ? "transition-colors hover:bg-white/[0.04]"
+                            ? "transition-colors hover:bg-[#6D28D9]/5"
                             : "opacity-40"
                         }
                       >
-                        <td className="px-5 py-3.5 font-bold text-[#F2F4F8]">
+                        <td className="px-5 py-3.5 font-bold text-[#2D1B14]">
                           {row.trade}
                         </td>
-                        <td className="px-5 py-3.5 text-center font-semibold text-[#39B980]">
+                        <td className="px-5 py-3.5 text-center font-semibold text-[#047857]">
                           {row.fullDay}
                         </td>
-                        <td className="px-5 py-3.5 text-center font-semibold text-[#E5AD55]">
+                        <td className="px-5 py-3.5 text-center font-semibold text-[#B45309]">
                           {row.halfDay}
                         </td>
-                        <td className="px-5 py-3.5 text-center font-bold text-[#F2F4F8]">
+                        <td className="px-5 py-3.5 text-center font-bold text-[#2D1B14]">
                           {row.headcount}
                         </td>
-                        <td className="px-5 py-3.5 text-right font-black text-[#4B83F5]">
+                        <td className="px-5 py-3.5 text-right font-black text-[#6D28D9]">
                           {row.manDays.toFixed(1).replace(/\.0$/, "")} MD
                         </td>
-                        <td className="px-5 py-3.5 text-right font-mono text-xs text-[#CBD3DF]">
+                        <td className="px-5 py-3.5 text-right font-mono text-xs text-[#5D4037]">
                           {row.percentageOfManDays}%
                         </td>
                       </tr>

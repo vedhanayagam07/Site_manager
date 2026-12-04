@@ -140,13 +140,13 @@ export default function ActivityLogsPage() {
           {/* Filters */}
           <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#8C6D5A]" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search action, user, description…"
-                className="h-10 w-full rounded-lg border border-slate-300 bg-white pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
+                className="h-10 w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.78)] backdrop-blur-sm pr-3 pl-9 text-sm text-[#2D1B14] placeholder:text-[#8C6D5A] focus:border-[#6D28D9] focus:bg-[rgba(255,253,249,0.96)] focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/20"
               />
             </div>
             <Input
@@ -171,8 +171,8 @@ export default function ActivityLogsPage() {
                 onClick={() => setModuleFilter(mod)}
                 className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                   moduleFilter === mod
-                    ? "bg-[#0B1628] text-white"
-                    : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                    ? "bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] text-white shadow-xs"
+                    : "border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.72)] text-[#5D4037] hover:bg-[#F3E8D8]"
                 }`}
               >
                 {mod}
@@ -189,34 +189,34 @@ export default function ActivityLogsPage() {
               description="Either no events match your filters or your database role does not have SELECT permission on activity logs."
             />
           ) : (
-            <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+            <div className="divide-y divide-[rgba(111,78,55,0.12)] rounded-xl border border-[rgba(111,78,55,0.16)] bg-[rgba(255,250,242,0.55)]">
               {logs.map((log) => (
                 <div
                   key={log.id}
-                  className="flex flex-col justify-between gap-2 px-4 py-3.5 hover:bg-slate-50/70 sm:flex-row sm:items-center"
+                  className="flex flex-col justify-between gap-2 px-4 py-3.5 hover:bg-[#6D28D9]/5 transition-colors sm:flex-row sm:items-center"
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant="blue">{log.module}</Badge>
-                      <span className="text-sm font-semibold text-slate-900">
+                      <span className="text-sm font-semibold text-[#2D1B14]">
                         {log.action}
                       </span>
                     </div>
                     {log.description && (
-                      <p className="mt-1 text-xs text-slate-600">
+                      <p className="mt-1 text-xs text-[#5D4037]">
                         {log.description}
                       </p>
                     )}
-                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[#8C6D5A]">
                       <span>{log.user_name || "Unknown"}</span>
                       {log.old_value && log.new_value && (
-                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-600">
+                        <span className="rounded bg-[#6F4E37]/10 px-1.5 py-0.5 text-[#5D4037]">
                           {log.old_value} → {log.new_value}
                         </span>
                       )}
                     </div>
                   </div>
-                  <span className="shrink-0 text-xs text-slate-400">
+                  <span className="shrink-0 text-xs text-[#8C6D5A]">
                     {formatDisplayDateTime(log.created_at)}
                   </span>
                 </div>

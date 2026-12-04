@@ -202,13 +202,13 @@ export default function WorkersPage() {
       {/* Search & Filter */}
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative max-w-md flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#778292]" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#8C6D5A]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name, role, skill, or phone…"
-            className="h-10 w-full rounded-xl border border-[rgba(190,205,225,0.18)] bg-[#101318]/70 pr-3 pl-9 text-sm text-[#F2F4F8] placeholder:text-[#778292] focus:border-[#4B83F5] focus:bg-[#101318]/90 focus:outline-none focus:ring-2 focus:ring-[#4B83F5]/25"
+            className="h-10 w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.78)] backdrop-blur-sm pr-3 pl-9 text-sm text-[#2D1B14] placeholder:text-[#8C6D5A] focus:border-[#6D28D9] focus:bg-[rgba(255,253,249,0.96)] focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/20"
           />
         </div>
         <div className="flex gap-1.5">
@@ -219,8 +219,8 @@ export default function WorkersPage() {
               onClick={() => setStatusFilter(s)}
               className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer ${
                 statusFilter === s
-                  ? "bg-[#4B83F5] text-white border border-[#4B83F5]/40 shadow-[0_0_12px_rgba(75,131,245,0.25)]"
-                  : "border border-[rgba(190,205,225,0.18)] bg-[rgba(23,28,36,0.6)] text-[#A7B0BE] hover:bg-white/5 hover:text-[#F2F4F8]"
+                  ? "bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] text-white border border-[#6D28D9]/40 shadow-[0_4px_12px_rgba(109,40,217,0.22)]"
+                  : "border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.72)] text-[#5D4037] hover:bg-[#F3E8D8] hover:text-[#2D1B14]"
               }`}
             >
               {s}
@@ -255,7 +255,7 @@ export default function WorkersPage() {
           <Card className="hidden overflow-hidden md:block">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-[rgba(190,205,225,0.15)] bg-[rgba(23,28,36,0.7)] text-xs font-semibold uppercase tracking-wider text-[#A7B0BE]">
+                <thead className="border-b border-[rgba(111,78,55,0.15)] bg-[rgba(242,231,216,0.68)] text-xs font-semibold uppercase tracking-wider text-[#5D4037]">
                   <tr>
                     <th className="px-5 py-3.5">Worker</th>
                     <th className="px-5 py-3.5">Role / Trade</th>
@@ -273,34 +273,34 @@ export default function WorkersPage() {
                       w.assigned_site ||
                       "Unassigned";
                     return (
-                      <tr key={w.id} className="transition-colors hover:bg-white/[0.04]">
+                      <tr key={w.id} className="transition-colors hover:bg-[#6D28D9]/5">
                         <td className="px-5 py-4">
                           <Link
                             href={`/workers/${w.id}`}
-                            className="flex items-center gap-3 font-semibold text-[#F2F4F8] hover:text-[#4B83F5] transition-colors"
+                            className="flex items-center gap-3 font-semibold text-[#2D1B14] hover:text-[#6D28D9] transition-colors"
                           >
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 border border-blue-500/30 text-xs font-bold text-[#4B83F5]">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#6D28D9]/12 border border-[#6D28D9]/25 text-xs font-bold text-[#6D28D9]">
                               {w.name.slice(0, 1).toUpperCase()}
                             </span>
-                            <span className="text-sm font-semibold text-[#F2F4F8]">{w.name}</span>
+                            <span className="text-sm font-semibold text-[#2D1B14]">{w.name}</span>
                           </Link>
                         </td>
                         <td className="px-5 py-4">
                           {w.role === "Supervisor" ? (
                             <Badge variant="blue">{w.role}</Badge>
                           ) : (
-                            <span className="inline-flex items-center rounded-lg bg-white/[0.05] border border-white/[0.08] px-2.5 py-1 text-xs font-medium text-[#F2F4F8]">
+                            <span className="inline-flex items-center rounded-lg bg-[#6F4E37]/10 border border-[#6F4E37]/18 px-2.5 py-1 text-xs font-medium text-[#2D1B14]">
                               {w.role || "—"}
                             </span>
                           )}
                         </td>
-                        <td className="px-5 py-4 text-xs text-[#CBD3DF]">
+                        <td className="px-5 py-4 text-xs text-[#5D4037]">
                           {w.skill || "—"}
                         </td>
-                        <td className="px-5 py-4 text-xs font-medium text-[#F2F4F8]">
+                        <td className="px-5 py-4 text-xs font-medium text-[#2D1B14]">
                           {siteLabel}
                         </td>
-                        <td className="px-5 py-4 font-mono text-xs text-[#A7B0BE]">
+                        <td className="px-5 py-4 font-mono text-xs text-[#6F4E37]">
                           {w.phone || "—"}
                         </td>
                         <td className="px-5 py-4">
@@ -309,7 +309,7 @@ export default function WorkersPage() {
                         <td className="px-5 py-4 text-right">
                           <Link
                             href={`/workers/${w.id}`}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(190,205,225,0.18)] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-[#4B83F5] hover:bg-blue-500/15 hover:border-blue-500/30 hover:text-white transition-all"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.75)] px-3 py-1.5 text-xs font-medium text-[#5B21B6] hover:bg-[#6D28D9] hover:border-[#6D28D9] hover:text-white transition-all"
                           >
                             View
                             <ArrowRight className="h-3.5 w-3.5" />
@@ -336,34 +336,34 @@ export default function WorkersPage() {
                     <CardContent className="p-4">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/15 border border-blue-500/30 text-sm font-bold text-[#4B83F5]">
+                          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#6D28D9]/12 border border-[#6D28D9]/25 text-sm font-bold text-[#6D28D9]">
                             {w.name.slice(0, 1).toUpperCase()}
                           </div>
                           <div>
-                            <p className="text-sm font-semibold text-[#F2F4F8]">
+                            <p className="text-sm font-semibold text-[#2D1B14]">
                               {w.name}
                             </p>
-                            <p className="text-xs text-[#A7B0BE]">
+                            <p className="text-xs text-[#6F4E37]">
                               {w.role || "Worker"}
                             </p>
                           </div>
                         </div>
                         <StatusBadge status={w.status} />
                       </div>
-                      <div className="mt-3 flex flex-wrap gap-3 border-t border-[rgba(190,205,225,0.10)] pt-3 text-xs text-[#CBD3DF]">
+                      <div className="mt-3 flex flex-wrap gap-3 border-t border-[rgba(111,78,55,0.12)] pt-3 text-xs text-[#5D4037]">
                         {w.phone && (
-                          <span className="inline-flex items-center gap-1.5 font-mono text-[#A7B0BE]">
-                            <Phone className="h-3.5 w-3.5 text-[#778292]" />
+                          <span className="inline-flex items-center gap-1.5 font-mono text-[#6F4E37]">
+                            <Phone className="h-3.5 w-3.5 text-[#8C6D5A]" />
                             {w.phone}
                           </span>
                         )}
-                        <span className="inline-flex items-center gap-1.5 text-[#F2F4F8]">
-                          <Building2 className="h-3.5 w-3.5 text-[#4B83F5]" />
+                        <span className="inline-flex items-center gap-1.5 text-[#2D1B14]">
+                          <Building2 className="h-3.5 w-3.5 text-[#6D28D9]" />
                           {siteLabel}
                         </span>
                         {w.skill && (
-                          <span className="inline-flex items-center gap-1.5 text-[#CBD3DF]">
-                            <Wrench className="h-3.5 w-3.5 text-[#E5AD55]" />
+                          <span className="inline-flex items-center gap-1.5 text-[#5D4037]">
+                            <Wrench className="h-3.5 w-3.5 text-[#B45309]" />
                             {w.skill}
                           </span>
                         )}

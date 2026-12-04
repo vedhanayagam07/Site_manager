@@ -55,38 +55,38 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             key={item.id}
             role="status"
             className={cn(
-              "pointer-events-auto flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm shadow-[0_12px_36px_rgba(0,0,0,0.60)] backdrop-blur-xl animate-in slide-in-from-right-4 duration-150",
-              item.type === "success" && "border-emerald-500/30 bg-[rgba(23,28,36,0.92)] text-[#F2F4F8]",
-              item.type === "error" && "border-red-500/30 bg-[rgba(23,28,36,0.92)] text-[#F2F4F8]",
-              item.type === "warning" && "border-amber-500/30 bg-[rgba(23,28,36,0.92)] text-[#F2F4F8]",
-              item.type === "info" && "border-blue-500/30 bg-[rgba(23,28,36,0.92)] text-[#F2F4F8]"
+              "pointer-events-auto flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm shadow-[0_14px_40px_rgba(45,27,20,0.18)] backdrop-blur-2xl animate-in slide-in-from-right-4 duration-150",
+              item.type === "success" && "border-emerald-600/25 bg-[rgba(255,252,247,0.94)] text-[#2D1B14]",
+              item.type === "error" && "border-red-600/25 bg-[rgba(255,252,247,0.94)] text-[#2D1B14]",
+              item.type === "warning" && "border-amber-600/28 bg-[rgba(255,252,247,0.94)] text-[#2D1B14]",
+              item.type === "info" && "border-[#6D28D9]/25 bg-[rgba(255,252,247,0.94)] text-[#2D1B14]"
             )}
           >
             {item.type === "success" && (
-              <div className="rounded-lg bg-emerald-500/20 p-1 text-[#39B980] shrink-0">
+              <div className="rounded-lg bg-emerald-500/15 p-1 text-[#047857] shrink-0">
                 <CheckCircle2 className="h-4 w-4" />
               </div>
             )}
             {item.type === "error" && (
-              <div className="rounded-lg bg-red-500/20 p-1 text-[#E56B72] shrink-0">
+              <div className="rounded-lg bg-red-500/15 p-1 text-[#B91C1C] shrink-0">
                 <AlertCircle className="h-4 w-4" />
               </div>
             )}
             {item.type === "warning" && (
-              <div className="rounded-lg bg-amber-500/20 p-1 text-[#E5AD55] shrink-0">
+              <div className="rounded-lg bg-amber-500/15 p-1 text-[#B45309] shrink-0">
                 <AlertCircle className="h-4 w-4" />
               </div>
             )}
             {item.type === "info" && (
-              <div className="rounded-lg bg-blue-500/20 p-1 text-[#4B83F5] shrink-0">
+              <div className="rounded-lg bg-[#6D28D9]/15 p-1 text-[#6D28D9] shrink-0">
                 <Info className="h-4 w-4" />
               </div>
             )}
-            <span className="flex-1 text-xs font-medium leading-5 text-[#F2F4F8]">{item.message}</span>
+            <span className="flex-1 text-xs font-medium leading-5 text-[#2D1B14]">{item.message}</span>
             <button
               type="button"
               onClick={() => dismiss(item.id)}
-              className="rounded-lg p-1 text-[#778292] hover:bg-white/10 hover:text-white cursor-pointer transition-colors"
+              className="rounded-lg p-1 text-[#8C6D5A] hover:bg-[#6D28D9]/10 hover:text-[#5B21B6] cursor-pointer transition-colors"
               aria-label="Dismiss notification"
             >
               <X className="h-3.5 w-3.5" />
