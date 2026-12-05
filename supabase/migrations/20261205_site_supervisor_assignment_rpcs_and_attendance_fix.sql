@@ -51,13 +51,16 @@ BEGIN
       FROM pg_constraint con
       WHERE con.conrelid = 'public.supervisor_attendance'::regclass
         AND con.contype = 'c'
-        AND pg_get_constraintdef(con.oid) ~* '\bstatus\b'
+        AND pg_get_constraintdef(con.oid) ~* '\ystatus\y'
     LOOP
       EXECUTE format(
         'ALTER TABLE public.supervisor_attendance DROP CONSTRAINT IF EXISTS %I;',
         v_constraint.conname
       );
     END LOOP;
+
+    ALTER TABLE public.supervisor_attendance
+      DROP CONSTRAINT IF EXISTS supervisor_attendance_status_check;
 
     ALTER TABLE public.supervisor_attendance
       ADD CONSTRAINT supervisor_attendance_status_check
@@ -96,8 +99,8 @@ BEGIN
   RETURN QUERY
   SELECT
     up.id,
-    COALESCE(NULLIF(TRIM(up.name), ''), split_part(COALESCE(up.email, ''), '@', 1)) AS name,
-    COALESCE(up.email, '') AS email,
+    COALESCE(NULLIF(TRIM(up.name), ''), split_part(COALESCE(up.email, ''), '@', 1))::TEXT AS name,
+    COALESCE(up.email, '')::TEXT AS email,
     EXISTS (
       SELECT 1
       FROM public.site_memberships sm

@@ -305,8 +305,8 @@ BEGIN
   RETURN QUERY
   SELECT
     up.id,
-    COALESCE(NULLIF(TRIM(up.name), ''), split_part(COALESCE(up.email, ''), '@', 1)) AS name,
-    COALESCE(up.email, '') AS email,
+    COALESCE(NULLIF(TRIM(up.name), ''), split_part(COALESCE(up.email, ''), '@', 1))::TEXT AS name,
+    COALESCE(up.email, '')::TEXT AS email,
     CASE
       WHEN p_site_id IS NULL THEN EXISTS (
         SELECT 1
