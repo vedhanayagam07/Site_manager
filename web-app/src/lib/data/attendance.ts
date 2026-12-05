@@ -695,8 +695,7 @@ export async function fetchSupervisorsForSite(
   } else if (siteMembers && siteMembers.length > 0) {
     assignedSet = new Set(siteMembers.map((s) => s.user_id));
   } else {
-    // If table exists but no supervisor is assigned yet to this site, allow PM to select from active supervisors
-    assignedSet = new Set(activeSupervisors.map((s) => s.id));
+    assignedSet = new Set<string>();
   }
 
   const candidates: SupervisorSiteCandidate[] = activeSupervisors.map((p) => ({

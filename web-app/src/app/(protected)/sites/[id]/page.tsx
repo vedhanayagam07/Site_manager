@@ -16,6 +16,8 @@ import {
   Pencil,
   Undo2,
   Lock,
+  UserCheck,
+  Save,
 } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 import {
@@ -32,13 +34,24 @@ import {
 } from "@/lib/data/workers";
 import {
   fetchAttendanceRange,
+  fetchSupervisorAttendance,
+  fetchSupervisorsForSite,
+  saveSupervisorAttendance,
   upsertSiteAttendance,
+  type SupervisorSiteCandidate,
 } from "@/lib/data/attendance";
 import {
+  assignSupervisorToSite,
+  createSupervisorAccount,
+  deactivateSupervisorAssignment,
+} from "@/lib/data/supervisor-management";
+import {
   SITE_STATUSES,
+  SUPERVISOR_ATTENDANCE_STATUSES,
   type AttendanceStatus,
   type SiteAttendanceRecord,
   type SiteRecord,
+  type SupervisorAttendanceStatus,
   type WorkerRecord,
 } from "@/types/database";
 import { formatDisplayDate, getErrorMessage, todayIsoDate } from "@/lib/utils";
@@ -62,11 +75,12 @@ export default function SiteDetailPage() {
   const params = useParams();
   const router = useRouter();
   const siteId = String(params.id ?? "");
-  const { isAdmin, isPmOrAdmin, canManageSites, refreshSites } = useAuth();
+  const { user, isPmOrAdmin, canAddUsers, canManageSites, refreshSites } = useAuth();
   const toast = useToast();
 
   const [site, setSite] = useState<SiteRecord | null>(null);
   const [workers, setWorkers] = useState<WorkerRecord[]>([]);
+  const [siteSupervisors, setSiteSupervisors] = useState<SupervisorSiteCandidate[]>([]);
   const [history, setHistory] = useState<SiteAttendanceRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -76,6 +90,21 @@ export default function SiteDetailPage() {
   const [assignModalOpen, setAssignModalOpen] = useState(false);
   const [unassignedWorkers, setUnassignedWorkers] = useState<WorkerRecord[]>([]);
   const [loadingUnassigned, setLoadingUnassigned] = useState(false);
+
+  // Assign / Register Supervisor modal
+  const [supModalOpen, setSupModalOpen] = useState(false);
+  const [supModalMode, setSupModalMode] = useState<"assign" | "create">("assign");
+  const [busySupervisorId, setBusySupervisorId] = useState<string | null>(null);
+  const [newSupName, setNewSupName] = useState("");
+  const [newSupEmail, setNewSupEmail] = useState("");
+  const [newSupPassword, setNewSupPassword] = useState("");
+  const [creatingSup, setCreatingSup] = useState(false);
+
+  // Supervisor daily attendance draft
+  const [supAttDraft, setSupAttDraft] = useState<
+    Record<string, { status: SupervisorAttendanceStatus; remarks: string }>
+  >({});
+  const [savingSupAtt, setSavingSupAtt] = useState(false);
 
   // Edit site modal
   const [editOpen, setEditOpen] = useState(false);
@@ -104,31 +133,59 @@ export default function SiteDetailPage() {
       thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
       const startIso = thirtyDaysAgo.toISOString().slice(0, 10);
 
-      const [siteData, workersData, historyData] = await Promise.all([
+      const today = todayIsoDate();
+
+      const [siteData, workersData, historyData, supCandRes, supAttRes] = await Promise.all([
         fetchSiteById(siteId),
         fetchWorkers(siteId),
         fetchAttendanceRange(startIso, undefined, { siteId }),
+        isPmOrAdmin
+          ? fetchSupervisorsForSite(siteId).catch(() => ({ tableReady: true, supervisors: [] }))
+          : Promise.resolve({ tableReady: true, supervisors: [] as SupervisorSiteCandidate[] }),
+        isPmOrAdmin
+          ? fetchSupervisorAttendance(today, siteId).catch(() => ({ tableReady: true, records: [] }))
+          : Promise.resolve({ tableReady: true, records: [] }),
       ]);
 
       setSite(siteData);
       setWorkers(workersData);
       setHistory(historyData);
+      setSiteSupervisors(supCandRes.supervisors);
 
       const initialMap: Record<string, AttendanceStatus> = {};
       for (const w of workersData) {
         initialMap[w.id] = "Present";
       }
       setAttendanceMap(initialMap);
+
+      const initialSupDraft: Record<string, { status: SupervisorAttendanceStatus; remarks: string }> = {};
+      for (const sup of supCandRes.supervisors) {
+        const existing = supAttRes.records.find((r) => r.supervisor_id === sup.id);
+        initialSupDraft[sup.id] = {
+          status: existing?.status ?? "Present",
+          remarks: existing?.remarks ?? "",
+        };
+      }
+      setSupAttDraft(initialSupDraft);
     } catch (err) {
       setError(getErrorMessage(err, "Failed to load site details."));
     } finally {
       setLoading(false);
     }
-  }, [siteId]);
+  }, [isPmOrAdmin, siteId]);
 
   useEffect(() => {
     loadAll();
   }, [loadAll]);
+
+  const assignedSupervisors = useMemo(
+    () => siteSupervisors.filter((s) => s.isAssignedToSite),
+    [siteSupervisors]
+  );
+  const unassignedSupervisors = useMemo(
+    () => siteSupervisors.filter((s) => !s.isAssignedToSite),
+    [siteSupervisors]
+  );
 
   const weeklySummary = useMemo(() => {
     const weekAgo = new Date();
@@ -153,6 +210,100 @@ export default function SiteDetailPage() {
 
     return Array.from(counts.values()).sort((a, b) => b.present - a.present);
   }, [history]);
+
+  async function openSupervisorModal() {
+    setSupModalMode("assign");
+    setSupModalOpen(true);
+    try {
+      const res = await fetchSupervisorsForSite(siteId);
+      setSiteSupervisors(res.supervisors);
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Could not load supervisor directory."));
+    }
+  }
+
+  async function handleAssignSupervisor(sup: SupervisorSiteCandidate) {
+    if (!site) return;
+    setBusySupervisorId(sup.id);
+    try {
+      await assignSupervisorToSite(sup.id, site.id, site.name, sup.name);
+      toast.success(`Assigned supervisor ${sup.name} to ${site.name}.`);
+      setSupModalOpen(false);
+      await loadAll();
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to assign supervisor."));
+    } finally {
+      setBusySupervisorId(null);
+    }
+  }
+
+  async function handleRemoveSupervisor(sup: SupervisorSiteCandidate) {
+    if (!site) return;
+    setBusySupervisorId(sup.id);
+    try {
+      await deactivateSupervisorAssignment(sup.id, site.id, site.name, sup.name);
+      toast.success(`Removed supervisor ${sup.name} from ${site.name}.`);
+      await loadAll();
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to remove supervisor."));
+    } finally {
+      setBusySupervisorId(null);
+    }
+  }
+
+  async function handleCreateAndAssignSupervisor(e: React.FormEvent) {
+    e.preventDefault();
+    if (!site || !canAddUsers) return;
+    setCreatingSup(true);
+    try {
+      await createSupervisorAccount({
+        name: newSupName.trim(),
+        email: newSupEmail.trim(),
+        password: newSupPassword,
+        initialSiteId: site.id,
+      });
+      toast.success(`Created & assigned supervisor ${newSupName.trim()} to ${site.name}.`);
+      setNewSupName("");
+      setNewSupEmail("");
+      setNewSupPassword("");
+      setSupModalOpen(false);
+      await loadAll();
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to register supervisor."));
+    } finally {
+      setCreatingSup(false);
+    }
+  }
+
+  async function handleSaveSupervisorAttendance() {
+    if (!site || !isPmOrAdmin) return;
+    const eligible = assignedSupervisors.filter((s) => s.id !== user?.id);
+    if (eligible.length === 0) {
+      toast.info("No eligible assigned supervisors to mark.");
+      return;
+    }
+    const today = todayIsoDate();
+    setSavingSupAtt(true);
+    try {
+      await saveSupervisorAttendance(
+        eligible.map((s) => ({
+          supervisorId: s.id,
+          supervisorName: s.name,
+          siteId: site.id,
+          siteName: site.name,
+          dateStr: today,
+          status: supAttDraft[s.id]?.status ?? "Present",
+          remarks: supAttDraft[s.id]?.remarks ?? "",
+        }))
+      );
+      toast.success(`Saved today's attendance for ${eligible.length} supervisor(s).`);
+      await loadAll();
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to save supervisor attendance."));
+    } finally {
+      setSavingSupAtt(false);
+    }
+  }
 
   async function openAssignModal() {
     setAssignModalOpen(true);
@@ -360,10 +511,16 @@ export default function SiteDetailPage() {
 
             <div className="flex flex-wrap items-center gap-2">
               {isPmOrAdmin && (
-                <Button variant="outline" size="sm" onClick={openAssignModal}>
-                  <UserPlus className="h-3.5 w-3.5" />
-                  Assign Worker
-                </Button>
+                <>
+                  <Button variant="outline" size="sm" onClick={openSupervisorModal}>
+                    <UserCheck className="h-3.5 w-3.5" />
+                    Assign Supervisor
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={openAssignModal}>
+                    <UserPlus className="h-3.5 w-3.5" />
+                    Assign Worker
+                  </Button>
+                </>
               )}
               {canManageSites && (
                 <>
@@ -422,7 +579,7 @@ export default function SiteDetailPage() {
       <div className="mb-5 flex flex-wrap gap-1.5 border-b border-[rgba(111,78,55,0.16)] pb-3">
         {(
           [
-            { id: "workers", label: `Assigned Workers (${workers.length})` },
+            { id: "workers", label: `Team (${assignedSupervisors.length + workers.length})` },
             { id: "mark", label: "Mark Attendance Today" },
             { id: "history", label: `Attendance History (${history.length})` },
             { id: "weekly", label: "Weekly Summary" },
@@ -443,18 +600,76 @@ export default function SiteDetailPage() {
         ))}
       </div>
 
-      {/* Tab 1: Assigned Workers */}
+      {/* Tab 1: Assigned Supervisors & Workers */}
       {activeTab === "workers" && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Assigned Workers</CardTitle>
-            {isPmOrAdmin && (
-              <Button size="sm" variant="outline" onClick={openAssignModal}>
-                <UserPlus className="h-3.5 w-3.5" />
-                Assign Worker
-              </Button>
-            )}
-          </CardHeader>
+        <div className="space-y-6">
+          {isPmOrAdmin && (
+            <Card>
+              <CardHeader>
+                <div>
+                  <CardTitle>Site Supervisors ({assignedSupervisors.length})</CardTitle>
+                </div>
+                <Button size="sm" variant="outline" onClick={openSupervisorModal}>
+                  <UserCheck className="h-3.5 w-3.5" />
+                  Assign Supervisor
+                </Button>
+              </CardHeader>
+              <CardContent className="p-0">
+                {assignedSupervisors.length === 0 ? (
+                  <div className="p-6 text-center text-xs text-[#8C6D5A]">
+                    No supervisors assigned to this site yet.{" "}
+                    <button
+                      type="button"
+                      onClick={openSupervisorModal}
+                      className="font-semibold text-[#6D28D9] underline cursor-pointer"
+                    >
+                      Assign Supervisor
+                    </button>{" "}
+                    to track daily personal attendance for this site.
+                  </div>
+                ) : (
+                  <div className="divide-y divide-[rgba(111,78,55,0.12)]">
+                    {assignedSupervisors.map((sup) => (
+                      <div
+                        key={sup.id}
+                        className="flex items-center justify-between gap-3 px-5 py-3.5"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-[#2D1B14]">
+                            {sup.name}
+                          </p>
+                          <p className="truncate text-xs text-[#6F4E37]">{sup.email}</p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Badge variant="blue">Supervisor</Badge>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            disabled={busySupervisorId === sup.id}
+                            onClick={() => handleRemoveSupervisor(sup)}
+                            title="Remove supervisor from site"
+                          >
+                            <UserMinus className="h-4 w-4 text-red-600" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Assigned Workers ({workers.length})</CardTitle>
+              {isPmOrAdmin && (
+                <Button size="sm" variant="outline" onClick={openAssignModal}>
+                  <UserPlus className="h-3.5 w-3.5" />
+                  Assign Worker
+                </Button>
+              )}
+            </CardHeader>
           <CardContent className="p-0">
             {workers.length === 0 ? (
               <div className="p-8 text-center text-xs text-[#8C6D5A]">
@@ -503,21 +718,150 @@ export default function SiteDetailPage() {
             )}
           </CardContent>
         </Card>
+        </div>
       )}
 
       {/* Tab 2: Quick Mark Attendance */}
       {activeTab === "mark" && (
-        <Card>
-          <CardHeader>
-            <div>
-              <CardTitle>Mark Named Attendance — {formatDisplayDate(todayIsoDate())}</CardTitle>
-            </div>
-            <Link href="/attendance">
-              <Button size="sm" variant="outline">
-                Category Headcount Mode
-              </Button>
-            </Link>
-          </CardHeader>
+        <div className="space-y-6">
+          {isPmOrAdmin && (
+            <Card>
+              <CardHeader>
+                <div>
+                  <CardTitle>Site Supervisors Attendance — {formatDisplayDate(todayIsoDate())}</CardTitle>
+                </div>
+                <Button size="sm" variant="outline" onClick={openSupervisorModal}>
+                  <UserCheck className="h-3.5 w-3.5" />
+                  Assign Supervisor
+                </Button>
+              </CardHeader>
+              <CardContent>
+                {assignedSupervisors.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-[rgba(111,78,55,0.24)] bg-[rgba(255,250,242,0.55)] p-5 text-center text-xs text-[#6F4E37]">
+                    No supervisors assigned to this site yet.{" "}
+                    <button
+                      type="button"
+                      onClick={openSupervisorModal}
+                      className="font-semibold text-[#6D28D9] underline cursor-pointer"
+                    >
+                      Assign a Supervisor
+                    </button>{" "}
+                    to mark their daily attendance here.
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {assignedSupervisors.map((sup) => {
+                      const isSelf = sup.id === user?.id;
+                      const current = supAttDraft[sup.id]?.status ?? "Present";
+                      const remarks = supAttDraft[sup.id]?.remarks ?? "";
+
+                      return (
+                        <div
+                          key={sup.id}
+                          className="flex flex-col justify-between gap-3 rounded-xl border border-[rgba(111,78,55,0.16)] bg-[rgba(255,250,242,0.62)] p-3.5 sm:flex-row sm:items-center"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <p className="truncate text-sm font-semibold text-[#2D1B14]">
+                                {sup.name}
+                              </p>
+                              <Badge variant="blue">Assigned Supervisor</Badge>
+                            </div>
+                            <p className="truncate text-xs text-[#6F4E37]">{sup.email}</p>
+                          </div>
+
+                          {isSelf ? (
+                            <div className="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-700 border border-amber-200">
+                              <Lock className="h-3.5 w-3.5" />
+                              Self-marking prohibited
+                            </div>
+                          ) : (
+                            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                              <div className="flex flex-wrap gap-1.5">
+                                {SUPERVISOR_ATTENDANCE_STATUSES.map((st) => {
+                                  const active = current === st;
+                                  const activeCls =
+                                    st === "Present"
+                                      ? "bg-emerald-600 text-white border-emerald-600"
+                                      : st === "Half Day"
+                                      ? "bg-amber-500 text-white border-amber-500"
+                                      : st === "Absent"
+                                      ? "bg-red-600 text-white border-red-600"
+                                      : "bg-purple-600 text-white border-purple-600";
+                                  return (
+                                    <button
+                                      key={st}
+                                      type="button"
+                                      onClick={() =>
+                                        setSupAttDraft((prev) => ({
+                                          ...prev,
+                                          [sup.id]: {
+                                            status: st,
+                                            remarks: prev[sup.id]?.remarks ?? "",
+                                          },
+                                        }))
+                                      }
+                                      className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                                        active
+                                          ? activeCls
+                                          : "border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.72)] text-[#5D4037] hover:bg-[#F3E8D8]"
+                                      }`}
+                                    >
+                                      {st}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                              <input
+                                type="text"
+                                placeholder="Remarks (optional)"
+                                value={remarks}
+                                onChange={(e) =>
+                                  setSupAttDraft((prev) => ({
+                                    ...prev,
+                                    [sup.id]: {
+                                      status: prev[sup.id]?.status ?? "Present",
+                                      remarks: e.target.value,
+                                    },
+                                  }))
+                                }
+                                className="h-8 rounded-lg border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] px-2.5 text-xs text-[#2D1B14] placeholder:text-[#8C6D5A] focus:border-[#6D28D9] focus:outline-none"
+                              />
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+
+                    {assignedSupervisors.some((s) => s.id !== user?.id) && (
+                      <div className="pt-2">
+                        <Button
+                          onClick={handleSaveSupervisorAttendance}
+                          loading={savingSupAtt}
+                          className="w-full sm:w-auto"
+                        >
+                          <Save className="h-4 w-4" />
+                          Save Supervisor Attendance
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          <Card>
+            <CardHeader>
+              <div>
+                <CardTitle>Permanent Site Workers — {formatDisplayDate(todayIsoDate())}</CardTitle>
+              </div>
+              <Link href="/attendance">
+                <Button size="sm" variant="outline">
+                  Category Headcount Mode
+                </Button>
+              </Link>
+            </CardHeader>
           <CardContent>
             {workers.length === 0 ? (
               <EmptyState
@@ -601,6 +945,7 @@ export default function SiteDetailPage() {
             )}
           </CardContent>
         </Card>
+        </div>
       )}
 
       {/* Tab 3: History */}
@@ -683,6 +1028,124 @@ export default function SiteDetailPage() {
           </CardContent>
         </Card>
       )}
+
+      {/* Assign / Register Supervisor Modal */}
+      <Modal
+        open={supModalOpen}
+        onClose={() => setSupModalOpen(false)}
+        title={`Manage Supervisors — ${site.name}`}
+        description={
+          canAddUsers
+            ? "Assign an existing supervisor or create a new supervisor account directly for this site."
+            : "Select an active supervisor to deploy to this site."
+        }
+      >
+        {canAddUsers && (
+          <div className="mb-4 flex gap-2 border-b border-[rgba(111,78,55,0.14)] pb-3">
+            <button
+              type="button"
+              onClick={() => setSupModalMode("assign")}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                supModalMode === "assign"
+                  ? "bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] text-white"
+                  : "border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.75)] text-[#5D4037]"
+              }`}
+            >
+              Assign Existing ({unassignedSupervisors.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setSupModalMode("create")}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                supModalMode === "create"
+                  ? "bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] text-white"
+                  : "border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.75)] text-[#5D4037]"
+              }`}
+            >
+              + Create &amp; Assign New
+            </button>
+          </div>
+        )}
+
+        {supModalMode === "create" && canAddUsers ? (
+          <form onSubmit={handleCreateAndAssignSupervisor} className="space-y-3.5">
+            <Input
+              label="Full Name *"
+              required
+              placeholder="e.g. Ramesh Kumar"
+              value={newSupName}
+              onChange={(e) => setNewSupName(e.target.value)}
+            />
+            <Input
+              label="Email Address *"
+              type="email"
+              required
+              placeholder="supervisor@tsrbuilders.com"
+              value={newSupEmail}
+              onChange={(e) => setNewSupEmail(e.target.value)}
+            />
+            <Input
+              label="Temporary Password (min 8 chars) *"
+              type="password"
+              required
+              minLength={8}
+              placeholder="••••••••"
+              value={newSupPassword}
+              onChange={(e) => setNewSupPassword(e.target.value)}
+            />
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="outline" onClick={() => setSupModalOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" loading={creatingSup}>
+                Create &amp; Assign Supervisor
+              </Button>
+            </div>
+          </form>
+        ) : unassignedSupervisors.length === 0 ? (
+          <div className="space-y-3 py-4 text-center text-xs text-[#6F4E37]">
+            <p>
+              No unassigned active supervisor login accounts are available.
+            </p>
+            {canAddUsers ? (
+              <Button size="sm" onClick={() => setSupModalMode("create")}>
+                Create &amp; Assign New Supervisor
+              </Button>
+            ) : (
+              <p className="text-[11px] text-[#8C6D5A]">
+                Ask an Administrator to register a supervisor login account, or add a field supervisor in{" "}
+                <Link href="/workers" className="font-semibold text-[#6D28D9] underline">
+                  Workers
+                </Link>
+                .
+              </p>
+            )}
+          </div>
+        ) : (
+          <div className="divide-y divide-[rgba(111,78,55,0.12)] max-h-80 overflow-y-auto">
+            {unassignedSupervisors.map((sup) => (
+              <div
+                key={sup.id}
+                className="flex items-center justify-between gap-3 py-3"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-[#2D1B14]">
+                    {sup.name}
+                  </p>
+                  <p className="truncate text-xs text-[#6F4E37]">{sup.email}</p>
+                </div>
+                <Button
+                  size="sm"
+                  loading={busySupervisorId === sup.id}
+                  onClick={() => handleAssignSupervisor(sup)}
+                >
+                  Assign
+                </Button>
+              </div>
+            ))}
+          </div>
+        )}
+      </Modal>
 
       {/* Assign Worker Modal */}
       <Modal

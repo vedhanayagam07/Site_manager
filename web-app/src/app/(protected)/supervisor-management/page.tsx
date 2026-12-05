@@ -347,7 +347,7 @@ export default function SupervisorManagementPage() {
 
       {/* 2. Metrics Bar */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.60)] backdrop-blur-xl p-5">
+        <div className="rounded-2xl border border-[rgba(111,78,55,0.16)] bg-[rgba(255,252,247,0.72)] backdrop-blur-xl p-5 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-[#6F4E37]">Active Sites</span>
             <Building2 className="h-4 w-4 text-[#6D28D9]" />
@@ -356,7 +356,7 @@ export default function SupervisorManagementPage() {
           <p className="mt-1 text-[11px] text-[#8C6D5A]">Automatically dynamically tracked</p>
         </div>
 
-        <div className="rounded-2xl border border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.60)] backdrop-blur-xl p-5">
+        <div className="rounded-2xl border border-[rgba(111,78,55,0.16)] bg-[rgba(255,252,247,0.72)] backdrop-blur-xl p-5 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-[#6F4E37]">Active Supervisors</span>
             <Users className="h-4 w-4 text-[#39B980]" />
@@ -365,7 +365,7 @@ export default function SupervisorManagementPage() {
           <p className="mt-1 text-[11px] text-[#8C6D5A]">Registered supervisor accounts</p>
         </div>
 
-        <div className="rounded-2xl border border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.60)] backdrop-blur-xl p-5">
+        <div className="rounded-2xl border border-[rgba(111,78,55,0.16)] bg-[rgba(255,252,247,0.72)] backdrop-blur-xl p-5 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-[#6F4E37]">Active Site Deployments</span>
             <CheckCircle2 className="h-4 w-4 text-[#E5AD55]" />
@@ -399,7 +399,7 @@ export default function SupervisorManagementPage() {
               return (
                 <div
                   key={site.id}
-                  className="flex flex-col justify-between rounded-2xl border border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.60)] backdrop-blur-xl p-5 transition-all hover:border-[rgba(220,230,245,0.22)]"
+                  className="flex flex-col justify-between rounded-2xl border border-[rgba(111,78,55,0.16)] bg-[rgba(255,252,247,0.74)] backdrop-blur-xl p-5 shadow-xs transition-all hover:border-[rgba(109,40,217,0.32)]"
                 >
                   <div>
                     {/* Site Header */}
@@ -407,7 +407,7 @@ export default function SupervisorManagementPage() {
                       <div>
                         <div className="flex items-center gap-2">
                           <h3 className="text-sm font-semibold text-[#2D1B14]">{site.name}</h3>
-                          <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400">
+                          <span className="inline-flex items-center rounded-full border border-emerald-600/25 bg-emerald-500/12 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
                             Active
                           </span>
                         </div>
@@ -431,7 +431,7 @@ export default function SupervisorManagementPage() {
                     </div>
 
                     {/* Assigned Supervisors List */}
-                    <div className="mt-4 border-t border-[rgba(190,205,225,0.12)] pt-3.5">
+                    <div className="mt-4 border-t border-[rgba(111,78,55,0.12)] pt-3.5">
                       <p className="text-[11px] font-medium text-[#8C6D5A] uppercase tracking-wider">
                         Deployed Supervisors ({assignedSups.length})
                       </p>
@@ -447,7 +447,7 @@ export default function SupervisorManagementPage() {
                             return (
                               <div
                                 key={sup.id}
-                                className="flex items-center justify-between rounded-xl border border-[rgba(190,205,225,0.10)] bg-[rgba(23,28,36,0.60)] px-3 py-2 text-xs"
+                                className="flex items-center justify-between rounded-xl border border-[rgba(111,78,55,0.14)] bg-[rgba(247,237,223,0.72)] px-3 py-2 text-xs"
                               >
                                 <div>
                                   <p className="font-medium text-[#2D1B14]">{sup.name}</p>
@@ -497,7 +497,7 @@ export default function SupervisorManagementPage() {
           </p>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-[rgba(190,205,225,0.15)] bg-[rgba(35,42,53,0.60)] backdrop-blur-xl">
+        <div className="overflow-hidden rounded-2xl border border-[rgba(111,78,55,0.16)] bg-[rgba(255,252,247,0.74)] backdrop-blur-xl shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
@@ -520,11 +520,11 @@ export default function SupervisorManagementPage() {
                   supervisors.map((sup) => {
                     const assignedSiteNames = supervisorSitesMap.get(sup.id) || [];
                     return (
-                      <tr key={sup.id} className="hover:bg-[rgba(45,53,65,0.30)] transition-colors">
+                      <tr key={sup.id} className="hover:bg-[#F3E8D8]/45 transition-colors">
                         <td className="py-3.5 px-4 font-medium">{sup.name}</td>
                         <td className="py-3.5 px-4 text-[#6F4E37]">{sup.email}</td>
                         <td className="py-3.5 px-4">
-                          <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400">
+                          <span className="inline-flex items-center rounded-full border border-emerald-600/25 bg-emerald-500/12 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
                             Active
                           </span>
                         </td>
@@ -734,7 +734,7 @@ export default function SupervisorManagementPage() {
 
               <div className="rounded-xl border border-[rgba(111,78,55,0.16)] bg-[rgba(242,231,216,0.58)] p-3 text-[11px] text-[#5D4037]">
                 <p>
-                  Assigning a supervisor establishes an active link in <code className="text-amber-400">site_memberships</code> with <code className="text-emerald-400">is_active = true</code>.
+                  Assigning a supervisor establishes an active link in <code className="font-semibold text-[#6D28D9]">site_memberships</code> with <code className="font-semibold text-emerald-700">is_active = true</code>.
                 </p>
               </div>
 

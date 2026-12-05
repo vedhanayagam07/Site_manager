@@ -105,11 +105,46 @@ async function invokeSupervisorFunction<T>(body: Record<string, unknown>): Promi
   return data as T;
 }
 
+function isMissingRpcFunctionError(
+  err: { code?: string; message?: string } | null | undefined
+): boolean {
+  if (!err) return false;
+  const code = String(err.code ?? "");
+  const msg = String(err.message ?? "").toLowerCase();
+  return (
+    code === "42883" ||
+    code === "PGRST202" ||
+    msg.includes("could not find the function") ||
+    msg.includes("does not exist")
+  );
+}
+
 /**
  * Fetches all active sites, active supervisors, and active site assignments.
- * Uses authoritative server-side Edge Function to guarantee strict data filtering.
+ * Prefers Postgres SECURITY DEFINER RPC (zero Edge Function CORS risk) with
+ * automatic fallback to admin-manage-user Edge Function.
  */
 export async function fetchSupervisorManagementData(): Promise<SupervisorManagementData> {
+  const supabase = createClient();
+  const { data: rpcData, error: rpcErr } = await supabase.rpc(
+    "get_supervisor_management_directory"
+  );
+
+  if (!rpcErr && rpcData && typeof rpcData === "object") {
+    const parsed = rpcData as Partial<SupervisorManagementData>;
+    return {
+      sites: (parsed.sites ?? []) as SiteRecord[],
+      supervisors: (parsed.supervisors ?? []) as UserProfile[],
+      memberships: (parsed.memberships ?? []) as SiteMembershipRecord[],
+    };
+  }
+
+  if (rpcErr && !isMissingRpcFunctionError(rpcErr)) {
+    throw new SupervisorManagementError(
+      rpcErr.message || "Failed to load supervisor directory."
+    );
+  }
+
   const res = await invokeSupervisorFunction<SupervisorManagementData>({
     action: "list_supervisor_management_data",
   });
@@ -161,11 +196,24 @@ export async function assignSupervisorToSite(
   siteName?: string,
   supervisorName?: string
 ): Promise<void> {
-  await invokeSupervisorFunction({
-    action: "assign_supervisor_to_site",
-    supervisorId,
-    siteId,
+  const supabase = createClient();
+  const { error: rpcErr } = await supabase.rpc("assign_supervisor_to_site_rpc", {
+    p_site_id: siteId,
+    p_supervisor_id: supervisorId,
   });
+
+  if (rpcErr) {
+    if (!isMissingRpcFunctionError(rpcErr)) {
+      throw new SupervisorManagementError(
+        rpcErr.message || "Failed to assign supervisor to site."
+      );
+    }
+    await invokeSupervisorFunction({
+      action: "assign_supervisor_to_site",
+      supervisorId,
+      siteId,
+    });
+  }
 
   await logActivity({
     action: "Supervisor Assigned",
@@ -184,11 +232,25 @@ export async function deactivateSupervisorAssignment(
   siteName?: string,
   supervisorName?: string
 ): Promise<void> {
-  await invokeSupervisorFunction({
-    action: "deactivate_supervisor_assignment",
-    supervisorId,
-    siteId,
+  const supabase = createClient();
+  const { error: rpcErr } = await supabase.rpc("remove_supervisor_from_site_rpc", {
+    p_membership_id: null,
+    p_site_id: siteId,
+    p_supervisor_id: supervisorId,
   });
+
+  if (rpcErr) {
+    if (!isMissingRpcFunctionError(rpcErr)) {
+      throw new SupervisorManagementError(
+        rpcErr.message || "Failed to remove supervisor assignment."
+      );
+    }
+    await invokeSupervisorFunction({
+      action: "deactivate_supervisor_assignment",
+      supervisorId,
+      siteId,
+    });
+  }
 
   await logActivity({
     action: "Supervisor Assignment Deactivated",

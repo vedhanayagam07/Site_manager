@@ -22,7 +22,7 @@ async function invokeAdminFunction<T>(body: Record<string, unknown>): Promise<T>
       error.message?.includes("not found")
     ) {
       throw new Error(
-        "Edge Function 'admin-manage-user' is not deployed to Supabase project yrgsgjiqijccunisqzqz. Please deploy it with: supabase functions deploy admin-manage-user --project-ref yrgsgjiqijccunisqzqz"
+        "Unable to reach Edge Function 'admin-manage-user' (may not be deployed to Supabase project yrgsgjiqijccunisqzqz or ALLOWED_ORIGINS may need your site URL)."
       );
     }
     if (details && typeof details.json === "function") {
@@ -57,7 +57,8 @@ export async function checkAdminFunctionHealth(): Promise<{ ready: boolean; erro
       if (details?.status === 404 || error.message?.includes("Failed to send a request")) {
         return {
           ready: false,
-          error: "Edge Function 'admin-manage-user' is not deployed to Supabase project yrgsgjiqijccunisqzqz.",
+          error:
+            "Edge Function 'admin-manage-user' is unreachable (check deployment or ALLOWED_ORIGINS for this domain).",
         };
       }
     }
