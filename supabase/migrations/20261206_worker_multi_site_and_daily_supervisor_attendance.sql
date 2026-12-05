@@ -29,6 +29,33 @@ CREATE INDEX IF NOT EXISTS idx_worker_site_assignments_worker
 CREATE INDEX IF NOT EXISTS idx_worker_site_assignments_site
   ON public.worker_site_assignments (site_id);
 
+-- Reconcile columns & unique constraint if worker_site_assignments already existed
+DO $$
+BEGIN
+  IF to_regclass('public.worker_site_assignments') IS NOT NULL THEN
+    ALTER TABLE public.worker_site_assignments
+      ADD COLUMN IF NOT EXISTS id UUID DEFAULT gen_random_uuid();
+    ALTER TABLE public.worker_site_assignments
+      ADD COLUMN IF NOT EXISTS worker_id UUID REFERENCES public.workers(id) ON DELETE CASCADE;
+    ALTER TABLE public.worker_site_assignments
+      ADD COLUMN IF NOT EXISTS site_id UUID REFERENCES public.sites(id) ON DELETE CASCADE;
+    ALTER TABLE public.worker_site_assignments
+      ADD COLUMN IF NOT EXISTS assigned_by UUID REFERENCES auth.users(id);
+    ALTER TABLE public.worker_site_assignments
+      ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+
+    -- Remove any duplicate (worker_id, site_id) rows before enforcing uniqueness
+    DELETE FROM public.worker_site_assignments a
+    USING public.worker_site_assignments b
+    WHERE a.ctid < b.ctid
+      AND a.worker_id = b.worker_id
+      AND a.site_id = b.site_id;
+  END IF;
+END $$;
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_worker_site_assignments_worker_site_uniq
+  ON public.worker_site_assignments (worker_id, site_id);
+
 -- Backfill existing single-site worker assignments idempotently
 DO $$
 BEGIN
@@ -38,7 +65,12 @@ BEGIN
     FROM public.workers w
     JOIN public.sites s ON s.id = w.site_id
     WHERE w.site_id IS NOT NULL
-    ON CONFLICT (worker_id, site_id) DO NOTHING;
+      AND NOT EXISTS (
+        SELECT 1
+        FROM public.worker_site_assignments wsa
+        WHERE wsa.worker_id = w.id
+          AND wsa.site_id = w.site_id
+      );
   END IF;
 END $$;
 
@@ -163,7 +195,12 @@ BEGIN
     INSERT INTO public.worker_site_assignments (worker_id, site_id, assigned_by)
     SELECT p_worker_id, s_id, auth.uid()
     FROM unnest(v_valid_site_ids) AS s_id
-    ON CONFLICT (worker_id, site_id) DO NOTHING;
+    WHERE NOT EXISTS (
+      SELECT 1
+      FROM public.worker_site_assignments wsa
+      WHERE wsa.worker_id = p_worker_id
+        AND wsa.site_id = s_id
+    );
 
     v_primary_site_id := v_valid_site_ids[1];
     v_assigned_site_text := array_to_string(v_site_names, ', ');
