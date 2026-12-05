@@ -176,8 +176,18 @@ export interface CreateSupervisorInput {
  * Creates a new supervisor account and optionally assigns them to an active site.
  * Server strictly forces role = 'supervisor'.
  */
-export async function createSupervisorAccount(input: CreateSupervisorInput): Promise<void> {
-  await invokeSupervisorFunction({
+export async function createSupervisorAccount(
+  input: CreateSupervisorInput
+): Promise<{
+  success: boolean;
+  userId?: string;
+  message?: string;
+}> {
+  const res = await invokeSupervisorFunction<{
+    success: boolean;
+    userId?: string;
+    message?: string;
+  }>({
     action: "create_user",
     email: input.email.trim().toLowerCase(),
     password: input.password,
@@ -192,6 +202,8 @@ export async function createSupervisorAccount(input: CreateSupervisorInput): Pro
     module: "Supervisor Management",
     description: `Created supervisor ${input.name} (${input.email})${input.initialSiteId ? " with initial site assignment" : ""}`,
   });
+
+  return res;
 }
 
 /**

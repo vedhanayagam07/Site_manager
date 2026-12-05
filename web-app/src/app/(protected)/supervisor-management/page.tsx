@@ -10,6 +10,7 @@ import {
   RefreshCw,
   Plus,
   CheckCircle2,
+  Check,
   X,
   ExternalLink,
   Lock,
@@ -46,12 +47,15 @@ export default function SupervisorManagementPage() {
   const [createName, setCreateName] = useState("");
   const [createEmail, setCreateEmail] = useState("");
   const [createPassword, setCreatePassword] = useState("");
-  const [createInitialSiteId, setCreateInitialSiteId] = useState("");
+  const [createInitialSiteIds, setCreateInitialSiteIds] = useState<string[]>([]);
   const [creating, setCreating] = useState(false);
 
   // Assign form state
+  const [assignMode, setAssignMode] = useState<"by_supervisor" | "by_site">("by_supervisor");
   const [assignSupervisorId, setAssignSupervisorId] = useState("");
+  const [assignSupervisorIds, setAssignSupervisorIds] = useState<string[]>([]);
   const [assignSiteId, setAssignSiteId] = useState("");
+  const [assignSiteIds, setAssignSiteIds] = useState<string[]>([]);
   const [assigning, setAssigning] = useState(false);
 
   // Deactivate action state
@@ -121,6 +125,30 @@ export default function SupervisorManagementPage() {
     return map;
   }, [supervisors, memberships, sites]);
 
+  function toggleIdInList(list: string[], id: string): string[] {
+    return list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+  }
+
+  function openDeployForSupervisor(supervisorId: string) {
+    setAssignMode("by_supervisor");
+    setAssignSupervisorId(supervisorId);
+    const currentSiteIds = supervisorId
+      ? memberships.filter((m) => m.user_id === supervisorId).map((m) => m.site_id)
+      : [];
+    setAssignSiteIds(Array.from(new Set(currentSiteIds)));
+    setShowAssignModal(true);
+  }
+
+  function openAssignForSite(siteId: string) {
+    setAssignMode("by_site");
+    setAssignSiteId(siteId);
+    const currentSupIds = siteId
+      ? memberships.filter((m) => m.site_id === siteId).map((m) => m.user_id)
+      : [];
+    setAssignSupervisorIds(Array.from(new Set(currentSupIds)));
+    setShowAssignModal(true);
+  }
+
   async function handleCreateSupervisor(e: React.FormEvent) {
     e.preventDefault();
     if (!createName.trim() || !createEmail.trim() || !createPassword) {
@@ -134,19 +162,58 @@ export default function SupervisorManagementPage() {
 
     setCreating(true);
     try {
-      await createSupervisorAccount({
+      const created = await createSupervisorAccount({
         name: createName,
         email: createEmail,
         password: createPassword,
-        initialSiteId: createInitialSiteId || undefined,
+        initialSiteId: createInitialSiteIds[0] || undefined,
       });
 
-      toast.success(`Supervisor ${createName.trim()} created successfully!`);
+      let extraFailures = 0;
+      if (createInitialSiteIds.length > 1) {
+        let supId = created.userId;
+        if (!supId) {
+          const fresh = await fetchSupervisorManagementData().catch(() => null);
+          const match = fresh?.supervisors.find(
+            (s) => s.email.toLowerCase() === createEmail.trim().toLowerCase()
+          );
+          supId = match?.id;
+        }
+        if (supId) {
+          for (const extraSiteId of createInitialSiteIds.slice(1)) {
+            const targetSite = sites.find((s) => s.id === extraSiteId);
+            try {
+              await assignSupervisorToSite(
+                supId,
+                extraSiteId,
+                targetSite?.name,
+                createName.trim()
+              );
+            } catch {
+              extraFailures += 1;
+            }
+          }
+        } else {
+          extraFailures = createInitialSiteIds.length - 1;
+        }
+      }
+
+      if (extraFailures > 0) {
+        toast.error(
+          `Supervisor ${createName.trim()} created, but ${extraFailures} additional site assignment(s) failed.`
+        );
+      } else if (createInitialSiteIds.length > 0) {
+        toast.success(
+          `Supervisor ${createName.trim()} created and assigned to ${createInitialSiteIds.length} site${createInitialSiteIds.length === 1 ? "" : "s"}!`
+        );
+      } else {
+        toast.success(`Supervisor ${createName.trim()} created successfully!`);
+      }
       setShowCreateModal(false);
       setCreateName("");
       setCreateEmail("");
       setCreatePassword("");
-      setCreateInitialSiteId("");
+      setCreateInitialSiteIds([]);
       await loadData();
     } catch (err) {
       const isPartialFailure = Boolean(
@@ -177,7 +244,7 @@ export default function SupervisorManagementPage() {
         setCreateName("");
         setCreateEmail("");
         setCreatePassword("");
-        setCreateInitialSiteId("");
+        setCreateInitialSiteIds([]);
         await loadData();
       } else {
         toast.error(getErrorMessage(err, "Failed to create supervisor account."));
@@ -189,31 +256,136 @@ export default function SupervisorManagementPage() {
 
   async function handleAssignSupervisor(e: React.FormEvent) {
     e.preventDefault();
-    if (!assignSupervisorId || !assignSiteId) {
-      toast.error("Please select both a supervisor and a construction site.");
+    if (assignMode === "by_supervisor") {
+      if (!assignSupervisorId) {
+        toast.error("Please select an active supervisor.");
+        return;
+      }
+      setAssigning(true);
+      try {
+        const targetSup = supervisors.find((s) => s.id === assignSupervisorId);
+        const prevSiteIds = Array.from(
+          new Set(
+            memberships
+              .filter((m) => m.user_id === assignSupervisorId)
+              .map((m) => m.site_id)
+          )
+        );
+        const toAdd = assignSiteIds.filter((id) => !prevSiteIds.includes(id));
+        const toRemove = prevSiteIds.filter((id) => !assignSiteIds.includes(id));
+        let failures = 0;
+
+        for (const siteId of toAdd) {
+          const targetSite = sites.find((s) => s.id === siteId);
+          try {
+            await assignSupervisorToSite(
+              assignSupervisorId,
+              siteId,
+              targetSite?.name,
+              targetSup?.name
+            );
+          } catch {
+            failures += 1;
+          }
+        }
+
+        for (const siteId of toRemove) {
+          const targetSite = sites.find((s) => s.id === siteId);
+          try {
+            await deactivateSupervisorAssignment(
+              assignSupervisorId,
+              siteId,
+              targetSite?.name,
+              targetSup?.name
+            );
+          } catch {
+            failures += 1;
+          }
+        }
+
+        if (failures > 0) {
+          toast.error(`${failures} site assignment update(s) failed.`);
+        } else {
+          toast.success(
+            `Updated site assignments for ${targetSup?.name || "Supervisor"} (${assignSiteIds.length} active site${assignSiteIds.length === 1 ? "" : "s"}).`
+          );
+        }
+        setShowAssignModal(false);
+        setAssignSupervisorId("");
+        setAssignSupervisorIds([]);
+        setAssignSiteId("");
+        setAssignSiteIds([]);
+        await loadData();
+      } catch (err) {
+        toast.error(getErrorMessage(err, "Failed to update supervisor assignments."));
+      } finally {
+        setAssigning(false);
+      }
+      return;
+    }
+
+    if (!assignSiteId) {
+      toast.error("Please select a construction site.");
       return;
     }
 
     setAssigning(true);
     try {
       const targetSite = sites.find((s) => s.id === assignSiteId);
-      const targetSup = supervisors.find((s) => s.id === assignSupervisorId);
-      await assignSupervisorToSite(
-        assignSupervisorId,
-        assignSiteId,
-        targetSite?.name,
-        targetSup?.name
+      const prevSupIds = Array.from(
+        new Set(
+          memberships
+            .filter((m) => m.site_id === assignSiteId)
+            .map((m) => m.user_id)
+        )
       );
+      const toAdd = assignSupervisorIds.filter((id) => !prevSupIds.includes(id));
+      const toRemove = prevSupIds.filter((id) => !assignSupervisorIds.includes(id));
+      let failures = 0;
 
-      toast.success(
-        `Assigned ${targetSup?.name || "Supervisor"} to ${targetSite?.name || "Site"} successfully!`
-      );
+      for (const supId of toAdd) {
+        const targetSup = supervisors.find((s) => s.id === supId);
+        try {
+          await assignSupervisorToSite(
+            supId,
+            assignSiteId,
+            targetSite?.name,
+            targetSup?.name
+          );
+        } catch {
+          failures += 1;
+        }
+      }
+
+      for (const supId of toRemove) {
+        const targetSup = supervisors.find((s) => s.id === supId);
+        try {
+          await deactivateSupervisorAssignment(
+            supId,
+            assignSiteId,
+            targetSite?.name,
+            targetSup?.name
+          );
+        } catch {
+          failures += 1;
+        }
+      }
+
+      if (failures > 0) {
+        toast.error(`${failures} supervisor assignment update(s) failed.`);
+      } else {
+        toast.success(
+          `Updated supervisor deployments for ${targetSite?.name || "Site"} (${assignSupervisorIds.length} deployed).`
+        );
+      }
       setShowAssignModal(false);
       setAssignSupervisorId("");
+      setAssignSupervisorIds([]);
       setAssignSiteId("");
+      setAssignSiteIds([]);
       await loadData();
     } catch (err) {
-      toast.error(getErrorMessage(err, "Failed to assign supervisor to site."));
+      toast.error(getErrorMessage(err, "Failed to update site supervisors."));
     } finally {
       setAssigning(false);
     }
@@ -317,13 +489,24 @@ export default function SupervisorManagementPage() {
           {canAddSupervisors && (
             <button
               type="button"
-              onClick={() => setShowCreateModal(true)}
+              onClick={() => {
+                setCreateInitialSiteIds([]);
+                setShowCreateModal(true);
+              }}
               className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] px-3.5 py-2 text-xs font-semibold text-white shadow-md shadow-[#6D28D9]/25 hover:from-[#5B21B6] hover:to-[#6D28D9] transition-all"
             >
               <UserPlus className="h-4 w-4" />
               Register Supervisor
             </button>
           )}
+          <button
+            type="button"
+            onClick={() => openDeployForSupervisor(supervisors[0]?.id ?? "")}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.82)] px-3.5 py-2 text-xs font-semibold text-[#5B21B6] hover:bg-[#6D28D9] hover:text-white hover:border-transparent transition-all"
+          >
+            <Plus className="h-4 w-4" />
+            Deploy to Sites
+          </button>
         </div>
       </div>
 
@@ -418,11 +601,7 @@ export default function SupervisorManagementPage() {
 
                       <button
                         type="button"
-                        onClick={() => {
-                          setAssignSiteId(site.id);
-                          setAssignSupervisorId("");
-                          setShowAssignModal(true);
-                        }}
+                        onClick={() => openAssignForSite(site.id)}
                         className="inline-flex items-center gap-1 rounded-lg border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.82)] px-2.5 py-1 text-xs font-medium text-[#5B21B6] hover:bg-[#6D28D9] hover:text-white hover:border-transparent transition-all"
                       >
                         <Plus className="h-3 w-3" />
@@ -549,15 +728,11 @@ export default function SupervisorManagementPage() {
                         <td className="py-3.5 px-4 text-right">
                           <button
                             type="button"
-                            onClick={() => {
-                              setAssignSupervisorId(sup.id);
-                              setAssignSiteId("");
-                              setShowAssignModal(true);
-                            }}
+                            onClick={() => openDeployForSupervisor(sup.id)}
                             className="inline-flex items-center gap-1 rounded-lg border border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.82)] px-2.5 py-1 text-xs font-medium text-[#5B21B6] hover:bg-[#6D28D9] hover:text-white hover:border-transparent transition-all"
                           >
                             <Plus className="h-3 w-3" />
-                            Deploy to Site
+                            Manage Sites
                           </button>
                         </td>
                       </tr>
@@ -639,22 +814,72 @@ export default function SupervisorManagementPage() {
                 </p>
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-[#5D4037]">
-                  Initial Active Site Assignment (Optional)
-                </label>
-                <select
-                  value={createInitialSiteId}
-                  onChange={(e) => setCreateInitialSiteId(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] px-3.5 py-2 text-xs text-[#2D1B14] focus:border-[#6D28D9] focus:outline-none"
-                >
-                  <option value="">— None (Assign Later) —</option>
-                  {sites.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name} ({s.location || "Active"})
-                    </option>
-                  ))}
-                </select>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-medium text-[#5D4037]">
+                    Initial Active Site Assignments (Multi-Site Optional)
+                  </label>
+                  {sites.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCreateInitialSiteIds(
+                          createInitialSiteIds.length === sites.length
+                            ? []
+                            : sites.map((s) => s.id)
+                        )
+                      }
+                      className="text-[11px] font-semibold text-[#6D28D9] hover:underline"
+                    >
+                      {createInitialSiteIds.length === sites.length
+                        ? "Clear all"
+                        : "Select all"}
+                    </button>
+                  )}
+                </div>
+                {sites.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.7)] px-3 py-2.5 text-[11px] italic text-[#8C6D5A]">
+                    No active sites available yet. Supervisor can be assigned to sites once sites are created.
+                  </p>
+                ) : (
+                  <div className="max-h-40 overflow-y-auto grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                    {sites.map((s) => {
+                      const checked = createInitialSiteIds.includes(s.id);
+                      return (
+                        <button
+                          key={s.id}
+                          type="button"
+                          onClick={() =>
+                            setCreateInitialSiteIds((prev) =>
+                              toggleIdInList(prev, s.id)
+                            )
+                          }
+                          className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs transition-all ${
+                            checked
+                              ? "border-[#6D28D9] bg-[#6D28D9]/10 text-[#5B21B6] font-semibold"
+                              : "border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.85)] text-[#2D1B14] hover:bg-[#F3E8D8]/60"
+                          }`}
+                        >
+                          <span
+                            className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                              checked
+                                ? "border-[#6D28D9] bg-[#6D28D9] text-white"
+                                : "border-[#8C6D5A]/50 bg-white"
+                            }`}
+                          >
+                            {checked && <Check className="h-3 w-3" />}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate">{s.name}</span>
+                            <span className="block truncate text-[10px] font-normal text-[#8C6D5A]">
+                              {s.location || "Active"}
+                            </span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               <div className="mt-6 flex items-center justify-end gap-2.5 pt-3 border-t border-[rgba(190,205,225,0.12)]">
@@ -686,7 +911,11 @@ export default function SupervisorManagementPage() {
             <div className="flex items-center justify-between pb-3 border-b border-[rgba(190,205,225,0.12)]">
               <div className="flex items-center gap-2">
                 <Building2 className="h-5 w-5 text-[#39B980]" />
-                <h3 className="text-base font-semibold text-[#2D1B14]">Assign Supervisor to Site</h3>
+                <h3 className="text-base font-semibold text-[#2D1B14]">
+                  {assignMode === "by_supervisor"
+                    ? "Manage Supervisor Site Assignments"
+                    : "Assign Supervisors to Site"}
+                </h3>
               </div>
               <button
                 type="button"
@@ -698,43 +927,188 @@ export default function SupervisorManagementPage() {
             </div>
 
             <form onSubmit={handleAssignSupervisor} className="mt-4 space-y-4">
-              <div>
-                <label className="block text-xs font-medium text-[#5D4037]">Select Active Site *</label>
-                <select
-                  required
-                  value={assignSiteId}
-                  onChange={(e) => setAssignSiteId(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] px-3.5 py-2 text-xs text-[#2D1B14] focus:border-[#6D28D9] focus:outline-none"
-                >
-                  <option value="">— Select Active Site —</option>
-                  {sites.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name} ({s.location || "Active"})
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {assignMode === "by_supervisor" ? (
+                <>
+                  <div>
+                    <label className="block text-xs font-medium text-[#5D4037]">
+                      Select Active Supervisor *
+                    </label>
+                    <select
+                      required
+                      value={assignSupervisorId}
+                      onChange={(e) => {
+                        const supId = e.target.value;
+                        setAssignSupervisorId(supId);
+                        const current = supId
+                          ? memberships
+                              .filter((m) => m.user_id === supId)
+                              .map((m) => m.site_id)
+                          : [];
+                        setAssignSiteIds(Array.from(new Set(current)));
+                      }}
+                      className="mt-1 w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] px-3.5 py-2 text-xs text-[#2D1B14] focus:border-[#6D28D9] focus:outline-none"
+                    >
+                      <option value="">— Select Supervisor —</option>
+                      {supervisors.map((sup) => (
+                        <option key={sup.id} value={sup.id}>
+                          {sup.name} ({sup.email})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
-              <div>
-                <label className="block text-xs font-medium text-[#5D4037]">Select Active Supervisor *</label>
-                <select
-                  required
-                  value={assignSupervisorId}
-                  onChange={(e) => setAssignSupervisorId(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] px-3.5 py-2 text-xs text-[#2D1B14] focus:border-[#6D28D9] focus:outline-none"
-                >
-                  <option value="">— Select Supervisor —</option>
-                  {supervisors.map((sup) => (
-                    <option key={sup.id} value={sup.id}>
-                      {sup.name} ({sup.email})
-                    </option>
-                  ))}
-                </select>
-              </div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label className="block text-xs font-medium text-[#5D4037]">
+                        Active Sites (Select one or more)
+                      </label>
+                      {sites.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setAssignSiteIds(
+                              assignSiteIds.length === sites.length
+                                ? []
+                                : sites.map((s) => s.id)
+                            )
+                          }
+                          className="text-[11px] font-semibold text-[#6D28D9] hover:underline"
+                        >
+                          {assignSiteIds.length === sites.length
+                            ? "Clear all"
+                            : "Select all"}
+                        </button>
+                      )}
+                    </div>
+                    {sites.length === 0 ? (
+                      <p className="text-[11px] italic text-[#8C6D5A]">
+                        No active construction sites available.
+                      </p>
+                    ) : (
+                      <div className="max-h-52 overflow-y-auto grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                        {sites.map((s) => {
+                          const checked = assignSiteIds.includes(s.id);
+                          return (
+                            <button
+                              key={s.id}
+                              type="button"
+                              onClick={() =>
+                                setAssignSiteIds((prev) =>
+                                  toggleIdInList(prev, s.id)
+                                )
+                              }
+                              className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs transition-all ${
+                                checked
+                                  ? "border-[#6D28D9] bg-[#6D28D9]/10 text-[#5B21B6] font-semibold"
+                                  : "border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.85)] text-[#2D1B14] hover:bg-[#F3E8D8]/60"
+                              }`}
+                            >
+                              <span
+                                className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                                  checked
+                                    ? "border-[#6D28D9] bg-[#6D28D9] text-white"
+                                    : "border-[#8C6D5A]/50 bg-white"
+                                }`}
+                              >
+                                {checked && <Check className="h-3 w-3" />}
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate">{s.name}</span>
+                                <span className="block truncate text-[10px] font-normal text-[#8C6D5A]">
+                                  {s.location || "Active"}
+                                </span>
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div>
+                    <label className="block text-xs font-medium text-[#5D4037]">
+                      Select Active Site *
+                    </label>
+                    <select
+                      required
+                      value={assignSiteId}
+                      onChange={(e) => {
+                        const sid = e.target.value;
+                        setAssignSiteId(sid);
+                        const current = sid
+                          ? memberships
+                              .filter((m) => m.site_id === sid)
+                              .map((m) => m.user_id)
+                          : [];
+                        setAssignSupervisorIds(Array.from(new Set(current)));
+                      }}
+                      className="mt-1 w-full rounded-xl border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] px-3.5 py-2 text-xs text-[#2D1B14] focus:border-[#6D28D9] focus:outline-none"
+                    >
+                      <option value="">— Select Active Site —</option>
+                      {sites.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name} ({s.location || "Active"})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="block text-xs font-medium text-[#5D4037]">
+                      Active Supervisors (Select one or more)
+                    </label>
+                    {supervisors.length === 0 ? (
+                      <p className="text-[11px] italic text-[#8C6D5A]">
+                        No active supervisors registered yet.
+                      </p>
+                    ) : (
+                      <div className="max-h-52 overflow-y-auto grid grid-cols-1 gap-1.5">
+                        {supervisors.map((sup) => {
+                          const checked = assignSupervisorIds.includes(sup.id);
+                          return (
+                            <button
+                              key={sup.id}
+                              type="button"
+                              onClick={() =>
+                                setAssignSupervisorIds((prev) =>
+                                  toggleIdInList(prev, sup.id)
+                                )
+                              }
+                              className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs transition-all ${
+                                checked
+                                  ? "border-[#6D28D9] bg-[#6D28D9]/10 text-[#5B21B6] font-semibold"
+                                  : "border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.85)] text-[#2D1B14] hover:bg-[#F3E8D8]/60"
+                              }`}
+                            >
+                              <span
+                                className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                                  checked
+                                    ? "border-[#6D28D9] bg-[#6D28D9] text-white"
+                                    : "border-[#8C6D5A]/50 bg-white"
+                                }`}
+                              >
+                                {checked && <Check className="h-3 w-3" />}
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate">{sup.name}</span>
+                                <span className="block truncate text-[10px] font-normal text-[#8C6D5A]">
+                                  {sup.email}
+                                </span>
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
 
               <div className="rounded-xl border border-[rgba(111,78,55,0.16)] bg-[rgba(242,231,216,0.58)] p-3 text-[11px] text-[#5D4037]">
                 <p>
-                  Assigning a supervisor establishes an active link in <code className="font-semibold text-[#6D28D9]">site_memberships</code> with <code className="font-semibold text-emerald-700">is_active = true</code>.
+                  Saving updates active links in <code className="font-semibold text-[#6D28D9]">site_memberships</code> so supervisors can work across one or multiple active sites simultaneously.
                 </p>
               </div>
 
@@ -750,9 +1124,9 @@ export default function SupervisorManagementPage() {
                 <button
                   type="submit"
                   disabled={assigning}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#39B980] px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-emerald-500/20 hover:bg-[#2fa370] transition-all disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] px-4 py-2 text-xs font-semibold text-white shadow-md shadow-[#6D28D9]/25 hover:from-[#5B21B6] hover:to-[#6D28D9] transition-all disabled:opacity-50"
                 >
-                  {assigning ? "Assigning…" : "Confirm Assignment"}
+                  {assigning ? "Saving…" : "Save Assignments"}
                 </button>
               </div>
             </form>

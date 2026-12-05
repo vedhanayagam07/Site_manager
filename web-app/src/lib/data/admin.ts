@@ -93,16 +93,23 @@ export interface CreateUserInput {
   name: string;
   role: AppRole;
   status: AccountStatus;
+  siteId?: string;
 }
 
-export async function adminCreateUser(input: CreateUserInput): Promise<void> {
-  await invokeAdminFunction({
+export async function adminCreateUser(
+  input: CreateUserInput
+): Promise<{ userId?: string }> {
+  const res = await invokeAdminFunction<{
+    success?: boolean;
+    userId?: string;
+  }>({
     action: "create_user",
     email: input.email.trim().toLowerCase(),
     password: input.password,
     name: input.name.trim(),
     role: input.role,
     status: input.status,
+    siteId: input.role === "supervisor" && input.siteId ? input.siteId : undefined,
   });
 
   await logActivity({
@@ -110,6 +117,8 @@ export async function adminCreateUser(input: CreateUserInput): Promise<void> {
     module: "Admin",
     description: `Created: ${input.name.trim()} (${input.email.trim()}) as ${input.role}`,
   });
+
+  return { userId: res?.userId };
 }
 
 export interface UpdateUserInput {

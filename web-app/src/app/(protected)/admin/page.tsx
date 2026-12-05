@@ -16,6 +16,7 @@ import {
   Search,
   RefreshCw,
   AlertTriangle,
+  Check,
 } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 import {
@@ -27,6 +28,11 @@ import {
   fetchAllUserProfiles,
 } from "@/lib/data/admin";
 import { deleteSite, fetchSites } from "@/lib/data/sites";
+import {
+  assignSupervisorToSite,
+  deactivateSupervisorAssignment,
+  fetchSupervisorManagementData,
+} from "@/lib/data/supervisor-management";
 import { fetchActivityLogs } from "@/lib/data/activity-logs";
 import { exportActivityLogPdf } from "@/lib/pdf/generators";
 import { createClient } from "@/lib/supabase/client";
@@ -34,6 +40,7 @@ import type {
   AccountStatus,
   ActivityLogRecord,
   AppRole,
+  SiteMembershipRecord,
   SiteRecord,
   UserProfile,
 } from "@/types/database";
@@ -101,6 +108,7 @@ export default function AdminPage() {
 
   const [profiles, setProfiles] = useState<UserProfile[]>([]);
   const [adminSites, setAdminSites] = useState<SiteRecord[]>([]);
+  const [memberships, setMemberships] = useState<SiteMembershipRecord[]>([]);
   const [siteSearch, setSiteSearch] = useState("");
   const [siteToDelete, setSiteToDelete] = useState<SiteRecord | null>(null);
   const [deletingSite, setDeletingSite] = useState(false);
@@ -120,6 +128,7 @@ export default function AdminPage() {
   const [formPassword, setFormPassword] = useState("");
   const [formRole, setFormRole] = useState<AppRole>("supervisor");
   const [formStatus, setFormStatus] = useState<AccountStatus>("active");
+  const [formSiteIds, setFormSiteIds] = useState<string[]>([]);
   const [savingUser, setSavingUser] = useState(false);
   const [userErrors, setUserErrors] = useState<Record<string, string>>({});
   const [userToDelete, setUserToDelete] = useState<UserProfile | null>(null);
@@ -141,6 +150,7 @@ export default function AdminPage() {
         todayAttRes,
         logsList,
         healthRes,
+        supDir,
       ] = await Promise.all([
         fetchAllUserProfiles(),
         fetchSites(),
@@ -157,10 +167,12 @@ export default function AdminPage() {
           limit: 100,
         }),
         checkAdminFunctionHealth(),
+        fetchSupervisorManagementData().catch(() => null),
       ]);
 
       setProfiles(usersList);
       setAdminSites(sitesList);
+      setMemberships(supDir?.memberships ?? []);
       setLogs(logsList);
       setFunctionReady(healthRes.ready);
       setStats({
@@ -182,6 +194,27 @@ export default function AdminPage() {
   useEffect(() => {
     if (isAdmin) loadDashboard();
   }, [isAdmin, loadDashboard]);
+
+  const activeAdminSites = useMemo(
+    () => adminSites.filter((s) => (s.status ?? "").toLowerCase() === "active"),
+    [adminSites]
+  );
+
+  const siteNameById = useMemo(
+    () => new Map(adminSites.map((s) => [s.id, s.name])),
+    [adminSites]
+  );
+
+  const supSitesMap = useMemo(() => {
+    const map = new Map<string, string[]>();
+    for (const m of memberships) {
+      if (m.is_active === false) continue;
+      const list = map.get(m.user_id) ?? [];
+      if (!list.includes(m.site_id)) list.push(m.site_id);
+      map.set(m.user_id, list);
+    }
+    return map;
+  }, [memberships]);
 
   const filteredLogs = useMemo(() => logs, [logs]);
   const filteredSites = useMemo(() => {
@@ -215,6 +248,7 @@ export default function AdminPage() {
     setFormPassword("");
     setFormRole("supervisor");
     setFormStatus("active");
+    setFormSiteIds([]);
     setUserModalOpen(true);
   }
 
@@ -226,7 +260,55 @@ export default function AdminPage() {
     setFormPassword("");
     setFormRole(target.role);
     setFormStatus(target.status);
+    setFormSiteIds(
+      target.role === "supervisor" ? [...(supSitesMap.get(target.id) ?? [])] : []
+    );
     setUserModalOpen(true);
+  }
+
+  function toggleFormSite(siteId: string) {
+    setFormSiteIds((prev) =>
+      prev.includes(siteId) ? prev.filter((id) => id !== siteId) : [...prev, siteId]
+    );
+  }
+
+  async function syncSupervisorSites(
+    supervisorId: string,
+    supervisorName: string,
+    prevSiteIds: string[],
+    nextSiteIds: string[]
+  ): Promise<number> {
+    const toAdd = nextSiteIds.filter((id) => !prevSiteIds.includes(id));
+    const toRemove = prevSiteIds.filter((id) => !nextSiteIds.includes(id));
+    let failures = 0;
+
+    for (const siteId of toAdd) {
+      try {
+        await assignSupervisorToSite(
+          supervisorId,
+          siteId,
+          siteNameById.get(siteId),
+          supervisorName
+        );
+      } catch {
+        failures += 1;
+      }
+    }
+
+    for (const siteId of toRemove) {
+      try {
+        await deactivateSupervisorAssignment(
+          supervisorId,
+          siteId,
+          siteNameById.get(siteId),
+          supervisorName
+        );
+      } catch {
+        failures += 1;
+      }
+    }
+
+    return failures;
   }
 
   async function handleSaveUser(e: React.FormEvent) {
@@ -250,7 +332,26 @@ export default function AdminPage() {
           role: parsed.data.role,
           status: parsed.data.status,
         });
-        toast.success("User profile updated.");
+        let assignFailures = 0;
+        if (parsed.data.role === "supervisor" && parsed.data.status === "active") {
+          const prevSites =
+            editingUser.role === "supervisor"
+              ? (supSitesMap.get(editingUser.id) ?? [])
+              : [];
+          assignFailures = await syncSupervisorSites(
+            editingUser.id,
+            parsed.data.name,
+            prevSites,
+            formSiteIds
+          );
+        }
+        if (assignFailures > 0) {
+          toast.error(
+            `User profile updated, but ${assignFailures} site assignment(s) could not be saved.`
+          );
+        } else {
+          toast.success("User profile updated.");
+        }
         setUserModalOpen(false);
         await loadDashboard();
       } catch (err) {
@@ -275,8 +376,48 @@ export default function AdminPage() {
     setUserErrors({});
     setSavingUser(true);
     try {
-      await adminCreateUser(parsed.data);
-      toast.success("User account created successfully.");
+      const desiredSiteIds =
+        parsed.data.role === "supervisor" && parsed.data.status === "active"
+          ? formSiteIds
+          : [];
+      const created = await adminCreateUser({
+        ...parsed.data,
+        siteId: desiredSiteIds[0],
+      });
+
+      let extraFailures = 0;
+      if (desiredSiteIds.length > 1) {
+        let newUserId = created.userId;
+        if (!newUserId) {
+          const freshProfiles = await fetchAllUserProfiles().catch(() => []);
+          const matched = freshProfiles.find(
+            (pr) => pr.email.toLowerCase() === parsed.data.email.trim().toLowerCase()
+          );
+          newUserId = matched?.id;
+        }
+        if (newUserId) {
+          extraFailures = await syncSupervisorSites(
+            newUserId,
+            parsed.data.name,
+            [desiredSiteIds[0]],
+            desiredSiteIds
+          );
+        } else {
+          extraFailures = desiredSiteIds.length - 1;
+        }
+      }
+
+      if (extraFailures > 0) {
+        toast.error(
+          `Created ${parsed.data.name}, but ${extraFailures} additional site assignment(s) failed.`
+        );
+      } else if (desiredSiteIds.length > 0) {
+        toast.success(
+          `Supervisor ${parsed.data.name} created and assigned to ${desiredSiteIds.length} site${desiredSiteIds.length === 1 ? "" : "s"}.`
+        );
+      } else {
+        toast.success("User account created successfully.");
+      }
       setUserModalOpen(false);
       await loadDashboard();
     } catch (err) {
@@ -497,6 +638,12 @@ export default function AdminPage() {
                     <tbody className="divide-y divide-slate-100">
                       {profiles.map((p) => {
                         const isSelf = p.id === user?.id;
+                        const assignedNames =
+                          p.role === "supervisor"
+                            ? (supSitesMap.get(p.id) ?? [])
+                                .map((sid) => siteNameById.get(sid))
+                                .filter((name): name is string => Boolean(name))
+                            : [];
                         return (
                           <tr key={p.id} className="hover:bg-[#6D28D9]/5">
                             <td className="px-5 py-3.5">
@@ -509,6 +656,24 @@ export default function AdminPage() {
                                 )}
                               </div>
                               <div className="text-xs text-[#6F4E37]">{p.email}</div>
+                              {p.role === "supervisor" && (
+                                <div className="mt-1.5 flex flex-wrap gap-1">
+                                  {assignedNames.length === 0 ? (
+                                    <span className="text-[11px] italic text-[#8C6D5A]">
+                                      No sites assigned yet
+                                    </span>
+                                  ) : (
+                                    assignedNames.map((sname) => (
+                                      <span
+                                        key={sname}
+                                        className="inline-flex items-center rounded-md border border-[#6D28D9]/20 bg-[#6D28D9]/8 px-2 py-0.5 text-[10.5px] font-medium text-[#5B21B6]"
+                                      >
+                                        {sname}
+                                      </span>
+                                    ))
+                                  )}
+                                </div>
+                              )}
                             </td>
                             <td className="px-5 py-3.5">
                               <Badge variant={p.role === "admin" ? "navy" : "blue"}>
@@ -561,6 +726,12 @@ export default function AdminPage() {
                 <div className="divide-y divide-slate-100 md:hidden">
                   {profiles.map((p) => {
                     const isSelf = p.id === user?.id;
+                    const assignedNames =
+                      p.role === "supervisor"
+                        ? (supSitesMap.get(p.id) ?? [])
+                            .map((sid) => siteNameById.get(sid))
+                            .filter((name): name is string => Boolean(name))
+                        : [];
                     return (
                       <div key={p.id} className="p-4">
                         <div className="flex items-start justify-between gap-2">
@@ -576,6 +747,13 @@ export default function AdminPage() {
                             <p className="truncate text-xs text-[#6F4E37]">
                               {p.email}
                             </p>
+                            {p.role === "supervisor" && (
+                              <p className="mt-1 text-[11px] font-medium text-[#5B21B6]">
+                                {assignedNames.length > 0
+                                  ? `Sites: ${assignedNames.join(", ")}`
+                                  : "No sites assigned yet"}
+                              </p>
+                            )}
                           </div>
                           <StatusBadge status={p.status} />
                         </div>
@@ -844,6 +1022,80 @@ export default function AdminPage() {
               <option value="disabled">Disabled</option>
             </Select>
           </div>
+          {formRole === "supervisor" && (
+            <div className="rounded-xl border border-[rgba(111,78,55,0.18)] bg-[rgba(255,250,242,0.75)] p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[#2D1B14]">
+                  Assign to Active Sites (Optional — Select one or more)
+                </span>
+                {formStatus === "active" && activeAdminSites.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFormSiteIds(
+                        formSiteIds.length === activeAdminSites.length
+                          ? []
+                          : activeAdminSites.map((s) => s.id)
+                      )
+                    }
+                    className="text-[11px] font-semibold text-[#6D28D9] hover:underline cursor-pointer"
+                  >
+                    {formSiteIds.length === activeAdminSites.length
+                      ? "Clear all"
+                      : "Select all"}
+                  </button>
+                )}
+              </div>
+              <p className="text-[11px] text-[#6F4E37]">
+                Supervisor accounts automatically appear in Supervisor Hub and Daily Supervisor Attendance.
+              </p>
+              {formStatus !== "active" ? (
+                <p className="text-[11px] italic text-[#B45309]">
+                  Set Account Status to Active to assign active construction sites.
+                </p>
+              ) : activeAdminSites.length === 0 ? (
+                <p className="text-[11px] italic text-[#8C6D5A]">
+                  No active sites exist yet. Create a site first or deploy later from Supervisor Hub.
+                </p>
+              ) : (
+                <div className="max-h-44 overflow-y-auto grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                  {activeAdminSites.map((site) => {
+                    const checked = formSiteIds.includes(site.id);
+                    return (
+                      <button
+                        key={site.id}
+                        type="button"
+                        onClick={() => toggleFormSite(site.id)}
+                        className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs transition-all cursor-pointer ${
+                          checked
+                            ? "border-[#6D28D9] bg-[#6D28D9]/10 text-[#5B21B6] font-semibold"
+                            : "border-[rgba(111,78,55,0.18)] bg-white/75 text-[#2D1B14] hover:bg-[#F3E8D8]/60"
+                        }`}
+                      >
+                        <span
+                          className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                            checked
+                              ? "border-[#6D28D9] bg-[#6D28D9] text-white"
+                              : "border-[#8C6D5A]/50 bg-white"
+                          }`}
+                        >
+                          {checked && <Check className="h-3 w-3" />}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate">{site.name}</span>
+                          {site.location && (
+                            <span className="block truncate text-[10px] font-normal text-[#8C6D5A]">
+                              {site.location}
+                            </span>
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setUserModalOpen(false)}>
               Cancel
