@@ -172,9 +172,9 @@ BEGIN
         'user_id', sm.user_id,
         'is_active', sm.is_active,
         'assigned_by', sm.assigned_by,
-        'assigned_at', sm.assigned_at
+        'created_at', sm.created_at
       )
-      ORDER BY sm.assigned_at DESC NULLS LAST
+      ORDER BY sm.created_at DESC NULLS LAST
     ),
     '[]'::jsonb
   )
@@ -266,7 +266,7 @@ BEGIN
   FROM public.site_memberships
   WHERE site_id = p_site_id
     AND user_id = p_supervisor_id
-  ORDER BY is_active DESC, assigned_at DESC NULLS LAST
+  ORDER BY is_active DESC, created_at DESC NULLS LAST
   LIMIT 1;
 
   IF FOUND THEN
@@ -280,13 +280,12 @@ BEGIN
 
     UPDATE public.site_memberships
     SET is_active = TRUE,
-        assigned_by = auth.uid(),
-        assigned_at = NOW()
+        assigned_by = auth.uid()
     WHERE id = v_mem.id
     RETURNING * INTO v_mem;
   ELSE
-    INSERT INTO public.site_memberships (site_id, user_id, is_active, assigned_by, assigned_at)
-    VALUES (p_site_id, p_supervisor_id, TRUE, auth.uid(), NOW())
+    INSERT INTO public.site_memberships (site_id, user_id, is_active, assigned_by)
+    VALUES (p_site_id, p_supervisor_id, TRUE, auth.uid())
     RETURNING * INTO v_mem;
   END IF;
 
@@ -332,7 +331,7 @@ BEGIN
     FROM public.site_memberships
     WHERE site_id = p_site_id
       AND user_id = p_supervisor_id
-    ORDER BY is_active DESC, assigned_at DESC NULLS LAST
+    ORDER BY is_active DESC, created_at DESC NULLS LAST
     LIMIT 1;
   ELSE
     RAISE EXCEPTION 'Either p_membership_id or both p_site_id and p_supervisor_id must be provided.'
