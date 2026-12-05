@@ -27,7 +27,7 @@ import type { SiteRecord, UserProfile, SiteMembershipRecord } from "@/types/data
 import { getErrorMessage } from "@/lib/utils";
 
 export default function SupervisorManagementPage() {
-  const { user, isAdmin, canAddUsers, hasSupervisorManagementPermission } = useAuth();
+  const { user, isAdmin, canAddSupervisors, hasSupervisorManagementPermission } = useAuth();
   const toast = useToast();
 
   const [loading, setLoading] = useState(true);
@@ -294,8 +294,8 @@ export default function SupervisorManagementPage() {
             </span>
           </div>
           <p className="mt-1 text-xs text-[#5D4037]">
-            {canAddUsers
-              ? "Centrally provision supervisor accounts and deploy supervisors across all active construction sites."
+            {canAddSupervisors
+              ? "Register supervisor accounts and deploy supervisors across all active construction sites."
               : "Deploy and manage active field supervisors across all active construction sites."}
           </p>
         </div>
@@ -314,7 +314,7 @@ export default function SupervisorManagementPage() {
             Sync
           </button>
 
-          {canAddUsers && (
+          {canAddSupervisors && (
             <button
               type="button"
               onClick={() => setShowCreateModal(true)}
@@ -570,8 +570,8 @@ export default function SupervisorManagementPage() {
         </div>
       </div>
 
-      {/* 5. Modal: Register New Supervisor (Admin Only) */}
-      {canAddUsers && showCreateModal && (
+      {/* 5. Modal: Register New Supervisor (Admin & Project Manager; strictly role='supervisor') */}
+      {canAddSupervisors && showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="w-full max-w-md rounded-2xl border border-[rgba(111,78,55,0.22)] bg-[linear-gradient(155deg,rgba(255,252,247,0.96),rgba(247,237,223,0.92))] backdrop-blur-2xl p-6 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-[rgba(190,205,225,0.12)]">

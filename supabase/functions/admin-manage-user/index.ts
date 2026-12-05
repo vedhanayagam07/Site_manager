@@ -761,11 +761,12 @@ serve(async (req: Request) => {
     }
 
     // ─────────────────────────────────────────────────────────────────────────
-    // ACTION: create_user (STRICT ADMIN-ONLY: PMs cannot add any new users)
+    // ACTION: create_user
+    // Allowed for: Admin (any role), OR active Project Manager (strictly role = 'supervisor')
     // ─────────────────────────────────────────────────────────────────────────
     if (action === "create_user") {
-      if (!isCallerAdmin) {
-        return jsonResponse({ error: "Forbidden: Only Administrators can add new users." }, 403);
+      if (!isCallerAdmin && !hasGlobalSupervisorPermission) {
+        return jsonResponse({ error: "Forbidden: Supervisor management or Administrator privileges required." }, 403);
       }
 
       const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";

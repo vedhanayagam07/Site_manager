@@ -18,6 +18,7 @@ interface AuthContextValue {
   isPmOrAdmin: boolean;
   canManageSites: boolean;
   canAddUsers: boolean;
+  canAddSupervisors: boolean;
   hasSupervisorManagementPermission: boolean;
   sites: SiteRecord[];
   selectedSiteId: string; // "" means All Sites
@@ -175,6 +176,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       isPmOrAdmin: activeRole === "admin" || activeRole === "projectManager",
       canManageSites: activeRole === "admin" || activeRole === "projectManager",
       canAddUsers: activeRole === "admin",
+      canAddSupervisors: activeRole === "admin" || activeRole === "projectManager",
       hasSupervisorManagementPermission,
       sites,
       selectedSiteId,

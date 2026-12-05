@@ -75,7 +75,7 @@ export default function SiteDetailPage() {
   const params = useParams();
   const router = useRouter();
   const siteId = String(params.id ?? "");
-  const { user, isPmOrAdmin, canAddUsers, canManageSites, refreshSites } = useAuth();
+  const { user, isPmOrAdmin, canAddSupervisors, canManageSites, refreshSites } = useAuth();
   const toast = useToast();
 
   const [site, setSite] = useState<SiteRecord | null>(null);
@@ -253,7 +253,7 @@ export default function SiteDetailPage() {
 
   async function handleCreateAndAssignSupervisor(e: React.FormEvent) {
     e.preventDefault();
-    if (!site || !canAddUsers) return;
+    if (!site || !canAddSupervisors) return;
     setCreatingSup(true);
     try {
       await createSupervisorAccount({
@@ -1035,12 +1035,12 @@ export default function SiteDetailPage() {
         onClose={() => setSupModalOpen(false)}
         title={`Manage Supervisors — ${site.name}`}
         description={
-          canAddUsers
+          canAddSupervisors
             ? "Assign an existing supervisor or create a new supervisor account directly for this site."
             : "Select an active supervisor to deploy to this site."
         }
       >
-        {canAddUsers && (
+        {canAddSupervisors && (
           <div className="mb-4 flex gap-2 border-b border-[rgba(111,78,55,0.14)] pb-3">
             <button
               type="button"
@@ -1067,7 +1067,7 @@ export default function SiteDetailPage() {
           </div>
         )}
 
-        {supModalMode === "create" && canAddUsers ? (
+        {supModalMode === "create" && canAddSupervisors ? (
           <form onSubmit={handleCreateAndAssignSupervisor} className="space-y-3.5">
             <Input
               label="Full Name *"
@@ -1107,7 +1107,7 @@ export default function SiteDetailPage() {
             <p>
               No unassigned active supervisor login accounts are available.
             </p>
-            {canAddUsers ? (
+            {canAddSupervisors ? (
               <Button size="sm" onClick={() => setSupModalMode("create")}>
                 Create &amp; Assign New Supervisor
               </Button>

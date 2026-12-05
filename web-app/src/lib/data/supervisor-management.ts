@@ -84,6 +84,15 @@ async function invokeSupervisorFunction<T>(body: Record<string, unknown>): Promi
         throw parsedError;
       }
     }
+    if (
+      details?.status === 404 ||
+      error.message?.includes("Failed to send a request") ||
+      error.message?.includes("not found")
+    ) {
+      throw new Error(
+        "Unable to reach Edge Function 'admin-manage-user' (ensure the latest version is deployed and ALLOWED_ORIGINS includes your domain)."
+      );
+    }
     throw new Error(error.message || "Supervisor management operation failed.");
   }
 

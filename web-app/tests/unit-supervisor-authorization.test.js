@@ -155,10 +155,10 @@ function runCoreSimulation(caller, body, dbState, options = {}) {
     return { status: 200, body: { success: true, message: "Supervisor site assignment removed successfully.", membership: targetMem } };
   }
 
-  // ACTION: create_user (STRICT ADMIN-ONLY)
+  // ACTION: create_user (Admin: any role; Active PM: strictly supervisor role)
   if (action === "create_user") {
-    if (!isCallerAdmin) {
-      return { status: 403, body: { error: "Forbidden: Only Administrators can add new users." } };
+    if (!isCallerAdmin && !hasGlobalSupervisorPermission) {
+      return { status: 403, body: { error: "Forbidden: Supervisor management or Administrator privileges required." } };
     }
 
     // Initial assignment error handling: reject invalid siteId
@@ -574,8 +574,8 @@ async function runUnitTests() {
     assert.strictEqual(res.body.concurrentChange, true);
   });
 
-  // 14. Project Managers cannot add ANY new user accounts (even supervisor)
-  test("14. Project Managers are strictly blocked from creating any new user accounts", () => {
+  // 14. Project Managers can ONLY register supervisor accounts, never admin/projectManager
+  test("14. Project Managers can register supervisor accounts ONLY, and are strictly blocked from admin/projectManager roles", () => {
     const db = createMockDb();
     const res1 = simulateEdgeFunction({ id: AUTHORIZED_SUPERVISOR_MANAGER_ID }, { action: "create_user", role: "admin", name: "A", email: "a@tsr.com" }, db);
     assert.strictEqual(res1.status, 403);
@@ -583,11 +583,15 @@ async function runUnitTests() {
     const res2 = simulateEdgeFunction({ id: AUTHORIZED_SUPERVISOR_MANAGER_ID }, { action: "create_user", role: "projectManager", name: "B", email: "b@tsr.com" }, db);
     assert.strictEqual(res2.status, 403);
 
-    const res3 = simulateEdgeFunction({ id: AUTHORIZED_SUPERVISOR_MANAGER_ID }, { action: "create_user", role: "supervisor", name: "C", email: "c@tsr.com" }, db);
+    const res3 = simulateEdgeFunction({ id: ORDINARY_PM_ID }, { action: "create_user", role: "admin", name: "C", email: "c@tsr.com" }, db);
     assert.strictEqual(res3.status, 403);
 
-    const res4 = simulateEdgeFunction({ id: ORDINARY_PM_ID }, { action: "create_user", role: "supervisor", name: "D", email: "d@tsr.com" }, db);
-    assert.strictEqual(res4.status, 403);
+    const resSup = simulateEdgeFunction({ id: SUPERVISOR_ID }, { action: "create_user", role: "supervisor", name: "S", email: "s@tsr.com" }, db);
+    assert.strictEqual(resSup.status, 403);
+
+    const resOk = simulateEdgeFunction({ id: AUTHORIZED_SUPERVISOR_MANAGER_ID }, { action: "create_user", role: "supervisor", name: "D Supervisor", email: "d@tsr.com" }, db);
+    assert.strictEqual(resOk.status, 200);
+    assert.strictEqual(resOk.body.success, true);
   });
 
   // 15. Selvarajesh cannot call admin management actions
