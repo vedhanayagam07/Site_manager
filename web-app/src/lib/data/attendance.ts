@@ -567,7 +567,7 @@ async function writeSupervisorAttendanceWithFallback(
 
 export async function fetchSupervisorAttendance(
   dateStr: string,
-  siteId?: string
+  siteId?: string | null
 ): Promise<SupervisorAttendanceResult> {
   const supabase = createClient();
   let query = supabase
@@ -624,7 +624,7 @@ export interface SupervisorSiteCandidate {
 }
 
 export async function fetchSupervisorsForSite(
-  siteId: string
+  siteId?: string | null
 ): Promise<{ tableReady: boolean; supervisors: SupervisorSiteCandidate[] }> {
   const supabase = createClient();
 
@@ -632,7 +632,7 @@ export async function fetchSupervisorsForSite(
   // for all Project Managers & Admins without exposing user_profiles to ordinary PMs.
   const { data: rpcRows, error: rpcErr } = await supabase.rpc(
     "get_site_supervisors_for_attendance",
-    { p_site_id: siteId }
+    { p_site_id: siteId || null }
   );
 
   if (!rpcErr && Array.isArray(rpcRows)) {
@@ -668,34 +668,34 @@ export async function fetchSupervisorsForSite(
   }
   const activeSupervisors = (profiles ?? []) as UserProfile[];
 
-  // 2. Query live site_memberships junction table for this site (active memberships only)
+  // 2. Query live site_memberships junction table if siteId provided
   let assignedSet = new Set<string>();
   let tableReady = true;
 
-  const { data: siteMembers, error: junctionErr } = await supabase
-    .from("site_memberships")
-    .select("user_id")
-    .eq("site_id", siteId)
-    .eq("is_active", true);
-
-  if (junctionErr) {
-    // If site_memberships query is unconfigured or not directly readable, check site_supervisors fallback
-    const { data: fallbackSupervisors } = await supabase
-      .from("site_supervisors")
+  if (siteId) {
+    const { data: siteMembers, error: junctionErr } = await supabase
+      .from("site_memberships")
       .select("user_id")
-      .eq("site_id", siteId);
+      .eq("site_id", siteId)
+      .eq("is_active", true);
 
-    if (fallbackSupervisors && fallbackSupervisors.length > 0) {
-      assignedSet = new Set(fallbackSupervisors.map((s) => s.user_id));
+    if (junctionErr) {
+      const { data: fallbackSupervisors } = await supabase
+        .from("site_supervisors")
+        .select("user_id")
+        .eq("site_id", siteId);
+
+      if (fallbackSupervisors && fallbackSupervisors.length > 0) {
+        assignedSet = new Set(fallbackSupervisors.map((s) => s.user_id));
+      } else {
+        tableReady = false;
+        assignedSet = new Set(activeSupervisors.map((s) => s.id));
+      }
+    } else if (siteMembers && siteMembers.length > 0) {
+      assignedSet = new Set(siteMembers.map((s) => s.user_id));
     } else {
-      tableReady = false;
-      // When junction table is not yet migrated, candidate supervisors are active supervisors
-      assignedSet = new Set(activeSupervisors.map((s) => s.id));
+      assignedSet = new Set<string>();
     }
-  } else if (siteMembers && siteMembers.length > 0) {
-    assignedSet = new Set(siteMembers.map((s) => s.user_id));
-  } else {
-    assignedSet = new Set<string>();
   }
 
   const candidates: SupervisorSiteCandidate[] = activeSupervisors.map((p) => ({
@@ -711,8 +711,8 @@ export async function fetchSupervisorsForSite(
 export interface SaveSupervisorAttendanceInput {
   supervisorId: string;
   supervisorName: string;
-  siteId: string;
-  siteName: string;
+  siteId: string | null;
+  siteName?: string | null;
   dateStr: string;
   status: SupervisorAttendanceStatus;
   remarks?: string;
@@ -736,10 +736,6 @@ export async function saveSupervisorAttendance(
     }
   }
 
-  // Note: Database schema grants authenticated clients INSERT on (site_id, supervisor_id, attendance_date, status, remarks)
-  // and UPDATE on (status, remarks) ONLY. supervisor_id, site_id, and attendance_date are immutable after insert.
-  // Using PostgREST's .upsert() puts non-granted columns in "DO UPDATE SET", triggering Postgres 42501.
-  // We query existing records for (supervisor_id, attendance_date) and cleanly update status/remarks or insert new rows.
   for (const r of records) {
     const { data: existing, error: findErr } = await supabase
       .from("supervisor_attendance")
@@ -756,29 +752,39 @@ export async function saveSupervisorAttendance(
         findErr.message.toLowerCase().includes("does not exist")
       ) {
         throw new Error(
-          "The supervisor_attendance table (20261120_workforce_and_supervisor_attendance_PROPOSAL.sql) is not yet applied to the database. Please request an administrator to run the migration."
+          "The supervisor_attendance table is not yet applied to the database. Please run the latest SQL migration."
         );
       }
       throw findErr;
     }
 
     if (existing?.id) {
-      // UPDATE ONLY granted columns: status, remarks
-      await writeSupervisorAttendanceWithFallback(r.status, (candidateStatus) =>
-        supabase
+      await writeSupervisorAttendanceWithFallback(r.status, async (candidateStatus) => {
+        const res = await supabase
           .from("supervisor_attendance")
           .update({
+            ...(r.siteId ? { site_id: r.siteId } : {}),
             status: candidateStatus,
             remarks: r.remarks?.trim() || null,
           })
-          .eq("id", existing.id)
-      );
+          .eq("id", existing.id);
+
+        if (res.error && String((res.error as { code?: string }).code ?? "") === "42501" && r.siteId) {
+          return supabase
+            .from("supervisor_attendance")
+            .update({
+              status: candidateStatus,
+              remarks: r.remarks?.trim() || null,
+            })
+            .eq("id", existing.id);
+        }
+        return res;
+      });
     } else {
-      // INSERT granted columns: site_id, supervisor_id, attendance_date, status, remarks
       await writeSupervisorAttendanceWithFallback(r.status, (candidateStatus) =>
         supabase.from("supervisor_attendance").insert({
           supervisor_id: r.supervisorId,
-          site_id: r.siteId,
+          site_id: r.siteId || null,
           attendance_date: r.dateStr,
           status: candidateStatus,
           remarks: r.remarks?.trim() || null,

@@ -58,7 +58,6 @@ import {
   upsertSiteAttendance,
   type SupervisorSiteCandidate,
 } from "@/lib/data/attendance";
-import { assignSupervisorToSite } from "@/lib/data/supervisor-management";
 import { fetchSites } from "@/lib/data/sites";
 import { fetchWorkers } from "@/lib/data/workers";
 import {
@@ -495,18 +494,14 @@ export default function AttendancePage() {
     setError(null);
     try {
       if (isPmOrAdmin) {
-        if (!activeSiteId) {
-          setLoadingSupervisor(false);
-          return;
-        }
         const [candRes, attRes] = await Promise.all([
-          fetchSupervisorsForSite(activeSiteId),
-          fetchSupervisorAttendance(selectedDate, activeSiteId),
+          fetchSupervisorsForSite(null),
+          fetchSupervisorAttendance(selectedDate),
         ]);
         setSupervisorTableReady(attRes.tableReady && candRes.tableReady);
         setSiteSupervisors(candRes.supervisors);
 
-        // Pre-populate draft from existing attendance or default to 'Present'
+        // Pre-populate draft from existing daily attendance or default to 'Present'
         const draft: Record<string, { status: SupervisorAttendanceStatus; remarks: string }> = {};
         for (const s of candRes.supervisors) {
           const existing = attRes.records.find((r) => r.supervisor_id === s.id);
@@ -531,53 +526,26 @@ export default function AttendancePage() {
     } finally {
       setLoadingSupervisor(false);
     }
-  }, [activeSiteId, isPmOrAdmin, selectedDate, user]);
-
-  const [assigningSupervisorId, setAssigningSupervisorId] = useState<string | null>(null);
-
-  async function handleQuickAssignSupervisor(sup: SupervisorSiteCandidate) {
-    if (!activeSite || !isPmOrAdmin) return;
-    setAssigningSupervisorId(sup.id);
-    try {
-      await assignSupervisorToSite(sup.id, activeSite.id, activeSite.name, sup.name);
-      toast.success(`Assigned ${sup.name} to ${activeSite.name}.`);
-      await loadSupervisorAttendanceData();
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Failed to assign supervisor to site."));
-    } finally {
-      setAssigningSupervisorId(null);
-    }
-  }
+  }, [isPmOrAdmin, selectedDate, user]);
 
   async function handleSaveSupervisorAttendanceBatch() {
-    if (!activeSite) {
-      toast.error("Please select a construction site.");
-      return;
-    }
     if (siteSupervisors.length === 0) {
-      toast.error("No supervisors associated with this site.");
+      toast.error("No active supervisors found.");
       return;
     }
 
-    // Strictly save supervisors actively assigned to this site (matches DB trigger sm.is_active = TRUE)
-    const validCandidates = siteSupervisors.filter(
-      (s) => s.isAssignedToSite && s.id !== user?.id
-    );
+    // Daily personal attendance ignores site assignments; mark any active supervisor (never self)
+    const validCandidates = siteSupervisors.filter((s) => s.id !== user?.id);
     if (validCandidates.length === 0) {
-      const assignedCount = siteSupervisors.filter((s) => s.isAssignedToSite).length;
-      toast.error(
-        assignedCount > 0
-          ? "Supervisors cannot mark their own attendance."
-          : "Assign at least one supervisor to this site below before marking attendance."
-      );
+      toast.error("Supervisors cannot mark their own attendance.");
       return;
     }
 
     const recordsToSave = validCandidates.map((s) => ({
       supervisorId: s.id,
       supervisorName: s.name,
-      siteId: activeSite.id,
-      siteName: activeSite.name,
+      siteId: null,
+      siteName: null,
       dateStr: selectedDate,
       status: supervisorDraft[s.id]?.status ?? "Present",
       remarks: supervisorDraft[s.id]?.remarks ?? "",
@@ -587,8 +555,8 @@ export default function AttendancePage() {
     if (typeof navigator !== "undefined" && !navigator.onLine) {
       queueOfflineItem({
         type: "supervisor_attendance",
-        siteId: activeSite.id,
-        siteName: activeSite.name,
+        siteId: activeSite?.id ?? "global",
+        siteName: activeSite?.name ?? "All Sites (Daily)",
         dateStr: selectedDate,
         payload: { records: recordsToSave },
       });
@@ -601,7 +569,7 @@ export default function AttendancePage() {
     setSavingSupervisor(true);
     try {
       await saveSupervisorAttendance(recordsToSave);
-      toast.success(`Saved personal attendance for ${recordsToSave.length} supervisor(s).`);
+      toast.success(`Saved daily attendance for ${recordsToSave.length} supervisor(s).`);
       await loadSupervisorAttendanceData();
     } catch (err) {
       if (
@@ -612,8 +580,8 @@ export default function AttendancePage() {
       ) {
         queueOfflineItem({
           type: "supervisor_attendance",
-          siteId: activeSite.id,
-          siteName: activeSite.name,
+          siteId: activeSite?.id ?? "global",
+          siteName: activeSite?.name ?? "All Sites (Daily)",
           dateStr: selectedDate,
           payload: { records: recordsToSave },
         });
@@ -1028,29 +996,40 @@ export default function AttendancePage() {
       {(tab === "workforce" || tab === "supervisor" || tab === "named") && (
         <Card className="mb-5">
           <CardContent className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">
-            <div>
-              <Select
-                label={
-                  isSupervisor
-                    ? "Your Assigned Construction Site"
-                    : "Construction Site (PM / Admin Global Access)"
-                }
-                value={activeSiteId}
-                onChange={(e) => setActiveSiteId(e.target.value)}
-              >
-                <option value="">Select a site…</option>
-                {selectableSites.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name} {s.location ? `(${s.location})` : ""}
-                  </option>
-                ))}
-              </Select>
-              {isSupervisor && (
-                <p className="mt-1 text-[11px] text-[#6F4E37]">
-                  Supervisor Mode: Restricted strictly to sites assigned to your account.
+            {tab === "supervisor" && isPmOrAdmin ? (
+              <div className="flex flex-col justify-center rounded-xl border border-[#6D28D9]/20 bg-[#6D28D9]/8 px-4 py-2.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#5B21B6]">
+                  Supervisor Attendance Scope
                 </p>
-              )}
-            </div>
+                <p className="mt-0.5 text-xs font-medium text-[#2D1B14]">
+                  All Active Supervisors — Daily attendance ignores assigned sites
+                </p>
+              </div>
+            ) : (
+              <div>
+                <Select
+                  label={
+                    isSupervisor
+                      ? "Your Assigned Construction Site"
+                      : "Construction Site (PM / Admin Global Access)"
+                  }
+                  value={activeSiteId}
+                  onChange={(e) => setActiveSiteId(e.target.value)}
+                >
+                  <option value="">Select a site…</option>
+                  {selectableSites.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} {s.location ? `(${s.location})` : ""}
+                    </option>
+                  ))}
+                </Select>
+                {isSupervisor && (
+                  <p className="mt-1 text-[11px] text-[#6F4E37]">
+                    Supervisor Mode: Restricted strictly to sites assigned to your account.
+                  </p>
+                )}
+              </div>
+            )}
 
             <Input
               label="Attendance Date"
@@ -1605,184 +1584,125 @@ export default function AttendancePage() {
             <div>
               {loadingSupervisor ? (
                 <LoadingTable rows={4} />
-              ) : !activeSite ? (
-                <EmptyState
-                  icon={UserCheck}
-                  title="Select a Construction Site"
-                  description="Choose a site above to record or review attendance for assigned supervisors."
-                />
               ) : siteSupervisors.length === 0 ? (
                 <EmptyState
                   icon={Users}
-                  title="No Supervisors Associated With This Site"
-                  description="There are currently no active supervisors linked to this site in public.site_memberships or user_profiles."
+                  title="No Active Supervisors Registered"
+                  description="No active supervisor accounts found in user_profiles. Register one in Supervisor Hub."
                 />
               ) : (
                 <div className="space-y-4">
-                  {siteSupervisors.some((s) => s.isAssignedToSite) ? (
-                    <Card>
-                      <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <CardTitle>Supervisor Attendance — {activeSite.name}</CardTitle>
-                            <Badge variant="navy">
-                              {siteSupervisors.filter((s) => s.isAssignedToSite).length} Assigned
-                            </Badge>
-                          </div>
-                          <CardDescription className="mt-1">
-                            {formatDisplayDate(selectedDate)} · Managed strictly by Project Managers and Administrators.
-                          </CardDescription>
+                  <Card>
+                    <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <CardTitle>Supervisor Daily Attendance</CardTitle>
+                          <Badge variant="navy">{siteSupervisors.length} Active Supervisor(s)</Badge>
                         </div>
+                        <CardDescription className="mt-1">
+                          {formatDisplayDate(selectedDate)} · Daily status recorded regardless of assigned site (PM / Admin only).
+                        </CardDescription>
+                      </div>
 
-                        <Button
-                          onClick={handleSaveSupervisorAttendanceBatch}
-                          loading={savingSupervisor}
-                          disabled={!siteSupervisors.some((s) => s.isAssignedToSite && s.id !== user?.id)}
-                        >
-                          <Save className="h-4 w-4" />
-                          Save Supervisor Attendance
-                        </Button>
-                      </CardHeader>
+                      <Button
+                        onClick={handleSaveSupervisorAttendanceBatch}
+                        loading={savingSupervisor}
+                        disabled={!siteSupervisors.some((s) => s.id !== user?.id)}
+                      >
+                        <Save className="h-4 w-4" />
+                        Save Supervisor Attendance
+                      </Button>
+                    </CardHeader>
 
-                      <CardContent className="space-y-4">
-                        <div className="divide-y divide-[rgba(111,78,55,0.12)] rounded-xl border border-[rgba(111,78,55,0.18)] bg-[rgba(255,251,245,0.72)]">
-                          {siteSupervisors
-                            .filter((s) => s.isAssignedToSite)
-                            .map((s) => {
-                              const isSelf = user?.id === s.id;
-                              const current = supervisorDraft[s.id]?.status ?? "Present";
-                              const currentRemarks = supervisorDraft[s.id]?.remarks ?? "";
+                    <CardContent className="space-y-4">
+                      <div className="divide-y divide-[rgba(111,78,55,0.12)] rounded-xl border border-[rgba(111,78,55,0.18)] bg-[rgba(255,251,245,0.72)]">
+                        {siteSupervisors.map((s) => {
+                          const isSelf = user?.id === s.id;
+                          const current = supervisorDraft[s.id]?.status ?? "Present";
+                          const currentRemarks = supervisorDraft[s.id]?.remarks ?? "";
 
-                              return (
-                                <div
-                                  key={s.id}
-                                  className={`flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between ${
-                                    isSelf ? "bg-[#F3E8D8]/60 opacity-85" : "bg-transparent"
-                                  }`}
-                                >
-                                  <div className="min-w-0">
-                                    <div className="flex items-center gap-2">
-                                      <p className="truncate text-sm font-bold text-[#2D1B14]">{s.name}</p>
-                                      <Badge variant="blue">Assigned to Site</Badge>
-                                    </div>
-                                    <p className="text-xs text-[#6F4E37]">{s.email}</p>
+                          return (
+                            <div
+                              key={s.id}
+                              className={`flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between ${
+                                isSelf ? "bg-[#F3E8D8]/60 opacity-85" : "bg-transparent"
+                              }`}
+                            >
+                              <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <p className="truncate text-sm font-bold text-[#2D1B14]">{s.name}</p>
+                                  <Badge variant="blue">Active Supervisor</Badge>
+                                </div>
+                                <p className="text-xs text-[#6F4E37]">{s.email}</p>
+                              </div>
+
+                              {isSelf ? (
+                                <div className="flex items-center gap-2 text-xs font-semibold text-amber-700 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200">
+                                  <Lock className="h-3.5 w-3.5" />
+                                  Self-marking prohibited by company policy
+                                </div>
+                              ) : (
+                                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                                  <div className="flex gap-1.5">
+                                    {SUPERVISOR_ATTENDANCE_STATUSES.map((st) => {
+                                      const active = current === st;
+                                      const activeCls =
+                                        st === "Present"
+                                          ? "bg-emerald-600 text-white border-emerald-600"
+                                          : st === "Half Day"
+                                          ? "bg-amber-500 text-white border-amber-500"
+                                          : st === "Absent"
+                                          ? "bg-red-600 text-white border-red-600"
+                                          : "bg-purple-600 text-white border-purple-600";
+
+                                      return (
+                                        <button
+                                          key={st}
+                                          type="button"
+                                          onClick={() =>
+                                            setSupervisorDraft((prev) => ({
+                                              ...prev,
+                                              [s.id]: {
+                                                status: st,
+                                                remarks: prev[s.id]?.remarks ?? "",
+                                              },
+                                            }))
+                                          }
+                                          className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                                            active
+                                              ? activeCls
+                                              : "border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.75)] text-[#5D4037] hover:bg-[#F3E8D8]"
+                                          }`}
+                                        >
+                                          {st}
+                                        </button>
+                                      );
+                                    })}
                                   </div>
 
-                                  {isSelf ? (
-                                    <div className="flex items-center gap-2 text-xs font-semibold text-amber-700 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200">
-                                      <Lock className="h-3.5 w-3.5" />
-                                      Self-marking prohibited by company policy
-                                    </div>
-                                  ) : (
-                                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                                      <div className="flex gap-1.5">
-                                        {SUPERVISOR_ATTENDANCE_STATUSES.map((st) => {
-                                          const active = current === st;
-                                          const activeCls =
-                                            st === "Present"
-                                              ? "bg-emerald-600 text-white border-emerald-600"
-                                              : st === "Half Day"
-                                              ? "bg-amber-500 text-white border-amber-500"
-                                              : st === "Absent"
-                                              ? "bg-red-600 text-white border-red-600"
-                                              : "bg-purple-600 text-white border-purple-600";
-
-                                          return (
-                                            <button
-                                              key={st}
-                                              type="button"
-                                              onClick={() =>
-                                                setSupervisorDraft((prev) => ({
-                                                  ...prev,
-                                                  [s.id]: {
-                                                    status: st,
-                                                    remarks: prev[s.id]?.remarks ?? "",
-                                                  },
-                                                }))
-                                              }
-                                              className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                                                active
-                                                  ? activeCls
-                                                  : "border-[rgba(111,78,55,0.20)] bg-[rgba(255,252,247,0.75)] text-[#5D4037] hover:bg-[#F3E8D8]"
-                                              }`}
-                                            >
-                                              {st}
-                                            </button>
-                                          );
-                                        })}
-                                      </div>
-
-                                      <input
-                                        type="text"
-                                        placeholder="Remarks (optional)"
-                                        value={currentRemarks}
-                                        onChange={(e) =>
-                                          setSupervisorDraft((prev) => ({
-                                            ...prev,
-                                            [s.id]: {
-                                              status: prev[s.id]?.status ?? "Present",
-                                              remarks: e.target.value,
-                                            },
-                                          }))
-                                        }
-                                        className="h-8 rounded-lg border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] px-2.5 text-xs text-[#2D1B14] placeholder:text-[#8C6D5A] focus:border-[#6D28D9] focus:outline-none"
-                                      />
-                                    </div>
-                                  )}
+                                  <input
+                                    type="text"
+                                    placeholder="Remarks (optional)"
+                                    value={currentRemarks}
+                                    onChange={(e) =>
+                                      setSupervisorDraft((prev) => ({
+                                        ...prev,
+                                        [s.id]: {
+                                          status: prev[s.id]?.status ?? "Present",
+                                          remarks: e.target.value,
+                                        },
+                                      }))
+                                    }
+                                    className="h-8 rounded-lg border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.85)] px-2.5 text-xs text-[#2D1B14] placeholder:text-[#8C6D5A] focus:border-[#6D28D9] focus:outline-none"
+                                  />
                                 </div>
-                              );
-                            })}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ) : (
-                    <EmptyState
-                      icon={UserCheck}
-                      title={`No Supervisors Assigned to ${activeSite.name}`}
-                      description="Assign one of the active supervisors below (or visit Site Details -> Assign Supervisor) before recording supervisor daily attendance."
-                    />
-                  )}
-
-                  {siteSupervisors.some((s) => !s.isAssignedToSite) && (
-                    <Card>
-                      <CardHeader>
-                        <div>
-                          <CardTitle>Available Supervisors — Assign to {activeSite.name}</CardTitle>
-                          <CardDescription>
-                            1-click assignment adds active site membership so attendance can be marked immediately.
-                          </CardDescription>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="p-0">
-                        <div className="divide-y divide-[rgba(111,78,55,0.12)]">
-                          {siteSupervisors
-                            .filter((s) => !s.isAssignedToSite)
-                            .map((s) => (
-                              <div
-                                key={s.id}
-                                className="flex items-center justify-between gap-3 px-5 py-3.5"
-                              >
-                                <div className="min-w-0">
-                                  <p className="truncate text-sm font-semibold text-[#2D1B14]">
-                                    {s.name}
-                                  </p>
-                                  <p className="truncate text-xs text-[#6F4E37]">{s.email}</p>
-                                </div>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  loading={assigningSupervisorId === s.id}
-                                  onClick={() => handleQuickAssignSupervisor(s)}
-                                >
-                                  <Plus className="h-3.5 w-3.5" />
-                                  Assign to Site
-                                </Button>
-                              </div>
-                            ))}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  )}
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </CardContent>
+                  </Card>
                 </div>
               )}
             </div>

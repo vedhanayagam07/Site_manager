@@ -48,6 +48,8 @@ export interface WorkerRecord {
   status: string; // 'Active' | 'Inactive'
   site_id: string | null;
   assigned_site: string | null;
+  site_ids?: string[];
+  site_names?: string[];
   created_at?: string | null;
 }
 
@@ -110,7 +112,7 @@ export type SupervisorAttendanceStatus = "Present" | "Absent" | "Half Day" | "Le
 export interface SupervisorAttendanceRecord {
   id: string;
   supervisor_id: string;
-  site_id: string;
+  site_id: string | null;
   attendance_date: string; // YYYY-MM-DD
   status: SupervisorAttendanceStatus;
   remarks: string | null;

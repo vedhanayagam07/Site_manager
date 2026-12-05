@@ -29,8 +29,10 @@ import {
 } from "@/lib/data/sites";
 import {
   assignWorkerToSite,
-  fetchUnassignedWorkers,
   fetchWorkers,
+  fetchWorkersAvailableForSite,
+  formatWorkerSitesLabel,
+  unassignWorkerFromSite,
 } from "@/lib/data/workers";
 import {
   fetchAttendanceRange,
@@ -105,6 +107,7 @@ export default function SiteDetailPage() {
     Record<string, { status: SupervisorAttendanceStatus; remarks: string }>
   >({});
   const [savingSupAtt, setSavingSupAtt] = useState(false);
+  const [showAllSupervisorsForAtt, setShowAllSupervisorsForAtt] = useState(true);
 
   // Edit site modal
   const [editOpen, setEditOpen] = useState(false);
@@ -143,7 +146,7 @@ export default function SiteDetailPage() {
           ? fetchSupervisorsForSite(siteId).catch(() => ({ tableReady: true, supervisors: [] }))
           : Promise.resolve({ tableReady: true, supervisors: [] as SupervisorSiteCandidate[] }),
         isPmOrAdmin
-          ? fetchSupervisorAttendance(today, siteId).catch(() => ({ tableReady: true, records: [] }))
+          ? fetchSupervisorAttendance(today).catch(() => ({ tableReady: true, records: [] }))
           : Promise.resolve({ tableReady: true, records: [] }),
       ]);
 
@@ -277,9 +280,10 @@ export default function SiteDetailPage() {
 
   async function handleSaveSupervisorAttendance() {
     if (!site || !isPmOrAdmin) return;
-    const eligible = assignedSupervisors.filter((s) => s.id !== user?.id);
+    const baseList = showAllSupervisorsForAtt ? siteSupervisors : assignedSupervisors;
+    const eligible = baseList.filter((s) => s.id !== user?.id);
     if (eligible.length === 0) {
-      toast.info("No eligible assigned supervisors to mark.");
+      toast.info("No eligible active supervisors to mark.");
       return;
     }
     const today = todayIsoDate();
@@ -309,10 +313,10 @@ export default function SiteDetailPage() {
     setAssignModalOpen(true);
     setLoadingUnassigned(true);
     try {
-      const list = await fetchUnassignedWorkers();
+      const list = await fetchWorkersAvailableForSite(siteId);
       setUnassignedWorkers(list);
     } catch (err) {
-      toast.error(getErrorMessage(err, "Could not fetch unassigned workers."));
+      toast.error(getErrorMessage(err, "Could not fetch available workers."));
     } finally {
       setLoadingUnassigned(false);
     }
@@ -331,9 +335,10 @@ export default function SiteDetailPage() {
   }
 
   async function handleUnassign(worker: WorkerRecord) {
+    if (!site) return;
     try {
-      await assignWorkerToSite(worker, null, null);
-      toast.success(`Unassigned ${worker.name}.`);
+      await unassignWorkerFromSite(worker, site.id, site.name);
+      toast.success(`Removed ${worker.name} from ${site.name}.`);
       await loadAll();
     } catch (err) {
       toast.error(getErrorMessage(err, "Failed to unassign worker."));
@@ -730,27 +735,38 @@ export default function SiteDetailPage() {
                 <div>
                   <CardTitle>Site Supervisors Attendance — {formatDisplayDate(todayIsoDate())}</CardTitle>
                 </div>
-                <Button size="sm" variant="outline" onClick={openSupervisorModal}>
-                  <UserCheck className="h-3.5 w-3.5" />
-                  Assign Supervisor
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowAllSupervisorsForAtt((prev) => !prev)}
+                    className="rounded-lg border border-[rgba(111,78,55,0.22)] bg-[rgba(255,252,247,0.75)] px-2.5 py-1.5 text-[11px] font-semibold text-[#5D4037] hover:bg-[#F3E8D8] cursor-pointer"
+                  >
+                    {showAllSupervisorsForAtt
+                      ? "Showing All Active Supervisors"
+                      : "Assigned Only"}
+                  </button>
+                  <Button size="sm" variant="outline" onClick={openSupervisorModal}>
+                    <UserCheck className="h-3.5 w-3.5" />
+                    Assign Supervisor
+                  </Button>
+                </div>
               </CardHeader>
               <CardContent>
-                {assignedSupervisors.length === 0 ? (
+                {(showAllSupervisorsForAtt ? siteSupervisors : assignedSupervisors).length === 0 ? (
                   <div className="rounded-xl border border-dashed border-[rgba(111,78,55,0.24)] bg-[rgba(255,250,242,0.55)] p-5 text-center text-xs text-[#6F4E37]">
-                    No supervisors assigned to this site yet.{" "}
+                    No active supervisors available yet.{" "}
                     <button
                       type="button"
                       onClick={openSupervisorModal}
                       className="font-semibold text-[#6D28D9] underline cursor-pointer"
                     >
-                      Assign a Supervisor
+                      Add or Assign a Supervisor
                     </button>{" "}
                     to mark their daily attendance here.
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    {assignedSupervisors.map((sup) => {
+                    {(showAllSupervisorsForAtt ? siteSupervisors : assignedSupervisors).map((sup) => {
                       const isSelf = sup.id === user?.id;
                       const current = supAttDraft[sup.id]?.status ?? "Present";
                       const remarks = supAttDraft[sup.id]?.remarks ?? "";
@@ -765,7 +781,11 @@ export default function SiteDetailPage() {
                               <p className="truncate text-sm font-semibold text-[#2D1B14]">
                                 {sup.name}
                               </p>
-                              <Badge variant="blue">Assigned Supervisor</Badge>
+                              {sup.isAssignedToSite ? (
+                                <Badge variant="blue">Assigned Supervisor</Badge>
+                              ) : (
+                                <Badge variant="warning">Any Site (Daily)</Badge>
+                              )}
                             </div>
                             <p className="truncate text-xs text-[#6F4E37]">{sup.email}</p>
                           </div>
@@ -833,7 +853,9 @@ export default function SiteDetailPage() {
                       );
                     })}
 
-                    {assignedSupervisors.some((s) => s.id !== user?.id) && (
+                    {(showAllSupervisorsForAtt ? siteSupervisors : assignedSupervisors).some(
+                      (s) => s.id !== user?.id
+                    ) && (
                       <div className="pt-2">
                         <Button
                           onClick={handleSaveSupervisorAttendance}
@@ -1152,32 +1174,36 @@ export default function SiteDetailPage() {
         open={assignModalOpen}
         onClose={() => setAssignModalOpen(false)}
         title="Assign Worker to Site"
-        description={`Select an unassigned worker to assign to ${site.name}.`}
+        description={`Select any worker or field supervisor to assign to ${site.name} (supports multiple sites).`}
       >
         {loadingUnassigned ? (
           <p className="py-6 text-center text-xs text-[#8C6D5A]">Loading workers…</p>
         ) : unassignedWorkers.length === 0 ? (
           <p className="py-6 text-center text-xs text-[#8C6D5A]">
-            No unassigned workers available. Add a worker in the Workers section first.
+            All registered workers are already assigned to this site. Add a worker in the Workers section first.
           </p>
         ) : (
           <div className="divide-y divide-slate-100">
-            {unassignedWorkers.map((w) => (
-              <div
-                key={w.id}
-                className="flex items-center justify-between py-3"
-              >
-                <div>
-                  <p className="text-sm font-semibold text-[#2D1B14]">{w.name}</p>
-                  <p className="text-xs text-[#6F4E37]">
-                    {w.role || "Worker"} {w.phone ? `· ${w.phone}` : ""}
-                  </p>
+            {unassignedWorkers.map((w) => {
+              const currentSitesLabel = formatWorkerSitesLabel(w);
+              return (
+                <div
+                  key={w.id}
+                  className="flex items-center justify-between gap-3 py-3"
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-[#2D1B14]">{w.name}</p>
+                    <p className="text-xs text-[#6F4E37]">
+                      {w.role || "Worker"} {w.phone ? `· ${w.phone}` : ""}
+                      {currentSitesLabel !== "Unassigned" ? ` · Currently: ${currentSitesLabel}` : ""}
+                    </p>
+                  </div>
+                  <Button size="sm" onClick={() => handleAssign(w)}>
+                    Assign
+                  </Button>
                 </div>
-                <Button size="sm" onClick={() => handleAssign(w)}>
-                  Assign
-                </Button>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </Modal>

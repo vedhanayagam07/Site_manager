@@ -15,7 +15,12 @@ import {
 import { downloadCsv } from "@/lib/csv";
 import { workerFormSchema, extractFieldErrors } from "@/lib/validation/schemas";
 import { useAuth } from "@/context/auth-context";
-import { createWorker, fetchWorkers } from "@/lib/data/workers";
+import {
+  createWorker,
+  fetchWorkers,
+  formatWorkerSitesLabel,
+  getWorkerSiteIds,
+} from "@/lib/data/workers";
 import { fetchActiveSites } from "@/lib/data/sites";
 import {
   WORKER_ROLES,
@@ -55,7 +60,7 @@ export default function WorkersPage() {
   const [role, setRole] = useState<string>("Mason");
   const [skill, setSkill] = useState<string>("Civil Work");
   const [status, setStatus] = useState("Active");
-  const [siteId, setSiteId] = useState("");
+  const [selectedSiteIds, setSelectedSiteIds] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
@@ -89,12 +94,14 @@ export default function WorkersPage() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return workers.filter((w) => {
+      const siteLabel = formatWorkerSitesLabel(w, siteNameById).toLowerCase();
       const matchesSearch =
         !q ||
         w.name.toLowerCase().includes(q) ||
         (w.role ?? "").toLowerCase().includes(q) ||
         (w.phone ?? "").toLowerCase().includes(q) ||
-        (w.skill ?? "").toLowerCase().includes(q);
+        (w.skill ?? "").toLowerCase().includes(q) ||
+        siteLabel.includes(q);
       const matchesStatus =
         statusFilter === "All" ||
         (w.status ?? "").toLowerCase() === statusFilter.toLowerCase();
@@ -107,6 +114,12 @@ export default function WorkersPage() {
     [filtered]
   );
 
+  function toggleSiteSelection(id: string) {
+    setSelectedSiteIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  }
+
   function openAdd() {
     setFormErrors({});
     setName("");
@@ -114,20 +127,20 @@ export default function WorkersPage() {
     setRole("Mason");
     setSkill("Civil Work");
     setStatus("Active");
-    setSiteId(selectedSiteId || "");
+    setSelectedSiteIds(selectedSiteId ? [selectedSiteId] : []);
     setModalOpen(true);
   }
 
   function handleExportCsv() {
     downloadCsv(
       `tsr_workers_${new Date().toISOString().slice(0, 10)}.csv`,
-      ["Name", "Role", "Skill", "Phone", "Assigned Site", "Status"],
+      ["Name", "Role", "Skill", "Phone", "Assigned Sites", "Status"],
       filtered.map((w) => [
         w.name,
         w.role ?? "",
         w.skill ?? "",
         w.phone ?? "",
-        (w.site_id && siteNameById.get(w.site_id)) || w.assigned_site || "Unassigned",
+        formatWorkerSitesLabel(w, siteNameById),
         w.status,
       ])
     );
@@ -135,13 +148,18 @@ export default function WorkersPage() {
 
   async function handleAddWorker(e: React.FormEvent) {
     e.preventDefault();
+    const primarySiteId = selectedSiteIds[0] ?? null;
+    const selectedNames = selectedSiteIds
+      .map((id) => siteNameById.get(id) ?? "")
+      .filter(Boolean);
+
     const parsed = workerFormSchema.safeParse({
       name,
       phone: phone.replace(/\D/g, ""),
       role,
       skill,
       status,
-      site_id: siteId || null,
+      site_id: primarySiteId,
     });
     if (!parsed.success) {
       setFormErrors(extractFieldErrors(parsed.error));
@@ -156,10 +174,10 @@ export default function WorkersPage() {
         role: parsed.data.role,
         skill: parsed.data.skill,
         status: parsed.data.status,
-        site_id: parsed.data.site_id,
-        assigned_site: parsed.data.site_id
-          ? siteNameById.get(parsed.data.site_id) ?? null
-          : null,
+        site_id: primarySiteId,
+        assigned_site: selectedNames.length > 0 ? selectedNames.join(", ") : null,
+        site_ids: selectedSiteIds,
+        site_names: selectedNames,
       });
       toast.success("Worker added successfully.");
       setModalOpen(false);
@@ -260,7 +278,7 @@ export default function WorkersPage() {
                     <th className="px-5 py-3.5">Worker</th>
                     <th className="px-5 py-3.5">Role / Trade</th>
                     <th className="px-5 py-3.5">Skill</th>
-                    <th className="px-5 py-3.5">Assigned Site</th>
+                    <th className="px-5 py-3.5">Assigned Sites</th>
                     <th className="px-5 py-3.5">Phone</th>
                     <th className="px-5 py-3.5">Status</th>
                     <th className="px-5 py-3.5 text-right">Profile</th>
@@ -268,10 +286,12 @@ export default function WorkersPage() {
                 </thead>
                 <tbody className="divide-y divide-[rgba(190,205,225,0.08)]">
                   {filtered.map((w) => {
-                    const siteLabel =
-                      (w.site_id && siteNameById.get(w.site_id)) ||
-                      w.assigned_site ||
-                      "Unassigned";
+                    const siteIds = getWorkerSiteIds(w);
+                    const siteNames =
+                      w.site_names && w.site_names.length > 0
+                        ? w.site_names
+                        : siteIds.map((id) => siteNameById.get(id) ?? "").filter(Boolean);
+                    const fallbackLabel = formatWorkerSitesLabel(w, siteNameById);
                     return (
                       <tr key={w.id} className="transition-colors hover:bg-[#6D28D9]/5">
                         <td className="px-5 py-4">
@@ -298,7 +318,20 @@ export default function WorkersPage() {
                           {w.skill || "—"}
                         </td>
                         <td className="px-5 py-4 text-xs font-medium text-[#2D1B14]">
-                          {siteLabel}
+                          {siteNames.length > 0 ? (
+                            <div className="flex flex-wrap gap-1">
+                              {siteNames.map((sname, idx) => (
+                                <span
+                                  key={`${w.id}-site-${idx}`}
+                                  className="inline-flex items-center rounded-md border border-[#6D28D9]/25 bg-[#6D28D9]/10 px-2 py-0.5 text-[11px] font-medium text-[#5B21B6]"
+                                >
+                                  {sname}
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <span className="text-[#8C6D5A]">{fallbackLabel}</span>
+                          )}
                         </td>
                         <td className="px-5 py-4 font-mono text-xs text-[#6F4E37]">
                           {w.phone || "—"}
@@ -326,10 +359,7 @@ export default function WorkersPage() {
           {/* Mobile Responsive Cards */}
           <div className="space-y-3 md:hidden">
             {filtered.map((w) => {
-              const siteLabel =
-                (w.site_id && siteNameById.get(w.site_id)) ||
-                w.assigned_site ||
-                "Unassigned";
+              const siteLabel = formatWorkerSitesLabel(w, siteNameById);
               return (
                 <Link key={w.id} href={`/workers/${w.id}`} className="block">
                   <Card className="transition-all hover:border-[rgba(220,230,245,0.25)]">
@@ -427,28 +457,44 @@ export default function WorkersPage() {
               ))}
             </Select>
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Select
-              label="Assigned Site (Optional)"
-              value={siteId}
-              onChange={(e) => setSiteId(e.target.value)}
-            >
-              <option value="">— No site assigned —</option>
-              {sites.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </Select>
-            <Select
-              label="Status"
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-            >
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-            </Select>
+          <div className="space-y-2">
+            <label className="block text-xs font-semibold text-[#5D4037]">
+              Assigned Sites (Select one or more)
+            </label>
+            {sites.length === 0 ? (
+              <p className="rounded-xl border border-[rgba(111,78,55,0.18)] bg-[rgba(255,252,247,0.7)] px-3 py-2 text-xs text-[#8C6D5A]">
+                No active sites available yet.
+              </p>
+            ) : (
+              <div className="flex flex-wrap gap-2 rounded-xl border border-[rgba(111,78,55,0.18)] bg-[rgba(255,252,247,0.75)] p-3">
+                {sites.map((s) => {
+                  const selected = selectedSiteIds.includes(s.id);
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => toggleSiteSelection(s.id)}
+                      className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all cursor-pointer ${
+                        selected
+                          ? "border-[#6D28D9] bg-[#6D28D9] text-white shadow-xs"
+                          : "border-[rgba(111,78,55,0.20)] bg-white/80 text-[#5D4037] hover:bg-[#F3E8D8]"
+                      }`}
+                    >
+                      {s.name}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
+          <Select
+            label="Status"
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+          >
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </Select>
           <div className="flex justify-end gap-2 pt-2">
             <Button
               variant="outline"

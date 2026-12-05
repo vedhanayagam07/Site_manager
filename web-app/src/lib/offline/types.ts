@@ -35,8 +35,8 @@ export interface SupervisorAttendancePayload {
   records: Array<{
     supervisorId: string;
     supervisorName: string;
-    siteId: string;
-    siteName: string;
+    siteId: string | null;
+    siteName: string | null;
     dateStr: string;
     status: "Present" | "Absent" | "Half Day" | "Leave";
     remarks?: string;

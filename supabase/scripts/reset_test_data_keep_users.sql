@@ -68,7 +68,11 @@ BEGIN
     DELETE FROM public.materials;
   END IF;
 
-  -- 4. Workers, site memberships, legacy supervisor links, and Sites
+  -- 4. Workers, multi-site assignments, memberships, legacy links, and Sites
+  IF to_regclass('public.worker_site_assignments') IS NOT NULL THEN
+    DELETE FROM public.worker_site_assignments;
+  END IF;
+
   IF to_regclass('public.workers') IS NOT NULL THEN
     DELETE FROM public.workers;
   END IF;
