@@ -33,8 +33,14 @@ DECLARE
     'admin@tsrbuilders.com'
   ];
   v_keep_ids UUID[];
+  r_child RECORD;
 BEGIN
-  -- 1. Site progress photos, updates, and storage cleanup queue (child -> parent)
+  -- 1. Activity / audit logs first (activity_logs.site_id references public.sites)
+  IF to_regclass('public.activity_logs') IS NOT NULL THEN
+    DELETE FROM public.activity_logs;
+  END IF;
+
+  -- 2. Site progress photos, updates, and storage cleanup queue (child -> parent)
   IF to_regclass('public.site_progress_photos') IS NOT NULL THEN
     DELETE FROM public.site_progress_photos;
   END IF;
@@ -49,7 +55,7 @@ BEGIN
     DELETE FROM public.storage_cleanup_queue;
   END IF;
 
-  -- 2. Workforce & attendance records
+  -- 3. Workforce & attendance records
   IF to_regclass('public.daily_workforce_category_counts') IS NOT NULL THEN
     DELETE FROM public.daily_workforce_category_counts;
   END IF;
@@ -70,7 +76,7 @@ BEGIN
     DELETE FROM public.site_attendance;
   END IF;
 
-  -- 3. Loading memos & materials inventory
+  -- 4. Loading memos & materials inventory
   IF to_regclass('public.loading_memos') IS NOT NULL THEN
     DELETE FROM public.loading_memos;
   END IF;
@@ -83,7 +89,7 @@ BEGIN
     DELETE FROM public.materials;
   END IF;
 
-  -- 4. Workers, multi-site assignments, memberships, legacy links, and sites/projects
+  -- 5. Workers, multi-site assignments, memberships, legacy links, and sites/projects
   IF to_regclass('public.worker_site_assignments') IS NOT NULL THEN
     DELETE FROM public.worker_site_assignments;
   END IF;
@@ -100,13 +106,26 @@ BEGIN
     DELETE FROM public.site_supervisors;
   END IF;
 
-  IF to_regclass('public.sites') IS NOT NULL THEN
-    DELETE FROM public.sites;
-  END IF;
-
-  -- 5. Activity / audit logs
+  -- Safety pass: clear any activity_logs & remaining public.* child FKs referencing public.sites
   IF to_regclass('public.activity_logs') IS NOT NULL THEN
     DELETE FROM public.activity_logs;
+  END IF;
+
+  IF to_regclass('public.sites') IS NOT NULL THEN
+    FOR r_child IN
+      SELECT DISTINCT n.nspname AS schema_name, c.relname AS table_name
+      FROM pg_constraint con
+      JOIN pg_class c ON c.oid = con.conrelid
+      JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE con.contype = 'f'
+        AND con.confrelid = 'public.sites'::regclass
+        AND n.nspname = 'public'
+        AND c.relname NOT IN ('user_profiles', 'user_permissions')
+    LOOP
+      EXECUTE format('DELETE FROM %I.%I;', r_child.schema_name, r_child.table_name);
+    END LOOP;
+
+    DELETE FROM public.sites;
   END IF;
 
   -- 6. Identify preserved primary accounts (case/whitespace insensitive)

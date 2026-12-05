@@ -18,8 +18,15 @@
 BEGIN;
 
 DO $$
+DECLARE
+  r_child RECORD;
 BEGIN
-  -- 1. Site Progress photos, updates, and cleanup queue (child -> parent order)
+  -- 1. Activity / audit logs first (activity_logs.site_id references public.sites)
+  IF to_regclass('public.activity_logs') IS NOT NULL THEN
+    DELETE FROM public.activity_logs;
+  END IF;
+
+  -- 2. Site Progress photos, updates, and cleanup queue (child -> parent order)
   IF to_regclass('public.site_progress_photos') IS NOT NULL THEN
     DELETE FROM public.site_progress_photos;
   END IF;
@@ -85,13 +92,26 @@ BEGIN
     DELETE FROM public.site_supervisors;
   END IF;
 
-  IF to_regclass('public.sites') IS NOT NULL THEN
-    DELETE FROM public.sites;
-  END IF;
-
-  -- 5. Activity / Audit logs from tests
+  -- Safety pass: clear any activity_logs & remaining public.* child FKs referencing public.sites
   IF to_regclass('public.activity_logs') IS NOT NULL THEN
     DELETE FROM public.activity_logs;
+  END IF;
+
+  IF to_regclass('public.sites') IS NOT NULL THEN
+    FOR r_child IN
+      SELECT DISTINCT n.nspname AS schema_name, c.relname AS table_name
+      FROM pg_constraint con
+      JOIN pg_class c ON c.oid = con.conrelid
+      JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE con.contype = 'f'
+        AND con.confrelid = 'public.sites'::regclass
+        AND n.nspname = 'public'
+        AND c.relname NOT IN ('user_profiles', 'user_permissions')
+    LOOP
+      EXECUTE format('DELETE FROM %I.%I;', r_child.schema_name, r_child.table_name);
+    END LOOP;
+
+    DELETE FROM public.sites;
   END IF;
 END $$;
 
